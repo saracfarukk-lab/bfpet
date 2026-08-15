@@ -8,7 +8,8 @@ Mevcut WP GitHub deploy altyapınızdan çıkarılan gerçek yollar:
 | WP git repo (sunucu) | `/home/admin/repos/kosargrup-site` |
 | GitHub (WP) | `https://github.com/kosarteknikservis-pixel/kosargrup-site.git` |
 | Deploy | `.github/workflows/deploy-live.yml` → SSH → `tools/server-deploy.sh` |
-| Laravel proje (yerel) | `C:\xampp\htdocs\kosargruppanelli` (**henüz Git remote yok, commit yok**) |
+| Laravel proje (yerel) | `C:\xampp\htdocs\kosargruppanelli` |
+| Laravel GitHub | `https://github.com/kosarteknikservis-pixel/kosargrup-laravel` (**private**, `main` push edildi) |
 
 ---
 
