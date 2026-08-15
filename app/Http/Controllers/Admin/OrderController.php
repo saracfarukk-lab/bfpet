@@ -1,0 +1,406 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Shipment;
+use App\Services\Notifications\OrderMailService;
+use App\Services\Notifications\OrderNotifier;
+use App\Services\Orders\AdminOrderCreator;
+use App\Services\Orders\AdminOrderEditor;
+use App\Services\Orders\OrderStatusChanger;
+use App\Services\Shipping\OrderShipmentService;
+use App\Services\Shipping\TrackingUrl;
+use App\Support\Audit\ActivityLogger;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class OrderController extends Controller
+{
+    public function __construct(
+        private readonly OrderStatusChanger $statuses,
+        private readonly ActivityLogger $logger,
+        private readonly OrderNotifier $notifier,
+        private readonly AdminOrderCreator $creator,
+        private readonly AdminOrderEditor $editor,
+        private readonly OrderMailService $orderMail,
+        private readonly OrderShipmentService $shipments,
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $orders = Order::query()
+            ->with('customer')
+            ->when($request->string('q')->value(), function (Builder $query, string $term): void {
+                $query->where(function (Builder $q) use ($term): void {
+                    $q->where('number', 'like', "%{$term}%")
+                        ->orWhere('coupon_code', 'like', "%{$term}%")
+                        ->orWhereHas('customer', fn (Builder $c) => $c
+                            ->where('email', 'like', "%{$term}%")
+                            ->orWhere('first_name', 'like', "%{$term}%")
+                            ->orWhere('last_name', 'like', "%{$term}%"));
+                });
+            })
+            ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
+            ->latest('placed_at')
+            ->latest('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return view('admin.orders.index', [
+            'orders' => $orders,
+            'statuses' => OrderStatus::cases(),
+            'statusCounts' => $this->statusCounts(),
+        ]);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function statusCounts(): array
+    {
+        $rows = Order::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->get();
+
+        $counts = [];
+
+        foreach ($rows as $row) {
+            $key = $row->status instanceof OrderStatus ? $row->status->value : (string) $row->status;
+            $counts[$key] = (int) $row->total;
+        }
+
+        $counts['all'] = array_sum($counts);
+
+        return $counts;
+    }
+
+    public function create(): View
+    {
+        return view('admin.orders.create', [
+            'products' => Product::query()
+                ->published()
+                ->orderBy('name')
+                ->get(['id', 'name', 'sku', 'regular_price', 'sale_price', 'stock_quantity', 'manage_stock']),
+            'statuses' => OrderStatus::cases(),
+            'paymentMethods' => PaymentMethod::cases(),
+            'defaultShipping' => (float) config('kosar.shipping.flat_rate_amount', 0),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'address_line_1' => ['required', 'string', 'max:255'],
+            'address_line_2' => ['nullable', 'string', 'max:255'],
+            'city' => ['required', 'string', 'max:120'],
+            'state' => ['nullable', 'string', 'max:120'],
+            'postcode' => ['nullable', 'string', 'max:20'],
+            'country' => ['nullable', 'string', 'max:2'],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'status' => ['required', Rule::enum(OrderStatus::class)],
+            'discount_total' => ['nullable', 'numeric', 'min:0'],
+            'shipping_total' => ['nullable', 'numeric', 'min:0'],
+            'customer_note' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        try {
+            $order = $this->creator->create($data, $data['items'], $request->user()?->id);
+        } catch (InvalidArgumentException $exception) {
+            return back()->withInput()->withErrors(['order' => $exception->getMessage()]);
+        }
+
+        $this->logger->log('order.created', "Panel siparişi oluşturuldu: {$order->number}", $order);
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('status', "Sipariş {$order->number} oluşturuldu.");
+    }
+
+    public function edit(Order $order): View
+    {
+        $order->load(['items.product', 'customer']);
+        $billing = $order->billing_address ?? [];
+
+        return view('admin.orders.edit', [
+            'order' => $order,
+            'billing' => $billing,
+            'products' => Product::query()->published()->orderBy('name')->get(['id', 'name', 'sku', 'regular_price', 'sale_price']),
+            'statuses' => OrderStatus::cases(),
+            'paymentMethods' => PaymentMethod::cases(),
+        ]);
+    }
+
+    public function update(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'address_line_1' => ['required', 'string', 'max:255'],
+            'address_line_2' => ['nullable', 'string', 'max:255'],
+            'city' => ['required', 'string', 'max:120'],
+            'state' => ['nullable', 'string', 'max:120'],
+            'postcode' => ['nullable', 'string', 'max:20'],
+            'country' => ['nullable', 'string', 'max:2'],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'status' => ['required', Rule::enum(OrderStatus::class)],
+            'discount_total' => ['nullable', 'numeric', 'min:0'],
+            'shipping_total' => ['nullable', 'numeric', 'min:0'],
+            'customer_note' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id' => ['nullable', 'integer'],
+            'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.remove' => ['sometimes', 'boolean'],
+        ]);
+
+        try {
+            $order = $this->editor->update($order, $data, $data['items']);
+        } catch (InvalidArgumentException $exception) {
+            return back()->withInput()->withErrors(['order' => $exception->getMessage()]);
+        }
+
+        $this->logger->log('order.updated', "Sipariş güncellendi: {$order->number}", $order);
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('status', 'Sipariş güncellendi.');
+    }
+
+    public function destroy(Order $order): RedirectResponse
+    {
+        $number = $order->number;
+        $order->delete();
+        $this->logger->log('order.deleted', "Sipariş silindi: {$number}");
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('status', "{$number} numaralı sipariş silindi.");
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'orders' => ['required', 'array', 'min:1'],
+            'orders.*' => ['integer', 'exists:orders,id'],
+        ]);
+
+        $count = DB::transaction(function () use ($data): int {
+            $orders = Order::query()->whereIn('id', $data['orders'])->get();
+            foreach ($orders as $order) {
+                $order->delete();
+            }
+
+            return $orders->count();
+        });
+
+        $this->logger->log('order.bulk_deleted', "{$count} sipariş silindi");
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('status', "{$count} sipariş silindi.");
+    }
+
+    public function paymentReminder(Order $order): RedirectResponse
+    {
+        $result = $this->orderMail->sendPaymentReminder($order);
+
+        if (! $result['ok']) {
+            return back()->withErrors(['order' => $result['error'] ?? 'Hatırlatma gönderilemedi.']);
+        }
+
+        $this->logger->log('order.payment_reminder', "Ödeme hatırlatması: {$order->number}", $order);
+
+        $message = $result['dry_run']
+            ? 'Ödeme hatırlatması dry-run olarak işlendi (canlı bildirim kapalı).'
+            : 'Ödeme hatırlatması gönderildi.';
+
+        return back()->with('status', $message);
+    }
+
+    public function shippingLabel(Order $order): View
+    {
+        $order->load(['items', 'customer', 'shipments']);
+
+        return view('admin.orders.shipping-label', compact('order'));
+    }
+
+    public function show(Order $order): View
+    {
+        $order->load(['items.product', 'customer', 'statusHistory.user', 'notes.user', 'payments', 'shipments', 'commonPanelDispatch']);
+
+        return view('admin.orders.show', compact('order'));
+    }
+
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::enum(OrderStatus::class)],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $this->statuses->change(
+                $order,
+                OrderStatus::from($data['status']),
+                $request->user(),
+                $data['note'] ?? null,
+            );
+        } catch (InvalidArgumentException $exception) {
+            return back()->withErrors(['status' => $exception->getMessage()]);
+        }
+
+        $this->logger->log('order.status', "Sipariş {$order->number} durumu güncellendi", $order);
+
+        return back()->with('status', 'Sipariş durumu güncellendi.');
+    }
+
+    public function storeNote(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:5000'],
+            'is_customer_visible' => ['sometimes', 'boolean'],
+        ]);
+
+        $order->notes()->create([
+            'user_id' => $request->user()?->id,
+            'body' => $data['body'],
+            'is_customer_visible' => $request->boolean('is_customer_visible'),
+        ]);
+
+        $this->logger->log('order.note', "Sipariş {$order->number} notu eklendi", $order);
+
+        return back()->with('status', 'Not eklendi.');
+    }
+
+    public function invoice(Order $order): View
+    {
+        $order->load(['items', 'customer', 'payments', 'shipments']);
+
+        return view('admin.orders.invoice', compact('order'));
+    }
+
+    public function invoices(): View
+    {
+        $orders = Order::query()
+            ->where('is_corporate', true)
+            ->latest('placed_at')
+            ->paginate(30);
+
+        return view('admin.invoices.index', compact('orders'));
+    }
+
+    public function storeShipment(Request $request, Order $order): RedirectResponse
+    {
+        $carriers = array_keys(config('kosar.shipping.carriers'));
+
+        $data = $request->validate([
+            'carrier' => ['required', Rule::in($carriers)],
+            'tracking_number' => ['required', 'string', 'max:120'],
+            'tracking_url' => ['nullable', 'url', 'max:500'],
+        ]);
+
+        $order->shipments()->create([
+            'carrier' => $data['carrier'],
+            'tracking_number' => $data['tracking_number'],
+            'tracking_url' => TrackingUrl::for($data['carrier'], $data['tracking_number'], $data['tracking_url'] ?? null),
+            'status' => 'shipped',
+            'shipped_at' => now(),
+        ]);
+
+        $this->logger->log('order.shipment', "Sipariş {$order->number} kargo bilgisi eklendi", $order);
+
+        return back()->with('status', 'Kargo takip bilgisi kaydedildi.');
+    }
+
+    public function planShipment(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'carrier' => ['required', 'in:dhl,manual'],
+        ]);
+
+        $shipment = $this->shipments->plan($order, $data['carrier']);
+
+        return back()->with('status', "Kargo planı oluşturuldu (#{$shipment->id}, {$data['carrier']}).");
+    }
+
+    public function dispatchShipment(Order $order, Shipment $shipment): RedirectResponse
+    {
+        abort_unless($shipment->order_id === $order->id, 404);
+
+        try {
+            $shipment = $this->shipments->dispatch($shipment);
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        $dry = (bool) data_get($shipment->meta, 'dry_run');
+
+        return back()->with(
+            'status',
+            'Gönderi oluşturuldu: '.($shipment->tracking_number ?: '—').($dry ? ' (dry-run)' : ''),
+        );
+    }
+
+    public function syncShipment(Order $order, Shipment $shipment): RedirectResponse
+    {
+        abort_unless($shipment->order_id === $order->id, 404);
+
+        try {
+            $shipment = $this->shipments->sync($shipment);
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('status', "Takip senkronlandı: {$shipment->status}");
+    }
+
+    public function downloadShipmentLabel(Order $order, Shipment $shipment): StreamedResponse|RedirectResponse
+    {
+        abort_unless($shipment->order_id === $order->id, 404);
+
+        if (! filled($shipment->label_path) || ! Storage::disk('local')->exists($shipment->label_path)) {
+            return back()->with('error', 'Etiket dosyası yok. Önce gönderiyi oluşturun.');
+        }
+
+        return Storage::disk('local')->download(
+            $shipment->label_path,
+            basename((string) $shipment->label_path),
+        );
+    }
+
+    public function resendNotification(Order $order): RedirectResponse
+    {
+        $this->notifier->notifyIfDue($order, force: true);
+
+        $this->logger->log('order.notify', "Sipariş {$order->number} bildirimi tekrar kuyruğa alındı", $order);
+
+        return back()->with('status', 'Bildirim tekrar gönderildi (canlı kapalıysa dry-run kaydı oluşur).');
+    }
+}

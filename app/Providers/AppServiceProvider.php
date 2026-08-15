@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Models\User;
+use App\Support\Auth\Permissions;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        $this->registerPermissionGates();
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+    }
+
+    /**
+     * Yetki katalogundaki her madde bir Gate olur; boylece route ve Blade
+     * tarafinda standart can: / @can kullanilabilir.
+     */
+    private function registerPermissionGates(): void
+    {
+        Gate::before(function (mixed $user): ?bool {
+            return $user instanceof User && $user->isSuperAdmin() && $user->is_active ? true : null;
+        });
+
+        foreach (Permissions::all() as $permission) {
+            Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
+        }
+    }
+}
