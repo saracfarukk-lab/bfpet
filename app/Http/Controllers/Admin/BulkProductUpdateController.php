@@ -11,6 +11,7 @@ use App\Models\Brand;
 use App\Models\ProductCategory;
 use App\Services\Catalog\BulkProductUpdateService;
 use App\Support\Audit\ActivityLogger;
+use App\Support\Auth\PricingAuthority;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class BulkProductUpdateController extends Controller
             'categories' => ProductCategory::query()->orderBy('path')->get(),
             'statuses' => ProductStatus::cases(),
             'stockStatuses' => StockStatus::cases(),
+            'canPrice' => PricingAuthority::allows(auth()->user()),
         ]);
     }
 
@@ -115,6 +117,9 @@ class BulkProductUpdateController extends Controller
                     $payload[$field] = $data[$field];
                 }
             }
+            if (! PricingAuthority::allows($request->user())) {
+                unset($payload['regular_price'], $payload['sale_price']);
+            }
             if (! empty($data['status'])) {
                 $payload['status'] = $data['status'];
             }
@@ -148,7 +153,7 @@ class BulkProductUpdateController extends Controller
      */
     private function actions(Request $request): array
     {
-        return [
+        $actions = [
             'status' => $request->input('status'),
             'brand_id' => $request->input('brand_id'),
             'category_id' => $request->input('category_id'),
@@ -158,5 +163,11 @@ class BulkProductUpdateController extends Controller
             'stock_status' => $request->input('stock_status'),
             'clear_sale' => $request->boolean('clear_sale'),
         ];
+
+        if (! PricingAuthority::allows($request->user())) {
+            unset($actions['regular_price'], $actions['sale_price'], $actions['clear_sale']);
+        }
+
+        return $actions;
     }
 }

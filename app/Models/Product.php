@@ -185,7 +185,7 @@ class Product extends Model
             return false;
         }
 
-        if ($this->type->hasVariations()) {
+        if (($this->type ?? ProductType::Simple)->hasVariations()) {
             $this->loadMissing('variations');
 
             return $this->variations->contains(function (ProductVariation $variation): bool {
@@ -239,7 +239,7 @@ class Product extends Model
      */
     public function catalogPrice(): ?float
     {
-        if ($this->type->hasVariations()) {
+        if (($this->type ?? ProductType::Simple)->hasVariations()) {
             $this->loadMissing('variations');
 
             $prices = $this->variations
@@ -260,7 +260,7 @@ class Product extends Model
 
     public function catalogCompareAtPrice(): ?float
     {
-        if ($this->type->hasVariations()) {
+        if (($this->type ?? ProductType::Simple)->hasVariations()) {
             $this->loadMissing('variations');
 
             $cheapest = $this->variations

@@ -12,6 +12,9 @@
     @endphp
     <title>{{ $seo->title ?? $documentTitle ?? \App\Support\Storefront\Document::title() }}</title>
     <meta name="robots" content="{{ $seo->robots ?? $robots ?? 'index, follow' }}">
+    @if (filled(config('kosar.seo.google_site_verification')))
+        <meta name="google-site-verification" content="{{ config('kosar.seo.google_site_verification') }}">
+    @endif
     @if ($seo?->description || ! empty($metaDescription))
         <meta name="description" content="{{ $seo->description ?? $metaDescription }}">
     @endif
@@ -37,9 +40,19 @@
         <meta property="og:url" content="{{ $seo->canonical }}">
         @if ($seo->ogImage)
             <meta property="og:image" content="{{ $seo->ogImage }}">
+            @if ($seo->ogImageWidth)
+                <meta property="og:image:width" content="{{ $seo->ogImageWidth }}">
+            @endif
+            @if ($seo->ogImageHeight)
+                <meta property="og:image:height" content="{{ $seo->ogImageHeight }}">
+            @endif
             <meta property="og:image:alt" content="{{ $seo->ogTitle }}">
         @endif
-        <meta name="twitter:card" content="{{ config('kosar.seo.twitter_card') }}">
+        <meta name="twitter:card" content="{{ $seo->twitterCard ?: config('kosar.seo.twitter_card') }}">
+        @php($twitterSite = trim((string) config('kosar.seo.twitter_site')))
+        @if ($twitterSite !== '')
+            <meta name="twitter:site" content="{{ str_starts_with($twitterSite, '@') ? $twitterSite : '@'.$twitterSite }}">
+        @endif
         <meta name="twitter:title" content="{{ $seo->ogTitle }}">
         @if ($seo->ogDescription)
             <meta name="twitter:description" content="{{ $seo->ogDescription }}">
@@ -50,6 +63,7 @@
         @endif
         <script type="application/ld+json">{!! $seo->jsonLd() !!}</script>
     @endif
+    @stack('head')
     @if ($analyticsEnabled)
         <script>
             window.dataLayer = window.dataLayer || [];

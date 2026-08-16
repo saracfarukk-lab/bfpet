@@ -23,7 +23,8 @@ class IntegrationSettingsController extends Controller
             'paytrConfigured' => filled($paytr['merchant_id'] ?? null) && filled($paytr['merchant_key'] ?? null),
             'paytrTestMode' => (bool) ($paytr['test_mode'] ?? true),
             'paytrMerchantId' => (string) ($paytr['merchant_id'] ?? ''),
-            'nkolayConfigured' => filled($nkolay['client_code'] ?? null) && filled($nkolay['secret'] ?? null),
+            'nkolayConfigured' => (filled($nkolay['sx'] ?? null) || filled($nkolay['client_code'] ?? null))
+                && filled($nkolay['secret'] ?? null),
             'nkolayTestMode' => (bool) ($nkolay['test_mode'] ?? true),
             'telegramEnabled' => (bool) ($telegram['enabled'] ?? false),
             'telegramConfigured' => filled($telegram['bot_token'] ?? null) && filled($telegram['chat_id'] ?? null),

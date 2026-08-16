@@ -3,6 +3,8 @@
 @section('title', 'Meta ve Schema')
 
 @section('content')
+    <x-admin.page-intro title="Meta ve Schema" meta="Canonical, sitemap, robots ve pillar kuralları" />
+
     <div class="grid gap-6 lg:grid-cols-2">
         <div class="kg-card p-6">
             <h2 class="text-base font-semibold text-ink-900">Canonical host</h2>

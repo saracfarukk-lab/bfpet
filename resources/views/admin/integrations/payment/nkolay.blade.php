@@ -7,25 +7,21 @@
         @csrf
         @method('PUT')
         <p class="text-sm text-ink-500">Callback: <code>{{ $callbackUrl }}</code></p>
+        <p class="text-sm text-ink-500">
+            N Kolay panelindeki <strong>Token (sx)</strong> ve <strong>Merchant Secret Key</strong> yeterlidir.
+            İptal/İade ve İşlem Listeleme değerleri ödeme için gerekmez.
+        </p>
         <div>
-            <label class="kg-label">Client code</label>
-            <input name="client_code" value="{{ old('client_code', $values['client_code']) }}" class="kg-field">
+            <label class="kg-label">Token (sx) {{ $values['has_sx'] ? '(kayıtlı)' : '' }}</label>
+            <input type="password" name="sx" class="kg-field" autocomplete="off" placeholder="{{ $values['has_sx'] ? 'Değiştirmek için yeni token yazın' : 'Tokeni Göster → kopyala' }}">
         </div>
         <div>
-            <label class="kg-label">Kullanıcı adı</label>
-            <input name="client_username" value="{{ old('client_username', $values['client_username']) }}" class="kg-field">
-        </div>
-        <div>
-            <label class="kg-label">Parola {{ $values['has_password'] ? '(kayıtlı)' : '' }}</label>
-            <input type="password" name="client_password" class="kg-field" autocomplete="new-password">
-        </div>
-        <div>
-            <label class="kg-label">Secret {{ $values['has_secret'] ? '(kayıtlı)' : '' }}</label>
-            <input type="password" name="secret" class="kg-field" autocomplete="new-password">
+            <label class="kg-label">Merchant Secret Key {{ $values['has_secret'] ? '(kayıtlı)' : '' }}</label>
+            <input type="password" name="secret" class="kg-field" autocomplete="new-password" placeholder="{{ $values['has_secret'] ? 'Değiştirmek için yeni secret yazın' : 'Secret Key’i Göster → kopyala' }}">
         </div>
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" name="test_mode" value="1" @checked(old('test_mode', $values['test_mode']))>
-            Test modu
+            Test modu (paynkolaytest.nkolayislem.com.tr)
         </label>
         <div class="flex gap-3">
             <button class="kg-btn-primary">Kaydet</button>

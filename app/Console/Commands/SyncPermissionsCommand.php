@@ -58,6 +58,25 @@ class SyncPermissionsCommand extends Command
 
         $this->info('Sistem rolleri güncellendi: '.implode(', ', array_keys(Permissions::systemRoles())));
 
+        $pricingId = Permission::query()->where('name', Permissions::PRICING_MANAGE)->value('id');
+        $productsManageId = Permission::query()->where('name', Permissions::PRODUCTS_MANAGE)->value('id');
+
+        if ($pricingId && $productsManageId) {
+            $rolesNeedingPricing = Role::query()
+                ->where('is_system', false)
+                ->whereHas('permissions', fn ($q) => $q->where('permissions.id', $productsManageId))
+                ->whereDoesntHave('permissions', fn ($q) => $q->where('permissions.id', $pricingId))
+                ->get();
+
+            foreach ($rolesNeedingPricing as $role) {
+                $role->permissions()->attach($pricingId);
+            }
+
+            if ($rolesNeedingPricing->isNotEmpty()) {
+                $this->info('products.manage olan özel rollere pricing.manage eklendi: '.$rolesNeedingPricing->count());
+            }
+        }
+
         return self::SUCCESS;
     }
 }

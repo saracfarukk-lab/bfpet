@@ -3,7 +3,14 @@
 @section('content')
     <div class="sf-wrap py-6 lg:py-8">
         @include('site.partials.breadcrumb', [
-            'items' => $crumbs->map(fn ($crumb) => ['label' => $crumb->name, 'url' => $crumb->url()])->all(),
+            'items' => $crumbs->map(function ($crumb) {
+                $crumb->loadMissing('seoMeta');
+
+                return [
+                    'label' => $crumb->seo()->breadcrumb_title ?: $crumb->name,
+                    'url' => $crumb->url(),
+                ];
+            })->all(),
         ])
 
         {{-- Canlıda kategori H1 görsel olarak gizli (SEO için kalsın). --}}

@@ -41,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'odeme/paytr/bildirim',
-            'odeme/nkolay/bildirim',
+            'odeme/nkolay/*',
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {

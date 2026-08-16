@@ -1,6 +1,11 @@
 @php
     $editing = $product->exists;
     $canWrite = auth()->user()->hasPermission(\App\Support\Auth\Permissions::PRODUCTS_MANAGE);
+    $canPrice = \App\Support\Auth\PricingAuthority::allows(auth()->user());
+    $seoScore = \App\Support\Admin\ProductSeoScore::analyze(
+        $editing ? $product : null,
+        old() ?: [],
+    );
     $selectedCategories = collect(old('categories', $editing ? $product->categories->pluck('id')->all() : []))->map(fn ($id) => (int) $id);
     $selectedTags = collect(old('tags', $editing ? $product->tags->pluck('id')->all() : []))->map(fn ($id) => (int) $id);
     $faqRows = old('faq', $editing ? ($product->faq ?? []) : []);
@@ -21,12 +26,20 @@
                 Varyasyonlar ({{ $product->variations->count() }})
             </a>
         @endif
+        @if ($canWrite)
+            <form method="POST" action="{{ route('admin.products.duplicate', $product) }}">
+                @csrf
+                <button type="submit" class="kg-btn-secondary px-3 py-1.5 text-xs">Kopyala</button>
+            </form>
+        @endif
+        <a href="{{ route('admin.products.history', $product) }}" class="kg-btn-secondary px-3 py-1.5 text-xs">Geçmiş</a>
     </div>
 @endif
 
 <form method="POST" action="{{ $editing ? route('admin.products.update', $product) : route('admin.products.store') }}"
       class="space-y-5"
       data-ai-form
+      data-product-seo-form
       data-ai-type="product"
       data-ai-entity="products"
       data-ai-id="{{ $product->id }}">
@@ -87,25 +100,30 @@
             </div>
 
             <div class="kg-card space-y-5 p-6">
-                <h2 class="text-sm font-semibold text-ink-900">Fiyat ve stok</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold text-ink-900">Fiyat ve stok</h2>
+                    @if ($canWrite && ! $canPrice)
+                        <span class="text-xs text-amber-700">Fiyat alanları için fiyat yönetimi yetkisi gerekir.</span>
+                    @endif
+                </div>
 
                 <div class="grid gap-5 sm:grid-cols-3">
                     <div>
                         <label for="regular_price" class="kg-label">Normal fiyat (₺)</label>
                         <input id="regular_price" name="regular_price" type="number" min="0" step="0.01"
-                               value="{{ old('regular_price', $product->regular_price) }}" class="kg-field" @disabled(! $canWrite)>
+                               value="{{ old('regular_price', $product->regular_price) }}" class="kg-field" @disabled(! $canWrite || ! $canPrice)>
                         @error('regular_price') <p class="kg-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="sale_price" class="kg-label">İndirimli fiyat</label>
                         <input id="sale_price" name="sale_price" type="number" min="0" step="0.01"
-                               value="{{ old('sale_price', $product->sale_price) }}" class="kg-field" @disabled(! $canWrite)>
+                               value="{{ old('sale_price', $product->sale_price) }}" class="kg-field" @disabled(! $canWrite || ! $canPrice)>
                         @error('sale_price') <p class="kg-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="cost_price" class="kg-label">Maliyet</label>
                         <input id="cost_price" name="cost_price" type="number" min="0" step="0.01"
-                               value="{{ old('cost_price', $product->cost_price) }}" class="kg-field" @disabled(! $canWrite)>
+                               value="{{ old('cost_price', $product->cost_price) }}" class="kg-field" @disabled(! $canWrite || ! $canPrice)>
                     </div>
                 </div>
 
@@ -114,13 +132,13 @@
                         <label for="sale_starts_at" class="kg-label">İndirim başlangıcı</label>
                         <input id="sale_starts_at" name="sale_starts_at" type="datetime-local"
                                value="{{ old('sale_starts_at', $product->sale_starts_at?->format('Y-m-d\TH:i')) }}"
-                               class="kg-field" @disabled(! $canWrite)>
+                               class="kg-field" @disabled(! $canWrite || ! $canPrice)>
                     </div>
                     <div>
                         <label for="sale_ends_at" class="kg-label">İndirim bitişi</label>
                         <input id="sale_ends_at" name="sale_ends_at" type="datetime-local"
                                value="{{ old('sale_ends_at', $product->sale_ends_at?->format('Y-m-d\TH:i')) }}"
-                               class="kg-field" @disabled(! $canWrite)>
+                               class="kg-field" @disabled(! $canWrite || ! $canPrice)>
                         @error('sale_ends_at') <p class="kg-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -262,10 +280,12 @@
                 </template>
             </div>
 
-            <x-admin.seo-fields :model="$product" :previewPath="$editing ? $product->url() : null"/>
+            <x-admin.seo-fields :model="$product" :previewPath="$editing ? $product->url() : null" :score="$seoScore"/>
         </div>
 
         <div class="space-y-5">
+            <x-admin.product-seo-score :score="$seoScore"/>
+
             <div class="kg-card space-y-4 p-6">
                 <div>
                     <label for="status" class="kg-label">Durum</label>
@@ -357,8 +377,10 @@
 
             <div class="kg-card space-y-4 p-6">
                 <x-admin.media-picker name="featured_media_id" label="Öne çıkan görsel"
+                                      help="Önerilen: 1200×1200 px (1:1 kare). Kart ve ürün sayfasında kare alanda gösterilir."
                                       :selected="old('featured_media_id', $editing ? $product->featuredImage()?->id : null)"/>
                 <x-admin.media-picker name="gallery" label="Galeri" :multiple="true"
+                                      help="Önerilen: 1200×1200 px (1:1). Aynı oran, beyaz/açık arka plan tercih edilir."
                                       :selected="old('gallery', $editing ? $product->gallery()->pluck('id')->all() : [])"
                                       :destroy-urls="$editing && $canWrite
                                           ? $product->gallery()->mapWithKeys(
@@ -369,6 +391,54 @@
                     <p class="text-xs text-ink-500">Kayıtlı galeri görsellerindeki ×, formu kaydetmeden üründen çıkarır (kütüphane korunur).</p>
                 @endif
             </div>
+
+            @if ($editing)
+                <div class="kg-card space-y-3 p-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-ink-900">Pazaryeri durumu</p>
+                        @can(\App\Support\Auth\Permissions::MARKETPLACE_VIEW)
+                            <a href="{{ route('admin.marketplace.products') }}" class="text-xs font-medium text-brand-600 hover:underline">Pazaryeri</a>
+                        @endcan
+                    </div>
+                    @forelse ($product->marketplaceStates as $row)
+                        <div class="flex items-start justify-between gap-3 rounded-lg border border-ink-100 bg-[#f8f9fc] px-3 py-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-ink-800">{{ $row->marketplace->label() }}</p>
+                                @if ($row->error_message)
+                                    <p class="mt-1 truncate text-xs text-red-700" title="{{ $row->error_message }}">{{ $row->error_message }}</p>
+                                @elseif ($row->remote_reference)
+                                    <p class="mt-1 font-mono text-xs text-ink-500">{{ $row->remote_reference }}</p>
+                                @endif
+                            </div>
+                            <span class="kg-badge shrink-0 {{ $row->status->badgeClasses() }}">{{ $row->status->label() }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-ink-500">Bu ürün henüz hiçbir pazaryeri ile eşlenmemiş.</p>
+                        @can(\App\Support\Auth\Permissions::MARKETPLACE_MANAGE)
+                            <a href="{{ route('admin.marketplace.products') }}" class="inline-flex text-xs font-medium text-brand-600 hover:underline">Eşleme ekle</a>
+                        @endcan
+                    @endforelse
+                </div>
+            @endif
+
+            @if ($editing)
+                <div class="kg-card space-y-3 p-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-ink-900">Son değişiklikler</p>
+                        <a href="{{ route('admin.products.history', $product) }}" class="text-xs font-medium text-brand-600 hover:underline">Tümü</a>
+                    </div>
+                    @forelse (($recentChanges ?? collect()) as $log)
+                        <div class="rounded-lg border border-ink-100 bg-[#f8f9fc] px-3 py-2 text-xs text-ink-600">
+                            <p class="font-medium text-ink-800">{{ $log->user_name ?: 'Sistem' }} · {{ $log->created_at?->format('d.m.Y H:i') }}</p>
+                            @foreach (($log->properties['changes'] ?? []) as $change)
+                                <p class="mt-1">{{ $change['label'] ?? '' }}: {{ $change['from'] ?? '—' }} → {{ $change['to'] ?? '—' }}</p>
+                            @endforeach
+                        </div>
+                    @empty
+                        <p class="text-xs text-ink-500">Henüz alan değişikliği yok.</p>
+                    @endforelse
+                </div>
+            @endif
 
             <div class="kg-card space-y-3 p-6">
                 <p class="text-sm font-semibold text-ink-900">Mağaza rozetleri</p>

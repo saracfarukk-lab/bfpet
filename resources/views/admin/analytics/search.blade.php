@@ -1,6 +1,8 @@
 @extends('admin.layouts.app')
 @section('title', 'Arama analitiği')
 @section('content')
+    <x-admin.page-intro title="Arama analitiği" meta="En çok arananlar ve sıfır sonuçlu sorgular" />
+
 <div class="grid gap-6 xl:grid-cols-2">
     <section class="kg-card overflow-hidden">
         <div class="border-b px-5 py-3 font-semibold">En çok arananlar</div>

@@ -327,9 +327,12 @@ class StorefrontTest extends TestCase
         $html = $this->get('/iletisim/')
             ->assertOk()
             ->assertSee('İletişim', false)
-            ->assertSee('Mağaza adresimiz.', false)
-            ->assertSee('Bize yazın', false)
+            ->assertSee('İletişim Bilgileri', false)
+            ->assertSee('Mağazamız', false)
+            ->assertSee('Adınız', false)
             ->assertSee('index, follow', false)
+            ->assertDontSee('Your name', false)
+            ->assertDontSee('wpcf7', false)
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
@@ -362,6 +365,7 @@ class StorefrontTest extends TestCase
                 'name' => 'Bot',
                 'phone' => '05551234567',
                 'email' => 'bot@example.com',
+                'subject' => 'Spam',
                 'message' => 'spam',
                 'kvkk_accepted' => '1',
                 'website' => 'https://spam.example',

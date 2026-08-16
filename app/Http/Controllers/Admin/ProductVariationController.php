@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Support\Audit\ActivityLogger;
+use App\Support\Auth\PricingAuthority;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,12 +30,17 @@ class ProductVariationController extends Controller
             'product' => $product->load(['variations.image', 'productAttributes.attribute', 'productAttributes.values']),
             'variationAttributes' => $product->productAttributes->where('is_variation', true),
             'stockStatuses' => StockStatus::cases(),
+            'canPrice' => PricingAuthority::allows(auth()->user()),
         ]);
     }
 
     public function store(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validated($request, $product);
+
+        if (! PricingAuthority::allows($request->user())) {
+            $data = PricingAuthority::withoutPriceFields($data);
+        }
 
         $variation = $product->variations()->create($data);
 
@@ -65,19 +71,25 @@ class ProductVariationController extends Controller
             'variations.*.position' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ]);
 
-        DB::transaction(function () use ($product, $data): void {
+        DB::transaction(function () use ($product, $data, $request): void {
             $variations = $product->variations()->get()->keyBy('id');
+            $canPrice = PricingAuthority::allows($request->user());
 
             foreach ($data['variations'] ?? [] as $row) {
-                $variations->get((int) $row['id'])?->update([
+                $payload = [
                     'sku' => $row['sku'] ?? null,
-                    'regular_price' => $row['regular_price'] ?? null,
-                    'sale_price' => $row['sale_price'] ?? null,
                     'stock_quantity' => $row['stock_quantity'] ?? 0,
                     'stock_status' => $row['stock_status'],
                     'is_active' => (bool) ($row['is_active'] ?? false),
                     'position' => $row['position'] ?? 0,
-                ]);
+                ];
+
+                if ($canPrice) {
+                    $payload['regular_price'] = $row['regular_price'] ?? null;
+                    $payload['sale_price'] = $row['sale_price'] ?? null;
+                }
+
+                $variations->get((int) $row['id'])?->update($payload);
             }
         });
 

@@ -15,7 +15,7 @@ namespace App\Support\Settings;
  *     key: string,
  *     config: string,
  *     cast: string,
- *     type: 'text'|'textarea'|'url'|'email'|'number'|'checkbox',
+ *     type: 'text'|'textarea'|'url'|'email'|'number'|'checkbox'|'image',
  *     label: string,
  *     help?: string
  * }
@@ -50,9 +50,18 @@ final class Catalog
                     'key' => 'logo_url',
                     'config' => 'kosar.storefront.logo_url',
                     'cast' => 'string',
-                    'type' => 'text',
-                    'label' => 'Logo adresi',
-                    'help' => 'Örnek: /wp-content/uploads/2025/11/kosargrup-logo.svg',
+                    'type' => 'image',
+                    'label' => 'Logo',
+                    'help' => 'Önerilen: SVG veya şeffaf PNG · en az 320×74 px (oran ~4,3:1). Header’da ~160×37 görünür.',
+                ],
+                [
+                    'group' => 'storefront',
+                    'key' => 'favicon_url',
+                    'config' => 'kosar.storefront.favicon_url',
+                    'cast' => 'string',
+                    'type' => 'image',
+                    'label' => 'Favicon',
+                    'help' => 'Önerilen: 512×512 px PNG (veya SVG/ICO). Apple sekme ikonu için kare olmalı.',
                 ],
                 [
                     'group' => 'storefront',
@@ -91,8 +100,9 @@ final class Catalog
                     'key' => 'home_hero_image',
                     'config' => 'kosar.storefront.home.hero_banner.image',
                     'cast' => 'string',
-                    'type' => 'text',
+                    'type' => 'image',
                     'label' => 'Hero banner görsel',
+                    'help' => 'Önerilen (masaüstü): 1440×740 px. Mobil ayrı: Ana sayfa düzenleyici → 1254×1254 px.',
                 ],
                 [
                     'group' => 'storefront',
@@ -115,8 +125,9 @@ final class Catalog
                     'key' => 'home_wide_image',
                     'config' => 'kosar.storefront.home.wide_banner.image',
                     'cast' => 'string',
-                    'type' => 'text',
+                    'type' => 'image',
                     'label' => 'Geniş banner görsel',
+                    'help' => 'Önerilen (masaüstü): 1220×610 px (2:1). Mobil: Ana sayfa düzenleyici.',
                 ],
                 [
                     'group' => 'storefront',
@@ -212,6 +223,15 @@ final class Catalog
                     'type' => 'textarea',
                     'label' => 'Anasayfa meta description',
                 ],
+                [
+                    'group' => 'seo',
+                    'key' => 'default_og_image',
+                    'config' => 'kosar.seo.default_og_image',
+                    'cast' => 'string',
+                    'type' => 'image',
+                    'label' => 'Varsayılan paylaşım görseli (OG)',
+                    'help' => 'Önerilen: 1200×630 px (1,91:1). Facebook / WhatsApp / X önizlemesi.',
+                ],
             ],
             'Kargo' => [
                 [
@@ -279,7 +299,7 @@ final class Catalog
                     'config' => 'kosar.payments.methods.nkolay.title',
                     'cast' => 'string',
                     'type' => 'text',
-                    'label' => 'N Kolay başlığı',
+                    'label' => 'Kredi kartı (N Kolay) başlığı',
                 ],
             ],
             'E-posta' => [

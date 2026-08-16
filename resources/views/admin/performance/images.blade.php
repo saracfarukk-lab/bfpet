@@ -3,13 +3,10 @@
 @section('title', 'Görsel optimizasyonu')
 
 @section('content')
-    <div class="mb-5">
-        <h1 class="text-xl font-semibold text-ink-900">Görsel optimizasyonu</h1>
-        <p class="mt-1 text-sm text-ink-500">
-            Medya görsellerinden WebP türev üretir (orijinal dosya/URL korunur).
-            Uzun kenar {{ \App\Services\Performance\MediaImageOptimizer::MAX_EDGE }}px üstü yeniden boyutlandırılır.
-        </p>
-    </div>
+    <x-admin.page-intro title="Görsel optimizasyonu">
+        Medya görsellerinden WebP türev üretir (orijinal dosya/URL korunur).
+        Uzun kenar {{ \App\Services\Performance\MediaImageOptimizer::MAX_EDGE }}px üstü yeniden boyutlandırılır.
+    </x-admin.page-intro>
 
     @if (session('error'))
         <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</p>

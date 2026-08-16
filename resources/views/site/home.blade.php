@@ -7,6 +7,13 @@
     $wide = $home['wide_banner'] ?? null;
 @endphp
 
+@push('head')
+    @if ($hero)
+        <link rel="preload" as="image" href="{{ $hero['image_mobile'] }}" media="(max-width: 767px)" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $hero['image'] }}" media="(min-width: 768px)" fetchpriority="high">
+    @endif
+@endpush
+
 @section('content')
     <p class="sr-only">{{ $home['usp'] }}</p>
     <p class="sr-only">{{ $home['consult'] }}</p>
@@ -98,24 +105,28 @@
         </section>
     @endif
 
-    <section class="mt-[50px] bg-gray-100 py-[70px] max-lg:mt-8 max-lg:py-8">
-        <div class="sf-wrap grid gap-10 lg:grid-cols-2">
-            <div>
-                <h2 class="text-2xl font-medium text-gray-950 lg:text-4xl">{{ $home['testimonials_heading'] }}</h2>
-                <p class="mt-3 text-sm leading-6 text-gray-600">{{ $home['testimonials_intro'] }}</p>
+    <section class="home-social">
+        <div class="sf-wrap">
+            <div class="home-social-intro">
+                <h2 class="home-social-heading">{{ $home['testimonials_heading'] }}</h2>
+                <p class="home-social-lead">{{ $home['testimonials_intro'] }}</p>
+            </div>
+
+            <div class="home-social-quotes">
                 @foreach ($home['testimonials'] as $item)
-                    <blockquote class="mt-8 border-l border-gray-300 pl-5">
-                        <p class="text-sm leading-7 text-gray-800">{{ $item['quote'] }}</p>
-                        <footer class="mt-3 text-xs tracking-wide text-gray-500 uppercase">{{ $item['author'] }}</footer>
+                    <blockquote class="home-social-quote">
+                        <p class="home-social-quote-text">{{ $item['quote'] }}</p>
+                        <footer class="home-social-quote-author">{{ $item['author'] }}</footer>
                     </blockquote>
                 @endforeach
             </div>
-            <div class="grid gap-6 sm:grid-cols-2">
-                @foreach ($home['stats'] as $index => $stat)
-                    <div @class(['p-2', 'lg:border-l lg:border-gray-200 lg:pl-8' => $index > 0])>
-                        <p class="text-4xl font-bold text-gray-950 lg:text-6xl">{{ $stat['value'] }}</p>
-                        <p class="mt-2 font-medium text-gray-950">{{ $stat['label'] }}</p>
-                        <p class="mt-2 text-sm leading-6 text-gray-600">{{ $stat['text'] }}</p>
+
+            <div class="home-social-stats">
+                @foreach ($home['stats'] as $stat)
+                    <div class="home-social-stat">
+                        <p class="home-social-stat-value">{{ $stat['value'] }}</p>
+                        <p class="home-social-stat-label">{{ $stat['label'] }}</p>
+                        <p class="home-social-stat-text">{{ $stat['text'] }}</p>
                     </div>
                 @endforeach
             </div>
@@ -127,7 +138,7 @@
         'heading' => $home['remote_heading'],
     ])
 
-    <section class="sf-wrap py-14">
+    <div class="sf-wrap">
         @include('site.partials.trust')
-    </section>
+    </div>
 @endsection

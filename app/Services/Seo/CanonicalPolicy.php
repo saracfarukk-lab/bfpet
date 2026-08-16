@@ -50,7 +50,11 @@ class CanonicalPolicy
             $canonical = trim((string) $seo->canonical);
 
             if (str_starts_with($canonical, 'http://') || str_starts_with($canonical, 'https://')) {
-                return $canonical;
+                // Rank Math / imported absolute URLs may carry staging or legacy hosts.
+                // Prefer path on KOSAR_CANONICAL_HOST — never emit local/staging as production canonical.
+                $path = parse_url($canonical, PHP_URL_PATH);
+
+                return CanonicalUrl::absolute(is_string($path) && $path !== '' ? $path : $selfPath);
             }
 
             return CanonicalUrl::absolute($canonical);

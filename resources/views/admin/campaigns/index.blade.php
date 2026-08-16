@@ -3,33 +3,33 @@
 @section('title', 'Kampanyalar')
 
 @section('content')
-    <p class="mb-6 max-w-2xl text-sm text-ink-500">
-        Kampanyalar ürün indirim fiyatı ve öne çıkarma alanlarını toplu yönetir.
-        Sepette otomatik indirimler için
-        <a href="{{ route('admin.promotions.index') }}" class="text-brand-600 hover:underline">Otomatik kampanyalar</a>,
-        kuponlar ayrı menüdedir.
-    </p>
+    <x-admin.page-intro title="Kampanyalar">
+        Ürün indirim fiyatı ve öne çıkarma. Sepet otomatikleri için
+        <a href="{{ route('admin.promotions.index') }}" class="font-medium text-brand-600 hover:underline">Otomatik kampanyalar</a>.
+    </x-admin.page-intro>
 
-    <div class="mb-5 flex flex-wrap gap-2 text-sm">
+    <div class="admin-status-chips mb-5">
         @foreach (['active' => 'Aktif indirim', 'scheduled' => 'Zamanlanmış', 'expired' => 'Süresi biten', 'featured' => 'Öne çıkan', 'all' => 'Tüm ürünler'] as $key => $label)
-            <a href="{{ route('admin.campaigns.index', ['tab' => $key]) }}"
-               @class(['rounded-lg px-3 py-1.5', 'bg-ink-900 text-white' => $tab === $key, 'bg-ink-100 text-ink-700' => $tab !== $key])>
+            <a href="{{ route('admin.campaigns.index', ['tab' => $key] + request()->except('tab', 'page')) }}"
+               @class(['admin-status-chip', 'is-active' => $tab === $key])>
                 {{ $label }}
                 @if (isset($counts[$key]))
-                    <span class="ml-1 text-xs opacity-70">{{ $counts[$key] }}</span>
+                    <span class="admin-status-chip__count">{{ $counts[$key] }}</span>
                 @endif
             </a>
         @endforeach
     </div>
 
-    <form method="GET" class="kg-card mb-5 flex flex-wrap items-end gap-3 p-4">
-        <input type="hidden" name="tab" value="{{ $tab }}">
-        <div class="min-w-56 flex-1">
-            <label class="kg-label text-xs">Ara</label>
-            <input type="search" name="q" value="{{ request('q') }}" class="kg-field" placeholder="Ad veya SKU">
-        </div>
-        <button class="kg-btn-secondary">Filtrele</button>
-    </form>
+    <div class="admin-toolbar">
+        <form method="GET" class="kg-card admin-toolbar__filters">
+            <input type="hidden" name="tab" value="{{ $tab }}">
+            <div class="min-w-56 flex-1">
+                <label class="kg-label text-xs">Ara</label>
+                <input type="search" name="q" value="{{ request('q') }}" class="kg-field" placeholder="Ad veya SKU">
+            </div>
+            <button class="kg-btn-secondary">Filtrele</button>
+        </form>
+    </div>
 
     <form id="campaign-selection" method="POST" action="{{ route('admin.campaigns.apply') }}" class="kg-card mb-5 grid gap-3 p-4 lg:grid-cols-4">
         @csrf
@@ -52,7 +52,8 @@
     </form>
 
     <div class="kg-card overflow-hidden">
-        <table class="kg-table">
+        <div class="admin-table-wrap">
+            <table class="kg-table kg-table-dense">
             <thead>
                 <tr>
                     <th class="w-10"><input type="checkbox" data-check-all></th>
@@ -103,6 +104,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
     <div class="mt-4 flex flex-wrap gap-3">
         <button form="campaign-selection" type="submit" class="kg-btn-primary">Seçilenlere indirim uygula</button>

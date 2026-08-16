@@ -24,8 +24,13 @@ class OrderStatusChanger
         private readonly CommonPanelDispatcher $commonPanel,
     ) {}
 
-    public function change(Order $order, OrderStatus $to, ?User $user = null, ?string $note = null): Order
-    {
+    public function change(
+        Order $order,
+        OrderStatus $to,
+        ?User $user = null,
+        ?string $note = null,
+        bool $syncStock = true,
+    ): Order {
         $from = $order->status;
 
         if ($from === $to) {
@@ -36,7 +41,7 @@ class OrderStatusChanger
             throw new InvalidArgumentException("{$from->label()} durumundan {$to->label()} durumuna geçilemez.");
         }
 
-        return DB::transaction(function () use ($order, $from, $to, $user, $note): Order {
+        return DB::transaction(function () use ($order, $from, $to, $user, $note, $syncStock): Order {
             $order->loadMissing('items');
             $order->update(['status' => $to]);
 
@@ -48,7 +53,9 @@ class OrderStatusChanger
                 'note' => $note,
             ]);
 
-            $this->syncStock($order, $from, $to);
+            if ($syncStock) {
+                $this->syncStock($order, $from, $to);
+            }
 
             $fresh = $order->fresh(['items', 'statusHistory', 'customer']) ?? $order;
 
@@ -67,10 +74,10 @@ class OrderStatusChanger
                 OrderStatus::Processing, OrderStatus::OnHold, OrderStatus::Cancelled, OrderStatus::Failed,
             ],
             OrderStatus::OnHold->value => [
-                OrderStatus::Processing, OrderStatus::Cancelled,
+                OrderStatus::Processing, OrderStatus::Cancelled, OrderStatus::Refunded,
             ],
             OrderStatus::Processing->value => [
-                OrderStatus::Completed, OrderStatus::OnHold, OrderStatus::Cancelled,
+                OrderStatus::Completed, OrderStatus::OnHold, OrderStatus::Cancelled, OrderStatus::Refunded,
             ],
             OrderStatus::Completed->value => [
                 OrderStatus::Refunded,

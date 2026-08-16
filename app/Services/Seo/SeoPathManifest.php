@@ -33,6 +33,7 @@ class SeoPathManifest
             $this->sitemaps->products(),
             $this->sitemaps->categories(),
             $this->sitemaps->postCategories(),
+            $this->sitemaps->tags(),
         ] as $entries) {
             foreach ($entries as $entry) {
                 $paths[] = $entry['loc'];

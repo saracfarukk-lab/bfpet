@@ -58,7 +58,9 @@ class PaymentController extends Controller
         return view('site.checkout-pay', [
             'order' => $order,
             'session' => $session,
-            'error' => $request->query('failed') ? 'Ödeme tamamlanamadı. Tekrar deneyebilirsiniz.' : null,
+            'error' => $request->boolean('failed') || $request->query('failed')
+                ? 'Ödeme tamamlanamadı. Tekrar deneyebilirsiniz.'
+                : null,
             'canSimulate' => $session->wasDryRun && ! $this->guard->allows(LiveWriteGuard::CHANNEL_PAYMENT),
             'seo' => $this->seo->utility('Ödeme', '/odeme/pay/'.$order->number.'/'),
         ]);
@@ -174,37 +176,62 @@ class PaymentController extends Controller
             ->header('Content-Type', 'text/plain');
     }
 
-    public function nkolayCallback(Request $request): Response
+    public function nkolayFail(Request $request, Order $order): RedirectResponse
     {
-        $reference = (string) $request->input('merchant_oid', $request->input('reference', ''));
-        $status = (string) $request->input('status', '');
-        $total = (string) $request->input('total_amount', '');
-        $hash = (string) $request->input('hash', '');
+        // N Kolay fail dönüşünde oturum çerezi gelmeyebilir; checkout oturumunu yenile.
+        $request->session()->put('checkout.order_id', $order->id);
 
-        $valid = $reference !== '' && $this->nkolay->signatureIsValid($reference, $status, $total, $hash);
+        return redirect()->to(url('/odeme/pay/'.$order->number.'/').'?failed=1');
+    }
 
-        $orderId = $this->nkolay->parseOrderId($reference);
-        $expected = null;
+    public function nkolayCallback(Request $request): RedirectResponse|Response
+    {
+        $payload = $request->all();
+        $parsed = $this->nkolay->parseCallback($payload);
+        $reference = $parsed['reference'];
+        $status = $parsed['success'] ? 'success' : 'failed';
+        $total = $parsed['amount_kurus'];
+        $hash = $parsed['hash'];
+        $valid = $parsed['valid'];
 
-        if ($orderId !== null) {
-            $nkolayOrder = Order::query()->find($orderId);
-            $expected = $nkolayOrder ? (int) $this->paytr->amountInKurus($nkolayOrder) : null;
+        $orderId = $reference !== '' ? $this->nkolay->parseOrderId($reference) : null;
+        $order = $orderId !== null ? Order::query()->find($orderId) : null;
+
+        if ($order === null && $reference !== '') {
+            $payment = \App\Models\Payment::query()
+                ->with('order')
+                ->where('gateway', 'nkolay')
+                ->where('provider_reference', $reference)
+                ->latest('id')
+                ->first();
+            $order = $payment?->order;
         }
 
-        $result = $this->processor->process(
+        $expected = $order ? (int) $this->paytr->amountInKurus($order) : null;
+
+        $this->processor->process(
             'nkolay',
-            $reference,
+            $reference !== '' ? $reference : 'missing',
             $status,
-            $total,
-            $hash,
-            $valid,
-            $request->all(),
+            $total !== '' ? $total : '0',
+            $hash !== '' ? $hash : 'missing',
+            $valid && $reference !== '',
+            array_merge($payload, ['source' => 'nkolay.vpos']),
             (string) $request->ip(),
             $expected,
         );
 
-        return response($result, str_starts_with($result, 'OK') ? 200 : 400)
-            ->header('Content-Type', 'text/plain');
+        if ($order !== null && $parsed['success'] && $valid) {
+            $request->session()->put('checkout.order_id', $order->id);
+
+            return redirect()->route('checkout.thanks');
+        }
+
+        if ($order !== null) {
+            return redirect()->route('checkout.pay', $order).'?failed=1';
+        }
+
+        return redirect()->route('checkout.show');
     }
 
     private function authorizeCheckoutOrder(Request $request, Order $order): void

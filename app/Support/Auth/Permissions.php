@@ -94,7 +94,7 @@ final class Permissions
                 self::PRODUCTS_MANAGE => 'Ürün ve varyasyon yönetimi',
                 self::TAXONOMY_MANAGE => 'Kategori, marka ve özellik yönetimi',
                 self::INVENTORY_MANAGE => 'Stok yönetimi',
-                self::PRICING_MANAGE => 'Fiyat yönetimi',
+                self::PRICING_MANAGE => 'Fiyat yönetimi (ürün/varyasyon/toplu)',
                 self::CAMPAIGNS_MANAGE => 'Kampanya yönetimi',
                 self::COUPONS_MANAGE => 'Kupon yönetimi',
             ],

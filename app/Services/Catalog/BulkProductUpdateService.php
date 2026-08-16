@@ -13,6 +13,7 @@ use InvalidArgumentException;
 
 class BulkProductUpdateService
 {
+    public function __construct(private readonly ProductChangeRecorder $changes) {}
     /**
      * @param  array<string, mixed>  $filters
      */
@@ -95,6 +96,7 @@ class BulkProductUpdateService
      */
     private function applyToProduct(Product $product, array $actions): bool
     {
+        $before = $this->changes->snapshot($product);
         $dirty = false;
 
         if (isset($actions['status']) && $actions['status'] !== '') {
@@ -140,6 +142,10 @@ class BulkProductUpdateService
         if (! empty($actions['category_id'])) {
             $product->categories()->syncWithoutDetaching([(int) $actions['category_id']]);
             $dirty = true;
+        }
+
+        if ($dirty) {
+            $this->changes->record($product, $before, 'bulk');
         }
 
         return $dirty;

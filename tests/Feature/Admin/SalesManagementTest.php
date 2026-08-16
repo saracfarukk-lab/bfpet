@@ -23,6 +23,57 @@ class SalesManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_order_filters_and_bulk_status_update(): void
+    {
+        $user = User::factory()->superAdmin()->create();
+        $pending = Order::factory()->create([
+            'status' => OrderStatus::Pending,
+            'created_via' => 'checkout',
+            'paid_at' => null,
+            'placed_at' => now()->subDays(2),
+        ]);
+        $paid = Order::factory()->create([
+            'status' => OrderStatus::Pending,
+            'created_via' => 'admin',
+            'paid_at' => now(),
+            'payment_method' => 'paytr',
+            'placed_at' => now(),
+        ]);
+        Order::factory()->create([
+            'status' => OrderStatus::Completed,
+            'created_via' => 'marketplace',
+            'placed_at' => now()->subDays(10),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.orders.index', [
+                'payment' => 'unpaid',
+                'via' => 'checkout',
+                'date_from' => now()->subDays(3)->toDateString(),
+            ]))
+            ->assertOk()
+            ->assertSee($pending->number, false)
+            ->assertDontSee($paid->number, false);
+
+        $this->actingAs($user)
+            ->get(route('admin.orders.index', ['payment' => 'paid', 'via' => 'admin']))
+            ->assertOk()
+            ->assertSee($paid->number, false)
+            ->assertSee('Kanal', false)
+            ->assertSee('Ödenmedi', false);
+
+        $this->actingAs($user)
+            ->post(route('admin.orders.bulk'), [
+                'orders' => [$pending->id, $paid->id],
+                'bulk_action' => 'status',
+                'status' => OrderStatus::Processing->value,
+            ])
+            ->assertRedirect(route('admin.orders.index'));
+
+        $this->assertSame(OrderStatus::Processing, $pending->fresh()->status);
+        $this->assertSame(OrderStatus::Processing, $paid->fresh()->status);
+    }
+
     public function test_processing_an_order_consumes_reserved_stock(): void
     {
         $user = User::factory()->superAdmin()->create();

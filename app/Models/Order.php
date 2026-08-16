@@ -98,6 +98,14 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<OrderReturn, $this>
+     */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
+    }
+
+    /**
      * @return HasMany<Shipment, $this>
      */
     public function shipments(): HasMany
@@ -124,6 +132,17 @@ class Order extends Model
     public function isPaid(): bool
     {
         return $this->paid_at !== null;
+    }
+
+    public function channelLabel(): string
+    {
+        return match ((string) $this->created_via) {
+            'admin' => 'Panel',
+            'marketplace' => 'Pazaryeri',
+            'import' => 'Import',
+            'checkout' => 'Mağaza',
+            default => filled($this->created_via) ? (string) $this->created_via : 'Mağaza',
+        };
     }
 
     /**

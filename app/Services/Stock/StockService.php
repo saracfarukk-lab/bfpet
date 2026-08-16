@@ -131,6 +131,36 @@ class StockService
         $this->releaseForOrder($order);
     }
 
+    /**
+     * Kısmi iade satırları için stok geri yükleme.
+     *
+     * @param  list<array{product_id: int, product_variation_id: ?int, quantity: int}>  $lines
+     */
+    public function restoreLines(Order $order, array $lines, string $note = 'Kısmi iade'): void
+    {
+        if (! $this->wasConsumed($order) || $lines === []) {
+            return;
+        }
+
+        foreach ($lines as $line) {
+            $qty = (int) ($line['quantity'] ?? 0);
+            $productId = (int) ($line['product_id'] ?? 0);
+
+            if ($qty < 1 || $productId < 1) {
+                continue;
+            }
+
+            $this->adjust(
+                productId: $productId,
+                variationId: isset($line['product_variation_id']) ? (int) $line['product_variation_id'] : null,
+                change: $qty,
+                reason: StockMovement::REASON_RETURN,
+                reference: $order,
+                note: "{$note} · {$order->number}",
+            );
+        }
+    }
+
     public function releaseExpired(): int
     {
         return StockReservation::query()

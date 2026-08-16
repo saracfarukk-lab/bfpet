@@ -9,6 +9,7 @@ use App\Enums\ProductType;
 use App\Enums\StockStatus;
 use App\Models\Product;
 use App\Services\Seo\SeoMetaWriter;
+use App\Support\Auth\PricingAuthority;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -138,6 +139,10 @@ class ProductRequest extends FormRequest
      */
     private function requirePriceForPublishedSimpleProducts(Validator $validator): void
     {
+        if (! PricingAuthority::allows($this->user())) {
+            return;
+        }
+
         $isPublishedSimple = $this->input('status') === ProductStatus::Published->value
             && $this->input('type') === ProductType::Simple->value;
 

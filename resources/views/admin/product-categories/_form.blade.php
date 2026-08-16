@@ -69,6 +69,7 @@
         </div>
 
         <x-admin.media-picker name="image_media_id" label="Kategori görseli"
+                              help="Önerilen: 800×800 px (1:1) veya 1200×800 px. Kategori listelerinde kullanılır."
                               :selected="old('image_media_id', $category->image_media_id)"/>
 
         <div class="grid gap-5 sm:grid-cols-2">

@@ -9,6 +9,7 @@ use App\Models\ProductReview;
 use App\Services\Catalog\ProductReviewService;
 use App\Support\Audit\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
@@ -18,10 +19,17 @@ class ReviewController extends Controller
         private readonly ActivityLogger $logger,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $reviews = ProductReview::query()
+            ->with('product')
+            ->when($request->filled('approved'), fn ($q) => $q->where('approved', $request->boolean('approved')))
+            ->latest('id')
+            ->paginate(30)
+            ->withQueryString();
+
         return view('admin.reviews.index', [
-            'reviews' => ProductReview::query()->with('product')->latest('id')->paginate(30),
+            'reviews' => $reviews,
         ]);
     }
 

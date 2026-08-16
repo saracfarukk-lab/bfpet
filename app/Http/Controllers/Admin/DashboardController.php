@@ -4,24 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\InquiryStatus;
 use App\Enums\OrderStatus;
 use App\Enums\StockStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
-use App\Models\ContactInquiry;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\Admin\ActionInbox;
 use App\Support\Safety\LiveWriteGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(LiveWriteGuard $guard): View
+    public function __invoke(LiveWriteGuard $guard, ActionInbox $inbox): View
     {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
         $today = now()->startOfDay();
         $monthStart = now()->startOfMonth();
         $lastMonthStart = now()->subMonthNoOverflow()->startOfMonth();
@@ -70,12 +72,60 @@ class DashboardController extends Controller
             ->filter(fn (array $row): bool => $row['status'] instanceof OrderStatus)
             ->values();
 
+        $statusTotal = max(1, (int) $statusBreakdown->sum('total'));
+        $statusBreakdown = $statusBreakdown->map(fn (array $row): array => [
+            ...$row,
+            'pct' => round(($row['total'] / $statusTotal) * 100, 1),
+        ]);
+
         $topProducts = OrderItem::query()
             ->select('product_id', 'name', DB::raw('SUM(quantity) as sold_qty'), DB::raw('SUM(total) as revenue'))
             ->groupBy('product_id', 'name')
             ->orderByDesc('sold_qty')
             ->limit(5)
             ->get();
+
+        $topSoldMax = max(1, (int) $topProducts->max('sold_qty'));
+
+        $dailyFrom = now()->subDays(13)->startOfDay();
+        $dailyRaw = Order::query()
+            ->whereIn('status', $paidStatuses)
+            ->where('placed_at', '>=', $dailyFrom)
+            ->select(
+                DB::raw('DATE(placed_at) as day'),
+                DB::raw('COUNT(*) as orders'),
+                DB::raw('SUM(grand_total) as revenue'),
+            )
+            ->groupBy(DB::raw('DATE(placed_at)'))
+            ->pluck('revenue', 'day')
+            ->map(fn ($v): float => (float) $v);
+
+        $dailyOrders = Order::query()
+            ->where('placed_at', '>=', $dailyFrom)
+            ->select(DB::raw('DATE(placed_at) as day'), DB::raw('COUNT(*) as orders'))
+            ->groupBy(DB::raw('DATE(placed_at)'))
+            ->pluck('orders', 'day')
+            ->map(fn ($v): int => (int) $v);
+
+        $dailyRevenue = collect();
+        $maxDaily = 0.0;
+        for ($i = 13; $i >= 0; $i--) {
+            $day = now()->subDays($i)->startOfDay();
+            $key = $day->toDateString();
+            $revenue = (float) ($dailyRaw[$key] ?? 0);
+            $maxDaily = max($maxDaily, $revenue);
+            $dailyRevenue->push([
+                'date' => $key,
+                'label' => $day->translatedFormat('d M'),
+                'short' => $day->format('d'),
+                'revenue' => $revenue,
+                'orders' => (int) ($dailyOrders[$key] ?? 0),
+            ]);
+        }
+        $dailyRevenue = $dailyRevenue->map(fn (array $row): array => [
+            ...$row,
+            'pct' => $maxDaily > 0 ? round(($row['revenue'] / $maxDaily) * 100, 1) : 0.0,
+        ]);
 
         $recentOrders = Order::query()
             ->with('customer')
@@ -84,14 +134,13 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        $unreadContacts = ContactInquiry::query()
-            ->where('status', InquiryStatus::New)
-            ->count();
+        $actionItems = $inbox->for($user);
 
         return view('admin.dashboard', [
             'safety' => $guard->status(),
-            'userCount' => User::query()->where('is_active', true)->count(),
             'recentActivity' => ActivityLog::query()->latest()->limit(8)->get(),
+            'actionItems' => $actionItems,
+            'actionItemCount' => count($actionItems),
             'monthlyRevenue' => $monthlyRevenue,
             'todayRevenue' => $todayRevenue,
             'ordersToday' => $ordersToday,
@@ -102,8 +151,9 @@ class DashboardController extends Controller
             'lowStock' => $lowStock,
             'statusBreakdown' => $statusBreakdown,
             'topProducts' => $topProducts,
+            'topSoldMax' => $topSoldMax,
+            'dailyRevenue' => $dailyRevenue,
             'recentOrders' => $recentOrders,
-            'unreadContacts' => $unreadContacts,
         ]);
     }
 }

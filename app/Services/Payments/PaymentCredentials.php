@@ -37,8 +37,17 @@ class PaymentCredentials
     public function nkolaySecret(): string
     {
         return $this->firstNonEmpty([
+            $this->settings->get('payments', 'nkolay_secret'),
             $this->settings->get('nkolay', 'secret'),
             config('kosar.payments.nkolay.secret'),
+        ]);
+    }
+
+    public function nkolaySx(): string
+    {
+        return $this->firstNonEmpty([
+            $this->settings->get('payments', 'nkolay_sx'),
+            config('kosar.payments.nkolay.sx'),
         ]);
     }
 

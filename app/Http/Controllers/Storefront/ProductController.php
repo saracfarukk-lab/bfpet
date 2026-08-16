@@ -75,14 +75,17 @@ class ProductController extends Controller
 
         if ($primaryCategory !== null) {
             foreach ($primaryCategory->ancestorsAndSelf() as $node) {
+                $node->loadMissing('seoMeta');
                 $items[] = [
-                    'label' => $node->name,
+                    'label' => $node->seo()->breadcrumb_title ?: $node->name,
                     'url' => $node->url(),
                 ];
             }
         }
 
-        $items[] = ['label' => $product->name];
+        $items[] = [
+            'label' => $product->seo()->breadcrumb_title ?: $product->name,
+        ];
 
         return $items;
     }

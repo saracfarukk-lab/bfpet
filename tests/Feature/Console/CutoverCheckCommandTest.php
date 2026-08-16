@@ -17,7 +17,10 @@ class CutoverCheckCommandTest extends TestCase
         $this->baseline(SeoBaseline::SNAPSHOT_LIVE);
         $this->baseline(SeoBaseline::SNAPSHOT_LARAVEL);
 
-        $this->artisan('kosar:cutover-check')->assertSuccessful();
+        $this->artisan('kosar:cutover-check')
+            ->assertSuccessful()
+            ->expectsOutputToContain('SEO cutover gate')
+            ->expectsOutputToContain('KOSAR_FORCE_NOINDEX');
     }
 
     public function test_cutover_check_blocks_when_seo_snapshots_are_missing(): void

@@ -8,6 +8,9 @@ use App\Models\Payment;
 
 final readonly class PaymentSession
 {
+    /**
+     * @param  array<string, string>|null  $formFields
+     */
     public function __construct(
         public Payment $payment,
         public string $gateway,
@@ -15,5 +18,7 @@ final readonly class PaymentSession
         public bool $wasDryRun,
         public ?string $token = null,
         public ?string $iframeUrl = null,
+        public ?string $formAction = null,
+        public ?array $formFields = null,
     ) {}
 }

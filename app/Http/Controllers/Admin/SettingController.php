@@ -43,7 +43,7 @@ class SettingController extends Controller
             $rules[$name] = match ($field['type']) {
                 'checkbox' => ['sometimes', 'boolean'],
                 'email' => ['nullable', 'email', 'max:190'],
-                'url' => ['nullable', 'string', 'max:500'],
+                'url', 'image' => ['nullable', 'string', 'max:500'],
                 'number' => ['nullable', 'numeric', 'min:0'],
                 'textarea' => ['nullable', 'string', 'max:4000'],
                 default => ['nullable', 'string', 'max:500'],
@@ -86,7 +86,7 @@ class SettingController extends Controller
             $rules[$name] = match ($field['type']) {
                 'checkbox' => ['sometimes', 'boolean'],
                 'email' => ['nullable', 'email', 'max:190'],
-                'url' => ['nullable', 'string', 'max:500'],
+                'url', 'image' => ['nullable', 'string', 'max:500'],
                 'number' => ['nullable', 'numeric', 'min:0'],
                 'textarea' => ['nullable', 'string', 'max:4000'],
                 default => ['nullable', 'string', 'max:500'],

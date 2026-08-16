@@ -166,6 +166,12 @@ class PaymentCallbackProcessor
 
     private function orderFromReference(string $gateway, string $reference): ?Order
     {
+        if ($gateway === 'nkolay') {
+            if (preg_match('/^Laravel\|(\d+)\|/', $reference, $match) === 1) {
+                return Order::query()->find((int) $match[1]);
+            }
+        }
+
         $separator = $gateway === 'nkolay'
             ? (string) config('kosar.payments.nkolay.oid_separator')
             : (string) config('kosar.payments.paytr.oid_separator');

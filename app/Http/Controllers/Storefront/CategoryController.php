@@ -81,9 +81,9 @@ class CategoryController extends Controller
             'filter' => $filter,
             'priceMin' => $bounds?->min_price !== null ? (float) $bounds->min_price : null,
             'priceMax' => $bounds?->max_price !== null ? (float) $bounds->max_price : null,
-            'crumbs' => $category->ancestorsAndSelf(),
+            'crumbs' => $category->ancestorsAndSelf()->load('seoMeta'),
             'paginationBase' => $category->url(),
-            'seo' => $this->seo->category($category, $request, $page, $products->lastPage()),
+            'seo' => $this->seo->category($category, $request, $page, $products->lastPage(), $products),
         ]);
     }
 

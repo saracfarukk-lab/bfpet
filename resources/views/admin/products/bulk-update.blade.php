@@ -3,9 +3,7 @@
 @section('title', 'Toplu Güncelleme')
 
 @section('content')
-    <p class="mb-6 max-w-3xl text-sm text-ink-500">
-        Filtreye uyan ürünlere durum, marka, fiyat veya stok değişikliklerini toplu uygulayın. Önce eşleşen adedi kontrol edin, sonra onaylayın.
-    </p>
+    <x-admin.page-intro title="Toplu güncelleme" meta="Filtreye uyan ürünlere durum, marka, fiyat veya stok değişikliklerini toplu uygulayın" />
 
     <form method="POST" action="{{ route('admin.products.bulk-update.apply') }}" class="space-y-6" data-bulk-form data-preview-url="{{ route('admin.products.bulk-update.preview') }}">
         @csrf
@@ -87,15 +85,15 @@
                 </div>
                 <div>
                     <label class="kg-label">Normal fiyat</label>
-                    <input type="number" step="0.01" min="0" name="regular_price" value="{{ old('regular_price') }}" class="kg-field">
+                    <input type="number" step="0.01" min="0" name="regular_price" value="{{ old('regular_price') }}" class="kg-field" @disabled(! ($canPrice ?? false))>
                 </div>
                 <div>
                     <label class="kg-label">İndirimli fiyat</label>
-                    <input type="number" step="0.01" min="0" name="sale_price" value="{{ old('sale_price') }}" class="kg-field">
+                    <input type="number" step="0.01" min="0" name="sale_price" value="{{ old('sale_price') }}" class="kg-field" @disabled(! ($canPrice ?? false))>
                 </div>
                 <div class="flex items-end pb-2">
-                    <label class="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="clear_sale" value="1" @checked(old('clear_sale'))>
+                    <label class="flex items-center gap-2 text-sm @if (! ($canPrice ?? false)) opacity-50 @endif">
+                        <input type="checkbox" name="clear_sale" value="1" @checked(old('clear_sale')) @disabled(! ($canPrice ?? false))>
                         İndirimi kaldır
                     </label>
                 </div>
@@ -130,6 +128,9 @@
         <h2 class="text-base font-semibold text-ink-900">CSV ile güncelle</h2>
         <p class="text-sm text-ink-500">
             Başlık satırı: <code>id</code> veya <code>sku</code>, isteğe bağlı <code>regular_price</code>, <code>sale_price</code>, <code>stock_quantity</code>, <code>status</code>.
+            Yeni ürün oluşturmak için
+            <a href="{{ route('admin.products.import') }}" class="font-medium text-brand-600 hover:underline">CSV içe aktar</a>
+            sayfasını kullanın.
         </p>
         <form method="POST" action="{{ route('admin.products.bulk-update.csv') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf

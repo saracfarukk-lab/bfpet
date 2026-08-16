@@ -35,11 +35,11 @@
                 </div>
                 <div>
                     <label class="kg-label">Fiyat (₺)</label>
-                    <input name="regular_price" type="number" min="0" step="0.01" class="kg-field">
+                    <input name="regular_price" type="number" min="0" step="0.01" class="kg-field" @disabled(! ($canPrice ?? false))>
                 </div>
                 <div>
                     <label class="kg-label">İndirimli fiyat</label>
-                    <input name="sale_price" type="number" min="0" step="0.01" class="kg-field">
+                    <input name="sale_price" type="number" min="0" step="0.01" class="kg-field" @disabled(! ($canPrice ?? false))>
                 </div>
                 <div>
                     <label class="kg-label">Stok</label>
@@ -90,11 +90,11 @@
                                 </td>
                                 <td>
                                     <input name="variations[{{ $index }}][regular_price]" type="number" min="0" step="0.01"
-                                           value="{{ $variation->regular_price }}" class="kg-field w-28">
+                                           value="{{ $variation->regular_price }}" class="kg-field w-28" @disabled(! ($canPrice ?? false))>
                                 </td>
                                 <td>
                                     <input name="variations[{{ $index }}][sale_price]" type="number" min="0" step="0.01"
-                                           value="{{ $variation->sale_price }}" class="kg-field w-28">
+                                           value="{{ $variation->sale_price }}" class="kg-field w-28" @disabled(! ($canPrice ?? false))>
                                 </td>
                                 <td>
                                     <input name="variations[{{ $index }}][stock_quantity]" type="number"

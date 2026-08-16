@@ -20,6 +20,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Services\Marketplace\MappingBackupService;
 use App\Services\Marketplace\MarketplaceClient;
+use App\Services\Marketplace\MarketplaceHealth;
 use App\Services\Marketplace\MarketplaceLogisticsImporter;
 use App\Services\Marketplace\MarketplaceOrderImporter;
 use App\Services\Marketplace\MarketplaceSyncService;
@@ -44,6 +45,7 @@ class MarketplaceController extends Controller
         private readonly ProductReadinessChecker $readiness,
         private readonly MarketplaceLogisticsImporter $logistics,
         private readonly MappingBackupService $mappingBackup,
+        private readonly MarketplaceHealth $health,
         private readonly ActivityLogger $logger,
     ) {}
 
@@ -58,8 +60,45 @@ class MarketplaceController extends Controller
 
         return view('admin.marketplace.index', [
             'accounts' => $accounts,
+            'health' => $this->health->snapshot(),
             'live' => app(LiveWriteGuard::class)->allows(LiveWriteGuard::CHANNEL_MARKETPLACE),
         ]);
+    }
+
+    public function queue(Request $request): View
+    {
+        $rows = MarketplaceProduct::query()
+            ->whereIn('status', [SyncStatus::Pending, SyncStatus::Error])
+            ->with(['product', 'account'])
+            ->when($request->filled('marketplace'), fn (Builder $q) => $q->where('marketplace', $request->string('marketplace')))
+            ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
+            ->latest('updated_at')
+            ->latest('id')
+            ->paginate(40)
+            ->withQueryString();
+
+        return view('admin.marketplace.queue', [
+            'rows' => $rows,
+            'health' => $this->health->snapshot(),
+            'marketplaces' => Marketplace::withProductApi(),
+            'statuses' => [SyncStatus::Pending, SyncStatus::Error],
+            'live' => app(LiveWriteGuard::class)->allows(LiveWriteGuard::CHANNEL_MARKETPLACE),
+        ]);
+    }
+
+    public function resolveQueue(Request $request): RedirectResponse
+    {
+        $limit = min(100, max(1, $request->integer('limit', 50)));
+        $count = $this->sync->resolvePending($limit);
+
+        $this->logger->log('marketplace.queue.resolve', "Pazaryeri kuyruk çözümleme: {$count} kayıt");
+
+        return back()->with(
+            'status',
+            $count > 0
+                ? "{$count} kuyruk kaydı çözümlendi (canlı kapalıysa dry-run / yerel güncelleme)."
+                : 'Çözümlenecek kuyruk kaydı bulunamadı.',
+        );
     }
 
     public function edit(MarketplaceAccount $account): View

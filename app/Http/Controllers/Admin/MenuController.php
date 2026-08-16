@@ -35,8 +35,11 @@ class MenuController extends Controller
 
     public function index(): View
     {
+        Menu::ensureSlots();
+
         return view('admin.menus.index', [
             'menus' => Menu::query()->withCount('items')->orderBy('name')->get(),
+            'slots' => Menu::SLOTS,
         ]);
     }
 

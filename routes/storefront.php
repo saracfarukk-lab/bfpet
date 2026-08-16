@@ -31,13 +31,15 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
 Route::get('sitemap_index.xml', [SitemapController::class, 'index']);
 Route::get('sitemap-{type}.xml', [SitemapController::class, 'show'])
-    ->where('type', 'pages|posts|products|categories|post-categories')
+    ->where('type', 'pages|posts|products|categories|post-categories|tags')
     ->name('sitemap.show');
 Route::permanentRedirect('product-sitemap.xml', '/sitemap-products.xml');
 Route::permanentRedirect('page-sitemap.xml', '/sitemap-pages.xml');
 Route::permanentRedirect('post-sitemap.xml', '/sitemap-posts.xml');
 Route::permanentRedirect('category-sitemap.xml', '/sitemap-post-categories.xml');
 Route::permanentRedirect('product_cat-sitemap.xml', '/sitemap-categories.xml');
+Route::permanentRedirect('product_tag-sitemap.xml', '/sitemap-tags.xml');
+Route::permanentRedirect('product-tag-sitemap.xml', '/sitemap-tags.xml');
 Route::get('robots.txt', RobotsController::class)->name('robots');
 Route::get('feeds/akakce.xml', AkakceFeedController::class)->name('feeds.akakce');
 
@@ -79,10 +81,14 @@ Route::delete($urls['cart'].'/kupon', [CartController::class, 'removeCoupon'])->
 Route::get($urls['checkout'], [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post($urls['checkout'], [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get($urls['checkout'].'/alindi', [CheckoutController::class, 'thanks'])->name('checkout.thanks');
-Route::get($urls['checkout'].'/pay/{order:number}', [PaymentController::class, 'pay'])->name('checkout.pay');
+// N Kolay failUrl bazen POST ile döner; GET ile aynı ekranı göster.
+Route::match(['get', 'post'], $urls['checkout'].'/pay/{order:number}', [PaymentController::class, 'pay'])
+    ->name('checkout.pay');
 Route::post($urls['checkout'].'/pay/{order:number}/simule', [PaymentController::class, 'simulate'])->name('checkout.simulate');
 Route::post($urls['checkout'].'/paytr/bildirim', [PaymentController::class, 'paytrCallback'])->name('payment.paytr.callback');
 Route::post($urls['checkout'].'/nkolay/bildirim', [PaymentController::class, 'nkolayCallback'])->name('payment.nkolay.callback');
+Route::match(['get', 'post'], $urls['checkout'].'/nkolay/hata/{order:number}', [PaymentController::class, 'nkolayFail'])
+    ->name('payment.nkolay.fail');
 
 Route::middleware('guest:customer')->group(function () use ($urls): void {
     Route::get($urls['account'].'/giris', [AccountAuthController::class, 'showLogin'])->name('account.login');

@@ -6,20 +6,80 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\CustomerGroup;
+use App\Services\Customers\CustomerProfileBuilder;
+use App\Support\Admin\CsvExporter;
 use App\Support\Audit\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
-    public function __construct(private readonly ActivityLogger $logger) {}
+    public function __construct(
+        private readonly ActivityLogger $logger,
+        private readonly CustomerProfileBuilder $profiles,
+    ) {}
 
     public function index(Request $request): View
     {
-        $customers = Customer::query()
+        CustomerGroup::ensureDefaults();
+
+        $customers = $this->filteredCustomers($request)
+            ->with(['groups'])
             ->withCount('orders')
+            ->latest('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return view('admin.customers.index', [
+            'customers' => $customers,
+            'groups' => CustomerGroup::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $query = $this->filteredCustomers($request)
+            ->with(['groups'])
+            ->withCount('orders')
+            ->withSum('orders', 'grand_total')
+            ->latest('id');
+
+        return CsvExporter::download(
+            'musteriler-'.now()->format('Ymd-His').'.csv',
+            ['id', 'email', 'first_name', 'last_name', 'phone', 'is_active', 'accepts_marketing', 'groups', 'orders_count', 'orders_sum', 'created_at', 'last_login_at'],
+            function (callable $write) use ($query): void {
+                $query->chunk(200, function ($customers) use ($write): void {
+                    foreach ($customers as $customer) {
+                        $write([
+                            $customer->id,
+                            $customer->email,
+                            $customer->first_name,
+                            $customer->last_name,
+                            $customer->phone,
+                            $customer->is_active ? '1' : '0',
+                            $customer->accepts_marketing ? '1' : '0',
+                            $customer->groups->pluck('name')->implode('|'),
+                            $customer->orders_count,
+                            $customer->orders_sum_grand_total,
+                            optional($customer->created_at)?->format('Y-m-d H:i:s'),
+                            optional($customer->last_login_at)?->format('Y-m-d H:i:s'),
+                        ]);
+                    }
+                });
+            },
+        );
+    }
+
+    /**
+     * @return Builder<Customer>
+     */
+    private function filteredCustomers(Request $request): Builder
+    {
+        return Customer::query()
             ->when($request->string('q')->value(), function (Builder $query, string $term): void {
                 $query->where(function (Builder $q) use ($term): void {
                     $q->where('email', 'like', "%{$term}%")
@@ -29,24 +89,61 @@ class CustomerController extends Controller
                 });
             })
             ->when($request->filled('active'), fn (Builder $q) => $q->where('is_active', $request->boolean('active')))
-            ->latest('id')
-            ->paginate(30)
-            ->withQueryString();
-
-        return view('admin.customers.index', compact('customers'));
+            ->when($request->filled('group'), fn (Builder $q) => $q->whereHas(
+                'groups',
+                fn (Builder $g) => $g->whereKey($request->integer('group')),
+            ));
     }
 
     public function show(Customer $customer): View
     {
-        $customer->load(['addresses']);
-        $customer->loadCount('orders');
-        $customer->loadSum('orders', 'grand_total');
-        $customer->setRelation(
-            'orders',
-            $customer->orders()->latest('placed_at')->limit(20)->get(),
+        CustomerGroup::ensureDefaults();
+        $customer->load(['addresses', 'groups']);
+        $profile = $this->profiles->build($customer);
+
+        return view('admin.customers.show', [
+            'customer' => $customer,
+            'profile' => $profile,
+            'groups' => CustomerGroup::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function syncGroups(Request $request, Customer $customer): RedirectResponse
+    {
+        $data = $request->validate([
+            'groups' => ['nullable', 'array'],
+            'groups.*' => ['integer', 'exists:customer_groups,id'],
+        ]);
+
+        $customer->groups()->sync($data['groups'] ?? []);
+
+        $this->logger->log(
+            'customer.groups',
+            "Müşteri grupları güncellendi: {$customer->email}",
+            $customer,
+            ['groups' => $data['groups'] ?? []],
         );
 
-        return view('admin.customers.show', compact('customer'));
+        return back()->with('status', 'Müşteri grupları kaydedildi.');
+    }
+
+    public function updateNote(Request $request, Customer $customer): RedirectResponse
+    {
+        $data = $request->validate([
+            'admin_note' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $customer->update([
+            'admin_note' => filled($data['admin_note'] ?? null) ? trim((string) $data['admin_note']) : null,
+        ]);
+
+        $this->logger->log(
+            'customer.note',
+            "Müşteri notu güncellendi: {$customer->email}",
+            $customer,
+        );
+
+        return back()->with('status', 'Müşteri notu kaydedildi.');
     }
 
     public function toggle(Customer $customer): RedirectResponse

@@ -277,7 +277,23 @@ function initReveal() {
         }
 
         const sync = () => {
-            target.toggleAttribute('hidden', ! checkbox.checked);
+            const open = checkbox.checked;
+            target.toggleAttribute('hidden', ! open);
+
+            // Gizli bölümdeki required alanlar submit'i sessizce engellemesin.
+            target.querySelectorAll('input, select, textarea').forEach((el) => {
+                if (open) {
+                    if (el.dataset.wasDisabled === '1') {
+                        el.disabled = false;
+                    }
+                    delete el.dataset.wasDisabled;
+                } else {
+                    if (! el.disabled) {
+                        el.dataset.wasDisabled = '1';
+                    }
+                    el.disabled = true;
+                }
+            });
         };
 
         checkbox.addEventListener('change', sync);
@@ -426,10 +442,22 @@ function initQuantity() {
 
         const min = Number(input.getAttribute('min') || 1);
         const max = Number(input.getAttribute('max') || 99);
+        const autosubmit = root.hasAttribute('data-qty-autosubmit');
+        const form = autosubmit ? root.closest('form') : null;
 
         const setValue = (value) => {
             const next = Math.min(max, Math.max(min, value));
+            const prev = Number(input.value || min);
+
+            if (next === prev) {
+                return;
+            }
+
             input.value = String(next);
+
+            if (form) {
+                form.requestSubmit();
+            }
         };
 
         minus?.addEventListener('click', () => {

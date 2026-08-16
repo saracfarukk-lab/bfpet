@@ -29,6 +29,7 @@
         </div>
 
         <x-admin.media-picker name="logo_media_id" label="Logo"
+                              help="Önerilen: 400×400 px PNG/SVG (kare veya yatay). Liste ve filtrelerde küçük gösterilir."
                               :selected="old('logo_media_id', $brand->logo_media_id)"/>
 
         <div>

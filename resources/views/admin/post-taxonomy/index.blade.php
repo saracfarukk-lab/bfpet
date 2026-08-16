@@ -3,6 +3,8 @@
 @section('title', 'Blog taksonomisi')
 
 @section('content')
+    <x-admin.page-intro title="Blog taksonomisi" meta="Yazı kategorileri ve etiketleri" />
+
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="space-y-4">
             <h2 class="text-sm font-semibold text-ink-900">Kategoriler</h2>

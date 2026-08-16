@@ -25,6 +25,7 @@ class SitemapController extends Controller
             'products' => $this->sitemaps->products(),
             'categories' => $this->sitemaps->categories(),
             'post-categories' => $this->sitemaps->postCategories(),
+            'tags' => $this->sitemaps->tags(),
             default => abort(404),
         };
 

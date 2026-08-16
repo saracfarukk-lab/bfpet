@@ -82,12 +82,22 @@ class DoctorCommand extends Command
 
     private function checkWritableRoot(): void
     {
-        $expected = 'kosargruppanelli';
+        // Yerel klasör adı veya sunucu git repo adı (WP public_html değil).
+        $allowed = ['kosargruppanelli', 'kosargrup-laravel'];
+        $base = str_replace('\\', '/', rtrim(base_path(), '\\/'));
+        $ok = false;
+
+        foreach ($allowed as $name) {
+            if (str_ends_with($base, $name)) {
+                $ok = true;
+                break;
+            }
+        }
 
         $this->assert(
             'İzolasyon',
             'Yazılabilir kök doğru klasör',
-            str_ends_with(str_replace('\\', '/', rtrim(base_path(), '\\/')), $expected),
+            $ok,
             base_path(),
         );
     }

@@ -3,9 +3,7 @@
 @section('title', 'Entegrasyonlar')
 
 @section('content')
-    <p class="mb-6 max-w-3xl text-sm text-ink-500">
-        Ödeme, bildirim ve Ortak Panel durumunu buradan izleyin. Gizli anahtarlar yalnızca sunucu ortam dosyasındadır; canlı yazma bayrakları bu ekrandan açılmaz.
-    </p>
+    <x-admin.page-intro title="Durum merkezi" meta="Ödeme, bildirim ve Ortak Panel canlı yazma durumu" />
 
     <div class="admin-metric-grid mb-6">
         <div class="admin-metric-card">

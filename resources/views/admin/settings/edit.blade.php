@@ -3,16 +3,16 @@
 @section('title', 'Ayarlar')
 
 @section('content')
-    <div class="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    <div class="admin-toolbar mb-6">
         <div>
-            <p class="max-w-2xl text-sm text-ink-500">
+            <p class="admin-page-intro mb-0">
                 Vitrin metinleri, logo ve kargo etiketini buradan yönetin. PayTR, pazaryeri ve Ortak Panel canlı anahtarları yalnızca sunucu ortam dosyasındadır.
             </p>
             @if ($previewActive ?? false)
                 <p class="mt-2 text-sm text-amber-800">Önizleme modu açık — kaydedilmemiş draft değerler vitrinde cookie/session ile görünür.</p>
             @endif
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="admin-toolbar__actions">
             <a href="/" target="_blank" rel="noopener noreferrer" class="kg-btn-secondary text-xs">Vitrini aç</a>
             @if ($previewActive ?? false)
                 <form method="POST" action="{{ route('admin.preview.stop') }}">
@@ -46,13 +46,24 @@
                             $name = $field['group'].'.'.$field['key'];
                             $input = $field['group'].'['.$field['key'].']';
                         @endphp
-                        <div @class(['lg:col-span-2' => $field['type'] === 'textarea'])>
+                        <div @class(['lg:col-span-2' => in_array($field['type'], ['textarea', 'image'], true)])>
                             @if ($field['type'] === 'checkbox')
                                 <input type="hidden" name="{{ $input }}" value="0">
                                 <label class="flex items-center gap-2 text-sm">
                                     <input type="checkbox" name="{{ $input }}" value="1" @checked(old($name, $values[$name] ?? false))>
                                     {{ $field['label'] }}
                                 </label>
+                                @if (! empty($field['help']))
+                                    <p class="mt-1 text-xs text-ink-500">{{ $field['help'] }}</p>
+                                @endif
+                            @elseif ($field['type'] === 'image')
+                                <x-admin.media-picker
+                                    :name="$input"
+                                    :label="$field['label']"
+                                    value-mode="url"
+                                    :selected-url="old($name, $values[$name] ?? null)"
+                                    :help="$field['help'] ?? null"
+                                />
                             @else
                                 <label class="kg-label">{{ $field['label'] }}</label>
                                 @if ($field['type'] === 'textarea')
@@ -62,9 +73,9 @@
                                            @if ($field['type'] === 'number') step="0.01" min="0" @endif
                                            value="{{ old($name, $values[$name] ?? '') }}" class="kg-field">
                                 @endif
-                            @endif
-                            @if (! empty($field['help']))
-                                <p class="mt-1 text-xs text-ink-500">{{ $field['help'] }}</p>
+                                @if (! empty($field['help']))
+                                    <p class="mt-1 text-xs text-ink-500">{{ $field['help'] }}</p>
+                                @endif
                             @endif
                             @error($name)<p class="kg-error">{{ $message }}</p>@enderror
                         </div>

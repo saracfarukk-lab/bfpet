@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AbandonedCartController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AdminSearchController;
 use App\Http\Controllers\Admin\AiController;
 use App\Http\Controllers\Admin\AiIntegrationController;
 use App\Http\Controllers\Admin\AnalyticsController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CommonPanelController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CustomerGroupController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\HomeBannerController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\NewsletterController;
+use App\Http\Controllers\Admin\OrderReturnController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -33,6 +36,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTaxonomyController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\ProductVariationController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -42,12 +46,14 @@ use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SalesReportController;
 use App\Http\Controllers\Admin\SearchAnalyticsController;
 use App\Http\Controllers\Admin\SeoOverviewController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Admin\ShippingIntegrationController;
 use App\Http\Controllers\Admin\SiteBackupController;
+use App\Http\Controllers\Admin\StorefrontHubController;
 use App\Http\Controllers\Admin\TelegramIntegrationController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\UserController;
@@ -80,6 +86,8 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             ->middleware('can:'.Permissions::DASHBOARD_VIEW)
             ->name('dashboard');
 
+        Route::get('ara', AdminSearchController::class)->name('search');
+
         /*
         |----------------------------------------------------------------------
         | Katalog
@@ -99,6 +107,9 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
             Route::get('urunler/{product}/varyasyonlar', [ProductVariationController::class, 'index'])
                 ->name('products.variations.index');
+
+            Route::get('urunler/{product}/gecmis', [ProductController::class, 'history'])
+                ->name('products.history');
         });
 
         Route::middleware('can:'.Permissions::PRODUCTS_MANAGE)->group(function (): void {
@@ -111,6 +122,13 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::post('urunler/toplu-guncelleme/csv', [BulkProductUpdateController::class, 'applyCsv'])
                 ->name('products.bulk-update.csv');
 
+            Route::get('urunler/ice-aktar', [ProductImportController::class, 'create'])
+                ->name('products.import');
+            Route::get('urunler/ice-aktar/sablon', [ProductImportController::class, 'template'])
+                ->name('products.import.template');
+            Route::post('urunler/ice-aktar', [ProductImportController::class, 'store'])
+                ->name('products.import.store');
+
             Route::resource('urunler', ProductController::class)
                 ->parameters(['urunler' => 'product'])
                 ->names('products')
@@ -118,6 +136,9 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
             Route::delete('urunler/{product}/galeri/{media}', [ProductController::class, 'destroyGalleryMedia'])
                 ->name('products.gallery.destroy');
+
+            Route::post('urunler/{product}/kopyala', [ProductController::class, 'duplicate'])
+                ->name('products.duplicate');
 
             Route::prefix('urunler/{product}/varyasyonlar')->name('products.variations.')->group(function (): void {
                 Route::post('/', [ProductVariationController::class, 'store'])->name('store');
@@ -154,12 +175,14 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
         |----------------------------------------------------------------------
         */
 
-        // Goruntu secici urun/icerik formlarinda da kullanilir; yazma
-        // islemleri yalnizca medya yetkisiyle acilir.
+        Route::get('vitrin', StorefrontHubController::class)->name('storefront-hub');
+
+        // Goruntu secici urun/icerik/ayar formlarinda kullanilir; yukleme
+        // ayar veya medya yetkisiyle acilir.
         Route::get('medya', [MediaController::class, 'index'])->name('media.index');
+        Route::post('medya', [MediaController::class, 'store'])->name('media.store');
 
         Route::middleware('can:'.Permissions::CONTENT_MEDIA)->group(function (): void {
-            Route::post('medya', [MediaController::class, 'store'])->name('media.store');
             Route::put('medya/{media}', [MediaController::class, 'update'])->name('media.update');
             Route::delete('medya/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
         });
@@ -202,6 +225,9 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
         Route::middleware('can:'.Permissions::ORDERS_VIEW)->group(function (): void {
             Route::get('siparisler', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('siparisler/disa-aktar', [OrderController::class, 'export'])->name('orders.export');
+            Route::get('iadeler', [OrderReturnController::class, 'index'])->name('returns.index');
+            Route::get('raporlar/satis', SalesReportController::class)->name('reports.sales');
             Route::get('analiz/terk-edilen-sepetler', [AbandonedCartController::class, 'index'])
                 ->name('analytics.abandoned-carts');
             Route::get('musteri-hareketleri', [AnalyticsController::class, 'index'])->name('analytics.index');
@@ -216,6 +242,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
         Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function (): void {
             Route::get('siparisler/yeni', [OrderController::class, 'create'])->name('orders.create');
             Route::post('siparisler', [OrderController::class, 'store'])->name('orders.store');
+            Route::post('siparisler/toplu', [OrderController::class, 'bulk'])->name('orders.bulk');
             Route::delete('siparisler/toplu-sil', [OrderController::class, 'bulkDestroy'])->name('orders.bulk-destroy');
             Route::get('siparisler/{order}/duzenle', [OrderController::class, 'edit'])->name('orders.edit');
             Route::put('siparisler/{order}', [OrderController::class, 'update'])->name('orders.update');
@@ -225,10 +252,18 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::put('siparisler/{order}/durum', [OrderController::class, 'updateStatus'])->name('orders.status');
             Route::post('siparisler/{order}/notlar', [OrderController::class, 'storeNote'])->name('orders.notes.store');
             Route::post('siparisler/{order}/bildirim', [OrderController::class, 'resendNotification'])->name('orders.notify');
+            Route::get('iadeler/yeni', [OrderReturnController::class, 'create'])->name('returns.create');
+            Route::post('iadeler', [OrderReturnController::class, 'store'])->name('returns.store');
+            Route::post('iadeler/{orderReturn}/onayla', [OrderReturnController::class, 'approve'])->name('returns.approve');
+            Route::post('iadeler/{orderReturn}/reddet', [OrderReturnController::class, 'reject'])->name('returns.reject');
+            Route::post('iadeler/{orderReturn}/alindi', [OrderReturnController::class, 'receive'])->name('returns.receive');
+            Route::post('iadeler/{orderReturn}/tamamla', [OrderReturnController::class, 'complete'])->name('returns.complete');
+            Route::post('iadeler/{orderReturn}/iptal', [OrderReturnController::class, 'cancel'])->name('returns.cancel');
         });
 
         Route::middleware('can:'.Permissions::ORDERS_VIEW)->group(function (): void {
             Route::get('siparisler/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('iadeler/{orderReturn}', [OrderReturnController::class, 'show'])->name('returns.show');
         });
 
         Route::middleware('can:'.Permissions::INVOICES_MANAGE)->group(function (): void {
@@ -271,6 +306,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
         Route::middleware('can:'.Permissions::MARKETPLACE_VIEW)->group(function (): void {
             Route::get('pazaryerleri', [MarketplaceController::class, 'index'])->name('marketplace.index');
+            Route::get('pazaryerleri/kuyruk', [MarketplaceController::class, 'queue'])->name('marketplace.queue');
             Route::get('pazaryerleri/urunler', [MarketplaceController::class, 'products'])->name('marketplace.products');
             Route::get('pazaryerleri/siparisler', [MarketplaceController::class, 'orders'])->name('marketplace.orders');
             Route::get('pazaryerleri/esleme', [MarketplaceController::class, 'mappings'])->name('marketplace.mappings');
@@ -283,6 +319,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
         });
 
         Route::middleware('can:'.Permissions::MARKETPLACE_MANAGE)->group(function (): void {
+            Route::post('pazaryerleri/kuyruk/coz', [MarketplaceController::class, 'resolveQueue'])->name('marketplace.queue.resolve');
             Route::put('pazaryerleri/{account}', [MarketplaceController::class, 'update'])->name('marketplace.update');
             Route::post('pazaryerleri/{account}/test', [MarketplaceController::class, 'testConnection'])->name('marketplace.test');
             Route::post('pazaryerleri/{account}/fiyat-stok', [MarketplaceController::class, 'syncPriceStock'])->name('marketplace.sync-price-stock');
@@ -303,12 +340,19 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
         Route::middleware('can:'.Permissions::CUSTOMERS_VIEW)->group(function (): void {
             Route::get('musteriler', [CustomerController::class, 'index'])->name('customers.index');
+            Route::get('musteriler/disa-aktar', [CustomerController::class, 'export'])->name('customers.export');
+            Route::get('musteri-gruplari', [CustomerGroupController::class, 'index'])->name('customer-groups.index');
             Route::get('musteriler/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         });
 
         Route::middleware('can:'.Permissions::CUSTOMERS_MANAGE)->group(function (): void {
             Route::post('musteriler/{customer}/durum', [CustomerController::class, 'toggle'])->name('customers.toggle');
             Route::post('musteriler/{customer}/pazarlama', [CustomerController::class, 'toggleMarketing'])->name('customers.marketing');
+            Route::put('musteriler/{customer}/not', [CustomerController::class, 'updateNote'])->name('customers.note');
+            Route::put('musteriler/{customer}/gruplar', [CustomerController::class, 'syncGroups'])->name('customers.groups');
+            Route::post('musteri-gruplari', [CustomerGroupController::class, 'store'])->name('customer-groups.store');
+            Route::put('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'update'])->name('customer-groups.update');
+            Route::delete('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'destroy'])->name('customer-groups.destroy');
         });
 
         Route::middleware('can:'.Permissions::REVIEWS_MANAGE)->group(function (): void {
@@ -357,6 +401,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
         Route::middleware('can:'.Permissions::INVENTORY_MANAGE)->group(function (): void {
             Route::get('stok', [InventoryController::class, 'index'])->name('inventory.index');
+            Route::get('stok/disa-aktar', [InventoryController::class, 'export'])->name('inventory.export');
             Route::post('stok/{product}', [InventoryController::class, 'adjust'])->name('inventory.adjust');
         });
 

@@ -31,11 +31,9 @@ class AuthorizationTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Kampanyalar', false)
-            ->assertSee('11/13 adım tamam', false)
-            ->assertSee('devam ediyor', false)
-            ->assertSee('bekliyor', false)
-            ->assertDontSee('hazırlanıyor', false);
+            ->assertSee('Aksiyon merkezi', false)
+            ->assertSee('Son siparişler', false)
+            ->assertSee('Güvenlik', false);
     }
 
     public function test_user_without_permission_is_forbidden(): void

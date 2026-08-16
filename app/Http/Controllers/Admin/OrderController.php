@@ -17,6 +17,7 @@ use App\Services\Orders\AdminOrderEditor;
 use App\Services\Orders\OrderStatusChanger;
 use App\Services\Shipping\OrderShipmentService;
 use App\Services\Shipping\TrackingUrl;
+use App\Support\Admin\CsvExporter;
 use App\Support\Audit\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -43,8 +44,75 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
-        $orders = Order::query()
+        $orders = $this->filteredOrders($request)
             ->with('customer')
+            ->withCount('shipments')
+            ->latest('placed_at')
+            ->latest('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return view('admin.orders.index', [
+            'orders' => $orders,
+            'statuses' => OrderStatus::cases(),
+            'statusCounts' => $this->statusCounts(),
+            'paymentMethods' => PaymentMethod::cases(),
+            'channels' => [
+                'checkout' => 'Mağaza',
+                'admin' => 'Panel',
+                'marketplace' => 'Pazaryeri',
+                'import' => 'Import',
+            ],
+            'hasActiveFilters' => $request->filled('q')
+                || $request->filled('status')
+                || $request->filled('date_from')
+                || $request->filled('date_to')
+                || $request->filled('payment')
+                || $request->filled('payment_method')
+                || $request->filled('via')
+                || $request->filled('shipment'),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $query = $this->filteredOrders($request)
+            ->with('customer')
+            ->withCount('shipments')
+            ->latest('placed_at')
+            ->latest('id');
+
+        return CsvExporter::download(
+            'siparisler-'.now()->format('Ymd-His').'.csv',
+            ['number', 'status', 'channel', 'customer', 'email', 'payment_method', 'paid', 'grand_total', 'currency', 'shipments', 'placed_at'],
+            function (callable $write) use ($query): void {
+                $query->chunk(200, function ($orders) use ($write): void {
+                    foreach ($orders as $order) {
+                        $write([
+                            $order->number,
+                            $order->status?->value ?? $order->status,
+                            $order->channelLabel(),
+                            $order->customerName(),
+                            $order->customer?->email,
+                            $order->payment_method,
+                            $order->isPaid() ? '1' : '0',
+                            $order->grand_total,
+                            $order->currency,
+                            $order->shipments_count ?? 0,
+                            optional($order->placed_at)?->format('Y-m-d H:i:s'),
+                        ]);
+                    }
+                });
+            },
+        );
+    }
+
+    /**
+     * @return Builder<Order>
+     */
+    private function filteredOrders(Request $request): Builder
+    {
+        return Order::query()
             ->when($request->string('q')->value(), function (Builder $query, string $term): void {
                 $query->where(function (Builder $q) use ($term): void {
                     $q->where('number', 'like', "%{$term}%")
@@ -56,16 +124,14 @@ class OrderController extends Controller
                 });
             })
             ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
-            ->latest('placed_at')
-            ->latest('id')
-            ->paginate(30)
-            ->withQueryString();
-
-        return view('admin.orders.index', [
-            'orders' => $orders,
-            'statuses' => OrderStatus::cases(),
-            'statusCounts' => $this->statusCounts(),
-        ]);
+            ->when($request->filled('date_from'), fn (Builder $q) => $q->whereDate('placed_at', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn (Builder $q) => $q->whereDate('placed_at', '<=', $request->date('date_to')))
+            ->when($request->string('payment')->value() === 'paid', fn (Builder $q) => $q->whereNotNull('paid_at'))
+            ->when($request->string('payment')->value() === 'unpaid', fn (Builder $q) => $q->whereNull('paid_at'))
+            ->when($request->filled('payment_method'), fn (Builder $q) => $q->where('payment_method', $request->string('payment_method')))
+            ->when($request->filled('via'), fn (Builder $q) => $q->where('created_via', $request->string('via')))
+            ->when($request->string('shipment')->value() === '1', fn (Builder $q) => $q->whereHas('shipments'))
+            ->when($request->string('shipment')->value() === '0', fn (Builder $q) => $q->whereDoesntHave('shipments'));
     }
 
     /**
@@ -96,7 +162,7 @@ class OrderController extends Controller
             'products' => Product::query()
                 ->published()
                 ->orderBy('name')
-                ->get(['id', 'name', 'sku', 'regular_price', 'sale_price', 'stock_quantity', 'manage_stock']),
+                ->get(['id', 'name', 'sku', 'type', 'regular_price', 'sale_price', 'stock_quantity', 'manage_stock']),
             'statuses' => OrderStatus::cases(),
             'paymentMethods' => PaymentMethod::cases(),
             'defaultShipping' => (float) config('kosar.shipping.flat_rate_amount', 0),
@@ -206,25 +272,64 @@ class OrderController extends Controller
 
     public function bulkDestroy(Request $request): RedirectResponse
     {
+        $request->merge(['bulk_action' => 'delete']);
+
+        return $this->bulk($request);
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
         $data = $request->validate([
             'orders' => ['required', 'array', 'min:1'],
             'orders.*' => ['integer', 'exists:orders,id'],
+            'bulk_action' => ['required', Rule::in(['status', 'delete'])],
+            'status' => ['required_if:bulk_action,status', 'nullable', Rule::enum(OrderStatus::class)],
         ]);
 
-        $count = DB::transaction(function () use ($data): int {
-            $orders = Order::query()->whereIn('id', $data['orders'])->get();
-            foreach ($orders as $order) {
-                $order->delete();
+        $orders = Order::query()->whereIn('id', $data['orders'])->get();
+
+        if ($data['bulk_action'] === 'delete') {
+            $count = DB::transaction(function () use ($orders): int {
+                foreach ($orders as $order) {
+                    $order->delete();
+                }
+
+                return $orders->count();
+            });
+
+            $this->logger->log('order.bulk_deleted', "{$count} sipariş silindi");
+
+            return redirect()
+                ->route('admin.orders.index')
+                ->with('status', "{$count} sipariş silindi.");
+        }
+
+        $to = OrderStatus::from($data['status']);
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($orders as $order) {
+            try {
+                $this->statuses->change($order, $to, $request->user());
+                $updated++;
+            } catch (InvalidArgumentException) {
+                $skipped++;
             }
+        }
 
-            return $orders->count();
-        });
+        $this->logger->log(
+            'order.bulk_status',
+            "{$updated} sipariş → {$to->label()}".($skipped > 0 ? " ({$skipped} atlandı)" : ''),
+        );
 
-        $this->logger->log('order.bulk_deleted', "{$count} sipariş silindi");
+        $message = "{$updated} sipariş durumu «{$to->label()}» olarak güncellendi.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} sipariş geçiş kuralına uymadığı için atlandı.";
+        }
 
         return redirect()
             ->route('admin.orders.index')
-            ->with('status', "{$count} sipariş silindi.");
+            ->with('status', $message);
     }
 
     public function paymentReminder(Order $order): RedirectResponse
@@ -253,7 +358,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['items.product', 'customer', 'statusHistory.user', 'notes.user', 'payments', 'shipments', 'commonPanelDispatch']);
+        $order->load(['items.product', 'customer', 'statusHistory.user', 'notes.user', 'payments', 'shipments', 'commonPanelDispatch', 'returns']);
 
         return view('admin.orders.show', compact('order'));
     }

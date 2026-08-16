@@ -6,15 +6,18 @@ namespace App\Support\Admin;
 
 use App\Enums\InquiryStatus;
 use App\Enums\QuoteStatus;
+use App\Enums\ReturnStatus;
 use App\Models\BulkQuote;
+use App\Models\Cart;
 use App\Models\ContactInquiry;
+use App\Models\OrderReturn;
 use App\Models\ProductReview;
 use App\Models\User;
 use App\Support\Auth\Permissions;
 
 /**
- * Panel menusu — kosarticaret sidebar sirasina hizali.
- * Grup ekstralari (SEO, Ortak Panel, RBAC) korunur.
+ * Panel menüsü — operasyon IA (Katalog / Satış / Pazarlama / Kanallar / …).
+ * Route name ve permission sözleşmeleri korunur; yalnızca gruplama değişir.
  */
 class Navigation
 {
@@ -27,25 +30,37 @@ class Navigation
             'Genel' => [
                 new NavigationItem('Özet', 'admin.dashboard', Permissions::DASHBOARD_VIEW, 'home'),
             ],
-            'Mağaza' => [
+            'Katalog' => [
                 new NavigationItem('Ürünler', 'admin.products.index', Permissions::PRODUCTS_VIEW, 'box'),
-                new NavigationItem('Toplu Güncelleme', 'admin.products.bulk-update', Permissions::PRODUCTS_MANAGE, 'layers'),
+                new NavigationItem('Toplu güncelleme', 'admin.products.bulk-update', Permissions::PRODUCTS_MANAGE, 'layers'),
+                new NavigationItem('CSV içe aktar', 'admin.products.import', Permissions::PRODUCTS_MANAGE, 'layers'),
                 new NavigationItem('Kategoriler', 'admin.product-categories.index', Permissions::TAXONOMY_MANAGE, 'folder'),
                 new NavigationItem('Markalar', 'admin.brands.index', Permissions::TAXONOMY_MANAGE, 'tag'),
-                new NavigationItem('Ürün Etiketleri', 'admin.product-tags.index', Permissions::TAXONOMY_MANAGE, 'hash'),
+                new NavigationItem('Ürün etiketleri', 'admin.product-tags.index', Permissions::TAXONOMY_MANAGE, 'hash'),
                 new NavigationItem('Özellikler', 'admin.attributes.index', Permissions::TAXONOMY_MANAGE, 'sliders'),
-                new NavigationItem('Stok ve Fiyat', 'admin.inventory.index', Permissions::INVENTORY_MANAGE, 'layers'),
+                new NavigationItem('Stok ve fiyat', 'admin.inventory.index', Permissions::INVENTORY_MANAGE, 'layers'),
             ],
             'Satış' => [
                 new NavigationItem('Siparişler', 'admin.orders.index', Permissions::ORDERS_VIEW, 'cart', 'admin.orders.'),
+                new NavigationItem(
+                    'İadeler',
+                    'admin.returns.index',
+                    Permissions::ORDERS_VIEW,
+                    'receipt',
+                    'admin.returns.',
+                    fn (): int => OrderReturn::query()
+                        ->whereIn('status', [
+                            ReturnStatus::Requested->value,
+                            ReturnStatus::Approved->value,
+                            ReturnStatus::Received->value,
+                        ])
+                        ->count(),
+                ),
                 new NavigationItem('Ödemeler', 'admin.payments.index', Permissions::PAYMENTS_MANAGE, 'card'),
                 new NavigationItem('Kargo', 'admin.shipments.index', Permissions::SHIPMENTS_MANAGE, 'truck'),
-                new NavigationItem('Kurumsal Fatura', 'admin.invoices.index', Permissions::INVOICES_MANAGE, 'receipt'),
-                new NavigationItem('Kampanyalar', 'admin.campaigns.index', Permissions::CAMPAIGNS_MANAGE, 'percent', 'admin.campaigns.'),
-                new NavigationItem('Otomatik kampanyalar', 'admin.promotions.index', Permissions::CAMPAIGNS_MANAGE, 'percent', 'admin.promotions.'),
-                new NavigationItem('Kuponlar', 'admin.coupons.index', Permissions::COUPONS_MANAGE, 'ticket'),
+                new NavigationItem('Kurumsal fatura', 'admin.invoices.index', Permissions::INVOICES_MANAGE, 'receipt'),
                 new NavigationItem(
-                    'Toplu Alım Teklifleri',
+                    'Toplu alım teklifleri',
                     'admin.quotes.index',
                     Permissions::QUOTES_MANAGE,
                     'quote',
@@ -53,28 +68,9 @@ class Navigation
                     fn (): int => BulkQuote::query()->where('status', QuoteStatus::New)->count(),
                 ),
             ],
-            'Entegrasyonlar' => [
-                new NavigationItem('Ödeme', 'admin.integrations.payment.index', Permissions::SETTINGS_MANAGE, 'card', 'admin.integrations.payment.'),
-                new NavigationItem('Kargo entegrasyonu', 'admin.integrations.shipping.edit', Permissions::SETTINGS_MANAGE, 'truck', 'admin.integrations.shipping.'),
-                new NavigationItem('Bildirimler', 'admin.integrations.telegram.edit', Permissions::SETTINGS_MANAGE, 'mail', 'admin.integrations.telegram.'),
-                new NavigationItem('Durum Merkezi', 'admin.integrations.index', Permissions::COMMON_PANEL_VIEW, 'link'),
-                new NavigationItem('Ortak Panel', 'admin.common-panel.index', Permissions::COMMON_PANEL_VIEW, 'link'),
-                new NavigationItem('Pazaryerleri', 'admin.marketplace.index', Permissions::MARKETPLACE_VIEW, 'store', 'admin.marketplace.'),
-            ],
-            'İçerik' => [
-                new NavigationItem('Ana sayfa düzenleyici', 'admin.home-banners.builder', Permissions::CONTENT_PAGES, 'image', 'admin.home-banners.'),
-                new NavigationItem('Tema Yönetimi', 'admin.theme.edit', Permissions::SETTINGS_MANAGE, 'cog', 'admin.theme.'),
-                new NavigationItem('Sayfalar', 'admin.pages.index', Permissions::CONTENT_PAGES, 'page'),
-                new NavigationItem('Blog', 'admin.posts.index', Permissions::CONTENT_BLOG, 'pen'),
-                new NavigationItem('Blog Taksonomisi', 'admin.post-taxonomy.index', Permissions::CONTENT_BLOG, 'hash'),
-                new NavigationItem('Referans projeler', 'admin.project-references.index', Permissions::CONTENT_PAGES, 'page', 'admin.project-references.'),
-                new NavigationItem('Medya', 'admin.media.index', Permissions::CONTENT_MEDIA, 'image'),
-                new NavigationItem('Menüler', 'admin.menus.index', Permissions::CONTENT_MENUS, 'menu'),
-            ],
-            'Müşteri' => [
+            'Müşteriler' => [
                 new NavigationItem('Müşteri hesapları', 'admin.customers.index', Permissions::CUSTOMERS_VIEW, 'users', 'admin.customers.'),
-                new NavigationItem('Müşteri hareketleri', 'admin.analytics.index', Permissions::ORDERS_VIEW, 'list', 'admin.analytics.'),
-                new NavigationItem('Arama analitiği', 'admin.search-analytics.index', Permissions::ORDERS_VIEW, 'search'),
+                new NavigationItem('Müşteri grupları', 'admin.customer-groups.index', Permissions::CUSTOMERS_VIEW, 'users', 'admin.customer-groups.'),
                 new NavigationItem(
                     'Yorumlar',
                     'admin.reviews.index',
@@ -91,8 +87,48 @@ class Navigation
                     'admin.contact-messages.',
                     fn (): int => ContactInquiry::query()->where('status', InquiryStatus::New)->count(),
                 ),
+            ],
+            'Pazarlama' => [
+                new NavigationItem('Kampanyalar', 'admin.campaigns.index', Permissions::CAMPAIGNS_MANAGE, 'percent', 'admin.campaigns.'),
+                new NavigationItem('Otomatik kampanyalar', 'admin.promotions.index', Permissions::CAMPAIGNS_MANAGE, 'percent', 'admin.promotions.'),
+                new NavigationItem('Kuponlar', 'admin.coupons.index', Permissions::COUPONS_MANAGE, 'ticket'),
                 new NavigationItem('Bülten', 'admin.newsletter.index', Permissions::NEWSLETTER_MANAGE, 'mail', 'admin.newsletter.'),
                 new NavigationItem('E-posta şablonları', 'admin.email-templates.index', Permissions::EMAIL_TEMPLATES_MANAGE, 'mail', 'admin.email-templates.'),
+            ],
+            'Kanallar' => [
+                new NavigationItem('Pazaryerleri', 'admin.marketplace.index', Permissions::MARKETPLACE_VIEW, 'store', 'admin.marketplace.'),
+                new NavigationItem('Ortak Panel', 'admin.common-panel.index', Permissions::COMMON_PANEL_VIEW, 'link'),
+                new NavigationItem('Durum merkezi', 'admin.integrations.index', Permissions::COMMON_PANEL_VIEW, 'link'),
+                new NavigationItem('Ödeme entegrasyonu', 'admin.integrations.payment.index', Permissions::SETTINGS_MANAGE, 'card', 'admin.integrations.payment.'),
+                new NavigationItem('Kargo entegrasyonu', 'admin.integrations.shipping.edit', Permissions::SETTINGS_MANAGE, 'truck', 'admin.integrations.shipping.'),
+                new NavigationItem('Bildirimler', 'admin.integrations.telegram.edit', Permissions::SETTINGS_MANAGE, 'mail', 'admin.integrations.telegram.'),
+            ],
+            'İçerik' => [
+                new NavigationItem('Vitrin merkezi', 'admin.storefront-hub', Permissions::DASHBOARD_VIEW, 'image', 'admin.storefront-hub'),
+                new NavigationItem('Ana sayfa düzenleyici', 'admin.home-banners.builder', Permissions::CONTENT_PAGES, 'image', 'admin.home-banners.'),
+                new NavigationItem('Tema yönetimi', 'admin.theme.edit', Permissions::SETTINGS_MANAGE, 'cog', 'admin.theme.'),
+                new NavigationItem('Sayfalar', 'admin.pages.index', Permissions::CONTENT_PAGES, 'page'),
+                new NavigationItem('Blog', 'admin.posts.index', Permissions::CONTENT_BLOG, 'pen'),
+                new NavigationItem('Blog taksonomisi', 'admin.post-taxonomy.index', Permissions::CONTENT_BLOG, 'hash'),
+                new NavigationItem('Menüler', 'admin.menus.index', Permissions::CONTENT_MENUS, 'menu'),
+                new NavigationItem('Medya', 'admin.media.index', Permissions::CONTENT_MEDIA, 'image'),
+                new NavigationItem('Referans projeler', 'admin.project-references.index', Permissions::CONTENT_PAGES, 'page', 'admin.project-references.'),
+            ],
+            'Raporlar' => [
+                new NavigationItem('Satış raporu', 'admin.reports.sales', Permissions::ORDERS_VIEW, 'list', 'admin.reports.'),
+                new NavigationItem('Müşteri hareketleri', 'admin.analytics.index', Permissions::ORDERS_VIEW, 'list'),
+                new NavigationItem('Arama analitiği', 'admin.search-analytics.index', Permissions::ORDERS_VIEW, 'search'),
+                new NavigationItem(
+                    'Terk edilen sepetler',
+                    'admin.analytics.abandoned-carts',
+                    Permissions::ORDERS_VIEW,
+                    'cart',
+                    null,
+                    fn (): int => Cart::query()
+                        ->whereHas('items')
+                        ->where('last_activity_at', '<', now()->subHours(2))
+                        ->count(),
+                ),
             ],
             'SEO' => [
                 new NavigationItem('Meta ve Schema', 'admin.seo.index', Permissions::SEO_MANAGE, 'search'),
@@ -105,8 +141,8 @@ class Navigation
                 new NavigationItem('Site hızı', 'admin.performance.pagespeed', Permissions::SETTINGS_MANAGE, 'search'),
                 new NavigationItem('Site yedekleri', 'admin.site-backups.index', Permissions::SETTINGS_MANAGE, 'shield'),
                 new NavigationItem('Kullanıcılar', 'admin.users.index', Permissions::USERS_MANAGE, 'user'),
-                new NavigationItem('Roller ve Yetkiler', 'admin.roles.index', Permissions::ROLES_MANAGE, 'shield'),
-                new NavigationItem('İşlem Logları', 'admin.activity-logs.index', Permissions::LOGS_VIEW, 'list'),
+                new NavigationItem('Roller ve yetkiler', 'admin.roles.index', Permissions::ROLES_MANAGE, 'shield'),
+                new NavigationItem('İşlem logları', 'admin.activity-logs.index', Permissions::LOGS_VIEW, 'list'),
             ],
         ];
     }

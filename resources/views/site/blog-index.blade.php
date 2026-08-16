@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="sf-wrap py-8 lg:py-10">
-        <h1 class="sr-only">{{ $heading ?? 'Blog' }}</h1>
+        <h1 class="text-3xl font-medium text-gray-950">{{ $heading ?? 'Blog' }}</h1>
 
         <div class="blog-layout">
             <div class="blog-primary min-w-0">

@@ -37,7 +37,7 @@ class TagController extends Controller
             'tag' => $tag,
             'products' => $products,
             'filter' => $filter,
-            'seo' => $this->seo->tag($tag, $request),
+            'seo' => $this->seo->tag($tag, $request, $products->total() === 0),
         ]);
     }
 }

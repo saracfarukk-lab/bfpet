@@ -30,6 +30,7 @@ class MediaController extends Controller
             Permissions::TAXONOMY_MANAGE,
             Permissions::CONTENT_PAGES,
             Permissions::CONTENT_BLOG,
+            Permissions::SETTINGS_MANAGE,
         ]);
 
         abort_unless($canBrowse, 403);
@@ -63,12 +64,17 @@ class MediaController extends Controller
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        abort_unless($request->user()->hasAnyPermission([
+            Permissions::CONTENT_MEDIA,
+            Permissions::SETTINGS_MANAGE,
+        ]), 403);
+
         $data = $request->validate([
             'files' => ['required', 'array', 'max:20'],
-            'files.*' => ['file', 'max:10240', 'mimes:jpg,jpeg,png,gif,webp,svg,pdf'],
+            'files.*' => ['file', 'max:10240', 'mimes:jpg,jpeg,png,gif,webp,svg,avif,ico,pdf'],
         ], [
             'files.*.max' => 'Her dosya en fazla 10 MB olabilir.',
-            'files.*.mimes' => 'Yalnızca görsel ve PDF dosyaları yüklenebilir.',
+            'files.*.mimes' => 'Yalnızca görsel (jpg, png, webp, svg, avif, ico) ve PDF dosyaları yüklenebilir.',
         ]);
 
         $uploaded = collect($data['files'])

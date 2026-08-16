@@ -71,6 +71,10 @@ APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://kosargrup.com
 KOSAR_CANONICAL_HOST=https://kosargrup.com
+# Cutover smoke sonrası false; staging’de her zaman true
+KOSAR_FORCE_NOINDEX=false
+# İsteğe bağlı GSC HTML meta (DNS doğrulama kullanıyorsanız boş)
+GOOGLE_SITE_VERIFICATION=
 
 # Başta KAPALI tut; smoke sonrası tek tek aç
 KOSAR_ALLOW_LIVE_WRITES=false
@@ -125,6 +129,11 @@ KOSAR_ALLOW_MARKETPLACE_LIVE=false
 - [ ] Blog yazısı + sayfa (Hakkımızda, İletişim)
 - [ ] Arama
 - [ ] 301 örnekleri (eski WP URL)
+- [ ] `https://kosargrup.com/robots.txt` → Allow + Sitemap satırları
+- [ ] `KOSAR_FORCE_NOINDEX=false` + `KOSAR_CANONICAL_HOST=https://kosargrup.com`
+- [ ] GSC: eski WP sitemap kaldır → `https://kosargrup.com/sitemap_index.xml` gönder
+- [ ] GSC URL Inspection: anasayfa + 1 ürün
+- [ ] Rich Results: örnek ürün (Offer + AggregateRating)
 - [ ] Mobil menü / sepet
 
 ---

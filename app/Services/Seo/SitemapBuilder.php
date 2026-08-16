@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductTag;
 
 class SitemapBuilder
 {
@@ -18,16 +19,35 @@ class SitemapBuilder
     public function index(): array
     {
         return [
-            ['loc' => CanonicalUrl::absolute('/sitemap-pages.xml')],
-            ['loc' => CanonicalUrl::absolute('/sitemap-posts.xml')],
-            ['loc' => CanonicalUrl::absolute('/sitemap-products.xml')],
-            ['loc' => CanonicalUrl::absolute('/sitemap-categories.xml')],
-            ['loc' => CanonicalUrl::absolute('/sitemap-post-categories.xml')],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-pages.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-posts.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-products.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-categories.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-post-categories.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
+            [
+                'loc' => CanonicalUrl::absolute('/sitemap-tags.xml'),
+                'lastmod' => now()->toAtomString(),
+            ],
         ];
     }
 
     /**
-     * @return list<array{loc: string, lastmod?: string}>
+     * @return list<array{loc: string, lastmod?: string, images?: list<string>}>
      */
     public function pages(): array
     {
@@ -53,6 +73,7 @@ class SitemapBuilder
 
         $urls[] = [
             'loc' => CanonicalUrl::absolute('/blog/'),
+            'lastmod' => now()->toAtomString(),
         ];
 
         return $urls;
@@ -84,7 +105,7 @@ class SitemapBuilder
     }
 
     /**
-     * @return list<array{loc: string, lastmod?: string}>
+     * @return list<array{loc: string, lastmod?: string, images?: list<string>}>
      */
     public function products(): array
     {
@@ -92,17 +113,39 @@ class SitemapBuilder
 
         Product::query()
             ->visibleInCatalog()
-            ->with('seoMeta')
+            ->with(['seoMeta', 'media'])
             ->orderBy('id')
             ->each(function (Product $product) use (&$urls): void {
                 if ($product->seo()->exists && ! $product->seo()->is_indexable) {
                     return;
                 }
 
-                $urls[] = [
+                $images = [];
+                $featured = $product->featuredImage()?->url();
+                if (filled($featured)) {
+                    $images[] = $this->absoluteMedia((string) $featured);
+                }
+
+                foreach ($product->gallery() as $media) {
+                    $url = $media->url();
+                    if (filled($url)) {
+                        $absolute = $this->absoluteMedia((string) $url);
+                        if (! in_array($absolute, $images, true)) {
+                            $images[] = $absolute;
+                        }
+                    }
+                }
+
+                $entry = [
                     'loc' => CanonicalUrl::absolute($product->url()),
                     'lastmod' => $product->updated_at?->toAtomString(),
                 ];
+
+                if ($images !== []) {
+                    $entry['images'] = $images;
+                }
+
+                $urls[] = $entry;
             });
 
         return $urls;
@@ -159,12 +202,45 @@ class SitemapBuilder
     }
 
     /**
-     * @param  list<array{loc: string, lastmod?: string}>  $entries
+     * Non-empty, indexable product tags only (empty archives are noindex).
+     *
+     * @return list<array{loc: string, lastmod?: string}>
+     */
+    public function tags(): array
+    {
+        $urls = [];
+
+        ProductTag::query()
+            ->whereHas('products', fn ($query) => $query->visibleInCatalog())
+            ->with('seoMeta')
+            ->orderBy('slug')
+            ->each(function (ProductTag $tag) use (&$urls): void {
+                if ($tag->seo()->exists && ! $tag->seo()->is_indexable) {
+                    return;
+                }
+
+                $urls[] = [
+                    'loc' => CanonicalUrl::absolute($tag->url()),
+                    'lastmod' => $tag->updated_at?->toAtomString(),
+                ];
+            });
+
+        return $urls;
+    }
+
+    /**
+     * @param  list<array{loc: string, lastmod?: string, images?: list<string>}>  $entries
      */
     public function renderUrlset(array $entries): string
     {
+        $hasImages = collect($entries)->contains(
+            fn (array $entry): bool => ! empty($entry['images']),
+        );
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        $xml .= $hasImages
+            ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'."\n"
+            : '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
         foreach ($entries as $entry) {
             $xml .= '  <url>'."\n";
@@ -172,6 +248,12 @@ class SitemapBuilder
 
             if (! empty($entry['lastmod'])) {
                 $xml .= '    <lastmod>'.e($entry['lastmod']).'</lastmod>'."\n";
+            }
+
+            foreach ($entry['images'] ?? [] as $image) {
+                $xml .= '    <image:image>'."\n";
+                $xml .= '      <image:loc>'.e($image).'</image:loc>'."\n";
+                $xml .= '    </image:image>'."\n";
             }
 
             $xml .= '  </url>'."\n";
@@ -191,9 +273,19 @@ class SitemapBuilder
         foreach ($entries as $entry) {
             $xml .= '  <sitemap>'."\n";
             $xml .= '    <loc>'.e($entry['loc']).'</loc>'."\n";
+
+            if (! empty($entry['lastmod'])) {
+                $xml .= '    <lastmod>'.e($entry['lastmod']).'</lastmod>'."\n";
+            }
+
             $xml .= '  </sitemap>'."\n";
         }
 
         return $xml."</sitemapindex>\n";
+    }
+
+    private function absoluteMedia(string $url): string
+    {
+        return str_starts_with($url, 'http') ? $url : CanonicalUrl::host().$url;
     }
 }

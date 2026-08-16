@@ -3,7 +3,10 @@
 @section('content')
     <div class="sf-wrap py-8">
         @include('site.partials.breadcrumb', [
-            'items' => [['label' => $tag->name, 'url' => $tag->url()]],
+            'items' => [[
+                'label' => $tag->seo()->breadcrumb_title ?: $tag->name,
+                'url' => $tag->url(),
+            ]],
         ])
 
         <div class="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

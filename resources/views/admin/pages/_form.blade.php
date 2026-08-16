@@ -81,6 +81,7 @@
         </div>
 
         <x-admin.media-picker name="featured_media_id" label="Kapak görseli"
+                              help="Önerilen: 1200×675 px (16:9). Sayfa paylaşımı ve kapak için."
                               :selected="old('featured_media_id', $page->featured_media_id)"/>
     </div>
 

@@ -12,6 +12,20 @@ class RobotsController extends Controller
 {
     public function __invoke(): Response
     {
+        if ((bool) config('kosar.seo.force_noindex')) {
+            $body = implode("\n", [
+                'User-agent: *',
+                'Disallow: /',
+                '',
+                '# KOSAR_FORCE_NOINDEX=true — staging / cutover öncesi tarama kapalı',
+                '',
+            ]);
+
+            return response($body, 200, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
+
         $lines = [
             'User-agent: *',
             'Allow: /',

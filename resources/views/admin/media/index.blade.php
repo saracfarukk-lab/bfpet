@@ -3,25 +3,37 @@
 @section('title', 'Medya')
 
 @section('content')
-    <div class="mb-5 flex flex-wrap items-start gap-3">
-        <form method="GET" class="flex flex-1 gap-2">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Dosya adı, başlık veya alt metin"
-                   class="kg-field max-w-xs">
+    <x-admin.page-intro title="Medya" :meta="'Kütüphane · '.number_format($media->total(), 0, ',', '.').' dosya'" />
+
+    <div class="admin-toolbar">
+        <form method="GET" class="kg-card admin-toolbar__filters">
+            <div class="min-w-56 flex-1">
+                <label class="kg-label text-xs">Ara</label>
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Dosya adı, başlık veya alt metin" class="kg-field">
+            </div>
             <button type="submit" class="kg-btn-secondary">Ara</button>
         </form>
 
         <form method="POST" action="{{ route('admin.media.store') }}" enctype="multipart/form-data"
-              class="flex items-center gap-2">
+              class="kg-card flex flex-wrap items-end gap-3 p-4">
             @csrf
-            <input type="file" name="files[]" multiple required
-                   accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,application/pdf"
-                   class="kg-field max-w-xs file:mr-3 file:rounded file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-sm">
+            <div class="min-w-0 flex-1">
+                <label class="kg-label text-xs">Dosya</label>
+                <input type="file" name="files[]" multiple required
+                       accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,image/avif,image/x-icon,.ico,application/pdf"
+                       class="kg-field file:mr-3 file:rounded file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-sm">
+            </div>
             <button type="submit" class="kg-btn-primary">Yükle</button>
         </form>
     </div>
 
     @if ($media->isEmpty())
-        <div class="kg-card p-10 text-center text-ink-500">Medya bulunamadı.</div>
+        <div class="kg-card">
+            <div class="admin-empty">
+                <p class="admin-empty__title">Medya yok</p>
+                <p class="admin-empty__text">Henüz medya bulunamadı.</p>
+            </div>
+        </div>
     @else
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @foreach ($media as $item)
@@ -63,7 +75,7 @@
                         </div>
 
                         <div class="flex items-center justify-between gap-2 pt-1">
-                            <button type="submit" class="kg-btn-secondary px-3 py-1.5 text-xs">Kaydet</button>
+                            <button type="submit" class="kg-btn-secondary px-3 text-xs">Kaydet</button>
                             <input type="text" readonly value="{{ $item->url() }}" onfocus="this.select()"
                                    class="kg-field min-w-0 flex-1 px-2 py-1 text-xs text-ink-500">
                         </div>

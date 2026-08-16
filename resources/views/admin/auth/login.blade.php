@@ -15,7 +15,7 @@
         @csrf
 
         @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div class="admin-flash admin-flash--err mb-0">
                 {{ $errors->first() }}
             </div>
         @endif

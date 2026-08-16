@@ -3,14 +3,12 @@
 @section('title', 'Tema Yönetimi')
 
 @section('content')
-    <div class="mb-5">
-        <h1 class="text-xl font-semibold text-ink-900">Tema Yönetimi</h1>
-        <p class="mt-1 text-sm text-ink-500">
-            Yalnızca CSS değişkenleri (--color-brand, --radius-theme-*, --font-sans) güncellenir.
-            Vitrin Blade sınıf isimleri korunur.
-        </p>
+    <x-admin.page-intro title="Tema yönetimi">
+        Yalnızca CSS değişkenleri (--color-brand, --radius-theme-*, --font-sans) güncellenir.
+        Vitrin Blade sınıf isimleri korunur.
+    </x-admin.page-intro>
         @if ($previewActive)
-            <div class="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <div class="mb-5 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 <span>Önizleme cookie’si aktif.</span>
                 <form method="POST" action="{{ route('admin.theme.preview.clear') }}">
                     @csrf
@@ -18,7 +16,6 @@
                 </form>
             </div>
         @endif
-    </div>
 
     <div class="grid gap-5 xl:grid-cols-3">
         <div class="space-y-5 xl:col-span-2">

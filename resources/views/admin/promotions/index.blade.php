@@ -3,16 +3,21 @@
 @section('title', 'Otomatik kampanyalar')
 
 @section('content')
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p class="max-w-2xl text-sm text-ink-500">
-            Sepette otomatik uygulanan yüzde / sabit / ücretsiz kargo / al-X-bedava-Y kampanyaları. Ürün indirimleri için
-            <a href="{{ route('admin.campaigns.index') }}" class="text-brand-600 hover:underline">Kampanyalar</a> ekranını kullanın.
-        </p>
-        <a href="{{ route('admin.promotions.create') }}" class="kg-btn-primary">Yeni kampanya</a>
+    <x-admin.page-intro title="Otomatik kampanyalar">
+        Sepette otomatik uygulanan kampanyalar. Ürün indirimleri için
+        <a href="{{ route('admin.campaigns.index') }}" class="font-medium text-brand-600 hover:underline">Kampanyalar</a>
+        ekranını kullanın.
+    </x-admin.page-intro>
+
+    <div class="admin-toolbar">
+        <div class="admin-toolbar__filters"></div>
+        <div class="admin-toolbar__actions">
+            <a href="{{ route('admin.promotions.create') }}" class="kg-btn-primary">Yeni kampanya</a>
+        </div>
     </div>
 
-    <div class="kg-card overflow-hidden">
-        <table class="kg-table">
+    <x-admin.list-card title="Liste" :meta="$promotions->count().' kampanya'">
+        <table class="kg-table kg-table-dense">
             <thead>
                 <tr>
                     <th>Ad</th>
@@ -48,20 +53,23 @@
                                 <span class="kg-badge bg-sky-100 text-sky-800">Otomatik</span>
                             @endif
                         </td>
-                        <td class="text-right">
-                            <a href="{{ route('admin.promotions.edit', $promotion) }}" class="text-sm text-brand-600 hover:underline">Düzenle</a>
-                            ·
-                            <form method="POST" action="{{ route('admin.promotions.destroy', $promotion) }}" class="inline" data-confirm="Kampanya silinsin mi?">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-sm text-red-600 hover:underline">Sil</button>
-                            </form>
+                        <td>
+                            <div class="admin-row-actions">
+                                <a href="{{ route('admin.promotions.edit', $promotion) }}" class="kg-btn-ghost px-2 py-1 text-xs">Düzenle</a>
+                                <form method="POST" action="{{ route('admin.promotions.destroy', $promotion) }}" class="inline" data-confirm="Kampanya silinsin mi?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="kg-btn-ghost px-2 py-1 text-xs text-red-600 hover:bg-red-50">Sil</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="py-8 text-center text-ink-500">Kampanya yok.</td></tr>
+                    <x-admin.empty-row colspan="7" title="Kampanya yok" description="İlk otomatik kampanyayı oluşturun.">
+                        <a href="{{ route('admin.promotions.create') }}" class="kg-btn-primary">Yeni kampanya</a>
+                    </x-admin.empty-row>
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </x-admin.list-card>
 @endsection

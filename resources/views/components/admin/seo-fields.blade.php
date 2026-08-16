@@ -1,14 +1,26 @@
-@props(['model', 'previewPath' => null])
+@props(['model', 'previewPath' => null, 'score' => null])
 
 @php
     /** @var \App\Models\SeoMeta $seo */
     $seo = $model->exists ? $model->seo() : new \App\Models\SeoMeta;
+    $scoreData = $score;
 @endphp
 
-<details class="kg-card overflow-hidden" @open($errors->hasAny(['seo.title', 'seo.description', 'seo.canonical']))>
-    <summary class="cursor-pointer px-6 py-4 text-sm font-semibold text-ink-900">
-        SEO ayarları
-        <span class="ml-2 font-normal text-ink-500">başlık, açıklama, canonical, robots</span>
+<details class="kg-card overflow-hidden" open>
+    <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm font-semibold text-ink-900">
+        <span>
+            SEO ayarları
+            <span class="ml-2 font-normal text-ink-500">başlık, açıklama, canonical, robots</span>
+        </span>
+        @if (is_array($scoreData))
+            <span class="kg-badge {{ match ($scoreData['tone'] ?? 'bad') {
+                'ok' => 'bg-emerald-100 text-emerald-800',
+                'warn' => 'bg-amber-100 text-amber-800',
+                default => 'bg-red-100 text-red-700',
+            } }}" data-seo-score-badge>
+                SEO {{ (int) ($scoreData['score'] ?? 0) }}/100 · {{ $scoreData['grade'] ?? '' }}
+            </span>
+        @endif
     </summary>
 
     <div class="space-y-5 border-t border-ink-100 px-6 py-5">
@@ -87,6 +99,7 @@
         </div>
 
         <x-admin.media-picker name="seo[og_image_media_id]" label="Paylaşım görseli"
+                              help="Önerilen: 1200×630 px (1,91:1). Sosyal medya önizlemesi."
                               :selected="old('seo.og_image_media_id', $seo->og_image_media_id)"/>
 
         <div>

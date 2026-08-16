@@ -62,33 +62,39 @@ GitHub’da yeni repo yoksa önce oluşturun (private). Deploy secrets aynı SSH
 
 ## B) Sunucu — ilk kurulum (SSH)
 
+> **2026-08-15 güvenli kurulum (canlıya dokunulmadı):**  
+> - Composer 2.10 + deploy key `server-kosargrup-laravel`  
+> - Repo: `/home/admin/repos/kosargrup-laravel` (`main` @ `f21cf8d`)  
+> - `composer install --no-dev`, `.env` + `APP_KEY`, boş DB `kosargrup_laravel`, migrate + permissions + `storage:link`  
+> - `public/build` yüklendi  
+> - `public_html` hâlâ WordPress (`wp-config.php` mevcut)  
+> - Tüm `KOSAR_ALLOW_*` live bayrakları kapalı  
+> - Henüz yapılmadı: data import, uploads kopyası, document root flip, cron, config cache
+
 ```bash
-# 1) WP yedek klasör
+# 1) WP yedek klasör — SADECE cutover günü (henüz yapılmadı)
 cd /home/admin/domains/kosargrup.com
 cp -a public_html public_html_wp_backup_$(date +%Y%m%d)
 
-# 2) Laravel repo
-mkdir -p /home/admin/repos
-cd /home/admin/repos
-git clone git@github.com:kosarteknikservis-pixel/kosargrup-laravel.git kosargrup-laravel
-# HTTPS kullanıyorsanız: https://github.com/kosarteknikservis-pixel/kosargrup-laravel.git
+# 2) Laravel repo — TAMAMLANDI (parallel clone)
+# /home/admin/repos/kosargrup-laravel
+# GIT_SSH_COMMAND='ssh -i /root/.ssh/kosargrup_laravel_github -o IdentitiesOnly=yes' git pull
 
-cd kosargrup-laravel
-composer install --no-dev --optimize-autoloader
+cd /home/admin/repos/kosargrup-laravel
+# composer install --no-dev — TAMAMLANDI
 
-# 3) .env (scp ile yükleyin veya nano)
-cp .env.production.example .env
-nano .env   # DB, APP_KEY, PayTR, mail...
-
-php artisan key:generate
-php artisan migrate --force
-php artisan kosar:sync-permissions
-php artisan storage:link
+# 3) .env — şablon + DB + key TAMAMLANDI; PayTR/mail secrets cutover öncesi doldurulacak
+# cp .env.production.example .env
+# php artisan key:generate
+# php artisan migrate --force
+# php artisan kosar:sync-permissions
+# php artisan storage:link
+# Cutover öncesi:
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 
-# 4) Uploads: WP'den kopyala (bir kez)
+# 4) Uploads: WP'den kopyala (bir kez) — HENÜZ YAPILMADI
 mkdir -p public/wp-content
-rsync -a /home/admin/domains/kosargrup.com/public_html_wp_backup_*/wp-content/uploads/ \
+rsync -a /home/admin/domains/kosargrup.com/public_html/wp-content/uploads/ \
   public/wp-content/uploads/
 
 # 5) İzinler (DirectAdmin user)
@@ -112,12 +118,20 @@ Queue (Supervisor veya screen/tmux; yoksa cron ile):
 
 ## C) Staging smoke (DNS hâlâ WP’deyken)
 
-Hosts veya geçici subdomain (`laravel.kosargrup.com` → aynı public):
+> **2026-08-15 N Kolay staging:**  
+> - WP PayNKolay VPOS form akışı Laravel’e hizalandı (`NkolayClient`)  
+> - `NKOLAY_ENABLED=true`, `NKOLAY_TEST_MODE=true` (test VPOS URL)  
+> - Staging’de `KOSAR_ALLOW_LIVE_WRITES` + `PAYMENT_LIVE` açık (yalnızca laravel.kosargrup.com)  
+> - Dry-run simülasyon OK; canlı form `paynkolaytest.nkolayislem.com.tr/Vpos`  
+> - Canlı kosargrup.com hâlâ WP; PayTR henüz yok
+
+Hosts veya geçici subdomain (`laravel.kosargrup.com` → Laravel `public/`):
 
 1. Anasayfa / kategori / ürün / sepet
 2. `/yonetim/giris` panel login
-3. PayTR **test** ödeme
-4. Görseller: `/wp-content/uploads/...`
+3. **N Kolay test** — staging checkout → N Kolay  
+4. PayTR **test** ödeme — anahtar bekleniyor
+5. Görseller: `/wp-content/uploads/...`
 
 ---
 

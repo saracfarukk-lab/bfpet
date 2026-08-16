@@ -1,8 +1,8 @@
 @extends('site.layouts.app')
 
 @section('content')
-    <div class="sf-wrap py-10">
-        <h1 class="text-3xl font-medium text-gray-950">Sepetiniz</h1>
+    <div class="sf-wrap cart-page py-8 lg:py-10">
+        <h1 class="text-2xl font-medium text-gray-950 lg:text-3xl">Sepetiniz</h1>
 
         @if ($errors->has('cart'))
             <p class="mt-4 rounded-theme-base bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first('cart') }}</p>
@@ -12,62 +12,80 @@
             <p class="mt-6 text-gray-600">Sepetiniz boş.</p>
             <a href="/" class="sf-btn-primary mt-6">Alışverişe devam et</a>
         @else
-            <div class="mt-8 grid gap-10 lg:grid-cols-3">
+            <div class="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-3 lg:gap-10">
                 <div class="lg:col-span-2">
-                    <ul class="divide-y divide-gray-100 border-y border-gray-100">
+                    <ul class="cart-lines">
                         @foreach ($cart->items as $item)
                             @php
                                 $thumb = $item->variation?->image ?? $item->product?->featuredImage();
                             @endphp
-                            <li class="flex flex-wrap items-center gap-4 py-5">
-                                <a href="{{ $item->product?->url() }}" class="h-20 w-20 shrink-0 overflow-hidden rounded-theme-sm bg-gray-50">
-                                    @if ($thumb)
-                                        <img src="{{ $thumb->url() }}" alt="{{ $thumb->alt ?: $item->product?->name }}" class="h-full w-full object-cover">
-                                    @endif
-                                </a>
-                                <div class="min-w-0 flex-1">
-                                    <a href="{{ $item->product?->url() }}" class="font-medium text-gray-950 hover:underline">{{ $item->product?->name }}</a>
-                                    @if ($item->variation)
-                                        <p class="text-sm text-gray-500">{{ $item->variation->label() }}</p>
-                                    @endif
-                                    <p class="mt-1 text-sm text-gray-600">{{ \App\Support\Storefront\Money::format($item->unit_price) }}</p>
+                            <li class="cart-line">
+                                <div class="cart-line__main">
+                                    <a href="{{ $item->product?->url() }}" class="cart-line__thumb">
+                                        @if ($thumb)
+                                            <img src="{{ $thumb->url() }}" alt="{{ $thumb->alt ?: $item->product?->name }}" width="80" height="80" loading="lazy" decoding="async">
+                                        @endif
+                                    </a>
+                                    <div class="cart-line__info">
+                                        <a href="{{ $item->product?->url() }}" class="cart-line__title">{{ $item->product?->name }}</a>
+                                        @if ($item->variation)
+                                            <p class="cart-line__meta">{{ $item->variation->label() }}</p>
+                                        @endif
+                                        <p class="cart-line__unit">Birim: {{ \App\Support\Storefront\Money::format($item->unit_price) }}</p>
+                                    </div>
                                 </div>
-                                <form method="POST" action="{{ route('cart.update') }}" class="flex items-center gap-2">
-                                    @csrf
-                                    <input type="hidden" name="item_id" value="{{ $item->id }}">
-                                    <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="99" class="sf-field w-20">
-                                    <button type="submit" class="text-sm text-gray-600 hover:underline">Güncelle</button>
-                                </form>
-                                <p class="w-28 text-right font-medium">{{ \App\Support\Storefront\Money::format($item->lineTotal()) }}</p>
-                                <form method="POST" action="{{ route('cart.remove') }}">
-                                    @csrf
-                                    <input type="hidden" name="item_id" value="{{ $item->id }}">
-                                    <button type="submit" class="text-sm text-red-600 hover:underline">Kaldır</button>
-                                </form>
+
+                                <div class="cart-line__controls">
+                                    <form method="POST" action="{{ route('cart.update') }}" class="cart-line__qty" data-cart-qty-form>
+                                        @csrf
+                                        <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                        <div class="product-qty cart-line__stepper" data-qty data-qty-autosubmit>
+                                            <button type="button" class="product-qty-btn" data-qty-minus aria-label="Azalt">−</button>
+                                            <label class="sr-only" for="qty-{{ $item->id }}">Adet</label>
+                                            <input
+                                                id="qty-{{ $item->id }}"
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ $item->quantity }}"
+                                                min="1"
+                                                max="99"
+                                                class="product-qty-input"
+                                                inputmode="numeric"
+                                                readonly
+                                            >
+                                            <button type="button" class="product-qty-btn" data-qty-plus aria-label="Artır">+</button>
+                                        </div>
+                                    </form>
+
+                                    <p class="cart-line__total">{{ \App\Support\Storefront\Money::format($item->lineTotal()) }}</p>
+
+                                    <form method="POST" action="{{ route('cart.remove') }}" class="cart-line__remove">
+                                        @csrf
+                                        <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                        <button type="submit" class="cart-line__remove-btn">Kaldır</button>
+                                    </form>
+                                </div>
                             </li>
                         @endforeach
                     </ul>
                 </div>
 
-                <aside class="h-fit rounded-theme-base border border-gray-100 p-6">
-                    <h2 class="text-lg font-medium">Sipariş özeti</h2>
+                <aside class="cart-summary">
+                    <h2 class="text-lg font-medium text-gray-950">Sipariş özeti</h2>
                     <dl class="mt-4 space-y-2 text-sm">
-                        <div class="flex justify-between"><dt>Ara toplam</dt><dd>{{ \App\Support\Storefront\Money::format($totals->subtotal) }}</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-gray-600">Ara toplam</dt><dd class="font-medium text-gray-950">{{ \App\Support\Storefront\Money::format($totals->subtotal) }}</dd></div>
                         @if ($totals->discount > 0)
-                            <div class="flex justify-between text-emerald-700"><dt>İndirim</dt><dd>-{{ \App\Support\Storefront\Money::format($totals->discount) }}</dd></div>
+                            <div class="flex justify-between gap-3 text-emerald-700"><dt>İndirim</dt><dd>-{{ \App\Support\Storefront\Money::format($totals->discount) }}</dd></div>
                         @endif
-                        <div class="flex justify-between"><dt>Kargo</dt><dd>{{ $totals->freeShipping ? 'Ücretsiz' : \App\Support\Storefront\Money::format($totals->shipping) }}</dd></div>
-                        <div class="flex justify-between text-base font-semibold"><dt>Toplam</dt><dd>{{ \App\Support\Storefront\Money::format($totals->grand) }}</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-gray-600">Kargo</dt><dd class="font-medium text-gray-950">{{ $totals->freeShipping ? 'Ücretsiz' : \App\Support\Storefront\Money::format($totals->shipping) }}</dd></div>
+                        <div class="flex justify-between gap-3 border-t border-gray-100 pt-3 text-base font-semibold text-gray-950"><dt>Toplam</dt><dd>{{ \App\Support\Storefront\Money::format($totals->grand) }}</dd></div>
                     </dl>
-                    @if ($totals->installments)
-                        @include('site.partials.installment-table', ['rows' => $installmentRows ?? []])
-                    @endif
 
                     <form method="POST" action="{{ route('cart.coupon') }}" class="mt-6 space-y-2">
                         @csrf
-                        <label for="code" class="text-sm font-medium">Kupon</label>
+                        <label for="code" class="text-sm font-medium text-gray-900">Kupon</label>
                         <div class="flex gap-2">
-                            <input id="code" name="code" value="{{ old('code', $totals->couponCode) }}" class="sf-field" placeholder="Kod">
+                            <input id="code" name="code" value="{{ old('code', $totals->couponCode) }}" class="sf-field min-w-0 flex-1" placeholder="Kod">
                             <button type="submit" class="sf-btn-secondary shrink-0 px-4">Uygula</button>
                         </div>
                         @error('coupon')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
@@ -89,7 +107,7 @@
         @endif
 
         @if (($related ?? collect())->isNotEmpty())
-            <section class="mt-14">
+            <section class="mt-12 lg:mt-14">
                 <h2 class="text-xl font-medium text-gray-950">Bunları da beğenebilirsiniz</h2>
                 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($related as $item)

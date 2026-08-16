@@ -12,6 +12,9 @@
         <div class="flex flex-wrap gap-2">
             @can(\App\Support\Auth\Permissions::ORDERS_MANAGE)
                 <a href="{{ route('admin.orders.edit', $order) }}" class="kg-btn-secondary">Düzenle</a>
+                @if (in_array($order->status, [\App\Enums\OrderStatus::Processing, \App\Enums\OrderStatus::OnHold, \App\Enums\OrderStatus::Completed], true))
+                    <a href="{{ route('admin.returns.create', ['order_id' => $order->id]) }}" class="kg-btn-secondary">İade aç</a>
+                @endif
                 <a href="{{ route('admin.orders.shipping-label', $order) }}" class="kg-btn-secondary" target="_blank">Kargo etiketi</a>
                 @if ($order->status === \App\Enums\OrderStatus::Pending)
                     <form method="POST" action="{{ route('admin.orders.payment-reminder', $order) }}">
@@ -149,6 +152,29 @@
                     <button class="kg-btn-secondary">Kargo kaydet</button>
                 </form>
             @endcan
+
+            <div class="kg-card p-5">
+                <div class="mb-3 flex items-center justify-between gap-3">
+                    <h3 class="font-medium">İadeler</h3>
+                    @can(\App\Support\Auth\Permissions::ORDERS_MANAGE)
+                        @if (in_array($order->status, [\App\Enums\OrderStatus::Processing, \App\Enums\OrderStatus::OnHold, \App\Enums\OrderStatus::Completed], true))
+                            <a href="{{ route('admin.returns.create', ['order_id' => $order->id]) }}" class="text-sm text-brand-600 hover:underline">İade aç</a>
+                        @endif
+                    @endcan
+                </div>
+                @if ($order->returns->isEmpty())
+                    <p class="text-sm text-ink-500">İade kaydı yok.</p>
+                @else
+                    <ul class="space-y-2 text-sm text-ink-600">
+                        @foreach ($order->returns as $rma)
+                            <li class="flex flex-wrap items-center justify-between gap-2">
+                                <a href="{{ route('admin.returns.show', $rma) }}" class="font-medium text-brand-600 hover:underline">{{ $rma->number }}</a>
+                                <span class="kg-badge {{ $rma->status->badgeClasses() }}">{{ $rma->status->label() }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
 
             <div class="kg-card p-5">
                 <h3 class="font-medium">Geçmiş</h3>

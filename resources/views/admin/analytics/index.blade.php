@@ -1,6 +1,8 @@
 @extends('admin.layouts.app')
 @section('title', 'Müşteri hareketleri')
 @section('content')
+    <x-admin.page-intro title="Müşteri hareketleri" meta="Oturum, sayfa görüntüleme ve terk edilen sepet özeti" />
+
 <div class="admin-metric-grid mb-6">
     <div class="admin-metric-card"><span class="admin-metric-card__label">Oturum</span><strong>{{ number_format($totals['sessions']) }}</strong></div>
     <div class="admin-metric-card"><span class="admin-metric-card__label">Sayfa görüntüleme</span><strong>{{ number_format($totals['views']) }}</strong></div>

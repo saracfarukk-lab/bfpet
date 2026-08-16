@@ -3,8 +3,10 @@
 @section('title', 'Kargo')
 
 @section('content')
-    <div class="kg-card overflow-hidden">
-        <table class="kg-table">
+    <x-admin.page-intro title="Kargo" :meta="'Gönderiler · '.number_format($shipments->total(), 0, ',', '.').' kayıt'" />
+
+    <x-admin.list-card title="Liste" :meta="$shipments->firstItem() ? $shipments->firstItem().'–'.$shipments->lastItem().' / '.number_format($shipments->total(), 0, ',', '.') : '0 kayıt'">
+        <table class="kg-table kg-table-dense">
             <thead>
                 <tr>
                     <th>Sipariş</th>
@@ -19,7 +21,7 @@
                     <tr>
                         <td>
                             @if ($shipment->order)
-                                <a href="{{ route('admin.orders.show', $shipment->order) }}" class="font-medium hover:underline">{{ $shipment->order->number }}</a>
+                                <a href="{{ route('admin.orders.show', $shipment->order) }}" class="font-medium text-brand-600 hover:underline">{{ $shipment->order->number }}</a>
                             @endif
                         </td>
                         <td>{{ config('kosar.shipping.carriers.'.$shipment->carrier, $shipment->carrier) }}</td>
@@ -30,14 +32,14 @@
                                 <span class="font-mono text-sm">{{ $shipment->tracking_number }}</span>
                             @endif
                         </td>
-                        <td>{{ $shipment->status }}</td>
-                        <td class="text-ink-500">{{ $shipment->shipped_at?->format('d.m.Y H:i') }}</td>
+                        <td><span class="kg-badge bg-ink-100 text-ink-700">{{ $shipment->status }}</span></td>
+                        <td class="text-ink-500 whitespace-nowrap">{{ $shipment->shipped_at?->format('d.m.Y H:i') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="py-8 text-center text-ink-500">Kargo kaydı yok. Sipariş detayından takip numarası ekleyin.</td></tr>
+                    <x-admin.empty-row colspan="5" title="Kargo kaydı yok" description="Sipariş detayından takip numarası ekleyin." />
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </x-admin.list-card>
     <div class="mt-4">{{ $shipments->links() }}</div>
 @endsection

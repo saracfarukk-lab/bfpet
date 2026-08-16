@@ -29,7 +29,8 @@ class PaymentIntegrationController extends Controller
         return view('admin.integrations.payment.index', [
             'methods' => $methods,
             'paytrConfigured' => filled($paytr['merchant_id'] ?? null) && filled($paytr['merchant_key'] ?? null),
-            'nkolayConfigured' => filled($nkolay['client_code'] ?? null) && filled($nkolay['secret'] ?? null),
+            'nkolayConfigured' => (filled($nkolay['sx'] ?? null) || filled($nkolay['client_code'] ?? null))
+                && filled($nkolay['secret'] ?? null),
         ]);
     }
 
@@ -75,11 +76,9 @@ class PaymentIntegrationController extends Controller
     {
         return view('admin.integrations.payment.nkolay', [
             'values' => [
-                'client_code' => (string) ($this->settings->get('payments', 'nkolay_client_code') ?? config('kosar.payments.nkolay.client_code')),
-                'client_username' => (string) ($this->settings->get('payments', 'nkolay_client_username') ?? config('kosar.payments.nkolay.client_username')),
                 'test_mode' => (bool) ($this->settings->get('payments', 'nkolay_test_mode') ?? config('kosar.payments.nkolay.test_mode')),
+                'has_sx' => filled(config('kosar.payments.nkolay.sx')),
                 'has_secret' => filled(config('kosar.payments.nkolay.secret')),
-                'has_password' => filled(config('kosar.payments.nkolay.client_password')),
             ],
             'callbackUrl' => url('/odeme/nkolay/bildirim'),
         ]);
@@ -88,19 +87,15 @@ class PaymentIntegrationController extends Controller
     public function updateNkolay(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'client_code' => ['nullable', 'string', 'max:120'],
-            'client_username' => ['nullable', 'string', 'max:120'],
-            'client_password' => ['nullable', 'string', 'max:255'],
+            'sx' => ['nullable', 'string', 'max:2000'],
             'secret' => ['nullable', 'string', 'max:255'],
             'test_mode' => ['sometimes', 'boolean'],
         ]);
 
-        $this->settings->set('payments', 'nkolay_client_code', $data['client_code'] ?? '', 'string');
-        $this->settings->set('payments', 'nkolay_client_username', $data['client_username'] ?? '', 'string');
         $this->settings->set('payments', 'nkolay_test_mode', $request->boolean('test_mode'), 'bool');
 
-        if ($request->filled('client_password')) {
-            $this->settings->set('payments', 'nkolay_client_password', $data['client_password'], 'string', true);
+        if ($request->filled('sx')) {
+            $this->settings->set('payments', 'nkolay_sx', $data['sx'], 'string', true);
         }
         if ($request->filled('secret')) {
             $this->settings->set('payments', 'nkolay_secret', $data['secret'], 'string', true);
@@ -119,6 +114,7 @@ class PaymentIntegrationController extends Controller
             'paytr_merchant_key' => 'kosar.payments.paytr.merchant_key',
             'paytr_merchant_salt' => 'kosar.payments.paytr.merchant_salt',
             'paytr_test_mode' => 'kosar.payments.paytr.test_mode',
+            'nkolay_sx' => 'kosar.payments.nkolay.sx',
             'nkolay_client_code' => 'kosar.payments.nkolay.client_code',
             'nkolay_client_username' => 'kosar.payments.nkolay.client_username',
             'nkolay_client_password' => 'kosar.payments.nkolay.client_password',

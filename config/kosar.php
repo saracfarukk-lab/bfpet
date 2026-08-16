@@ -330,7 +330,7 @@ return [
             ],
             'nkolay' => [
                 'enabled' => env('NKOLAY_ENABLED', false),
-                'title' => 'N Kolay',
+                'title' => env('NKOLAY_TITLE', 'Kredi kartı'),
             ],
         ],
 
@@ -354,6 +354,8 @@ return [
             'secret' => env('NKOLAY_SECRET', ''),
             'test_mode' => env('NKOLAY_TEST_MODE', true),
             'api_base' => env('NKOLAY_API_BASE', 'https://payment.nkolayislem.com.tr'),
+            'test_vpos_url' => env('NKOLAY_TEST_VPOS_URL', 'https://paynkolaytest.nkolayislem.com.tr/Vpos'),
+            'live_vpos_url' => env('NKOLAY_LIVE_VPOS_URL', 'https://paynkolay.nkolayislem.com.tr/Vpos'),
             'oid_separator' => 'NKOLAY',
         ],
     ],
@@ -593,10 +595,30 @@ return [
         'products_per_page' => 8,
         'posts_per_page' => 10,
         'trust' => [
-            ['title' => 'Müşteri ve Teknik Destek', 'text' => 'Sanayi tipi vantilatör seçimi, projelendirme ve arıza tespiti için uzman ekibimizle yanınızdayız.'],
-            ['title' => 'Hızlı Stoktan Teslim', 'text' => 'Stokta bulunan ürünler için aynı gün sevkiyat, Türkiye geneline hızlı teslimat imkânı.'],
-            ['title' => 'Yetkili Servis & Yedek Parça', 'text' => 'KOŞAR vantilatörler için garanti içi ve dışı servis, orijinal yedek parça desteği.'],
-            ['title' => 'Endüstriyel Proje Danışmanlığı', 'text' => 'Fabrika, atölye ve depolarınız için hava sirkülasyonu hesabı.'],
+            [
+                'title' => 'Müşteri ve Teknik Destek',
+                'text' => 'Sanayi tipi vantilatör seçimi, projelendirme ve arıza tespiti için uzman ekibimizle yanınızdayız.',
+                'icon' => '/wp-content/uploads/2025/11/chat.webp',
+                'icon_fallback' => '/wp-content/uploads/2025/11/chat.png',
+            ],
+            [
+                'title' => 'Hızlı Stoktan Teslim',
+                'text' => 'Stokta bulunan ürünler için aynı gün sevkiyat, Türkiye geneline hızlı teslimat imkânı.',
+                'icon' => '/wp-content/uploads/2025/11/fast-delivery.webp',
+                'icon_fallback' => '/wp-content/uploads/2025/11/fast-delivery.png',
+            ],
+            [
+                'title' => 'Yetkili Servis & Yedek Parça',
+                'text' => 'KOŞAR vantilatörler için garanti içi ve dışı servis, orijinal yedek parça desteği.',
+                'icon' => '/wp-content/uploads/2025/11/tools-box.webp',
+                'icon_fallback' => '/wp-content/uploads/2025/11/tools-box.png',
+            ],
+            [
+                'title' => 'Endüstriyel Proje Danışmanlığı',
+                'text' => 'Fabrika, atölye ve depolarınız için hava sirkülasyonu hesabı.',
+                'icon' => '/wp-content/uploads/2025/11/guarantee.webp',
+                'icon_fallback' => '/wp-content/uploads/2025/11/guarantee.png',
+            ],
         ],
         'footer_about' => 'Sanayi tipi vantilatör, aspiratör ve havalandırma çözümleri.',
         'copyright' => 'Koşar Grup. Tüm hakları saklıdır.',
@@ -616,9 +638,19 @@ return [
         'title_separator' => ' | ',
         'default_og_type' => 'website',
         'twitter_card' => 'summary_large_image',
+        // @handle; boşsa twitter:site basılmaz
+        'twitter_site' => trim((string) env('KOSAR_TWITTER_SITE', '')),
         'locale' => 'tr_TR',
         'default_og_image' => '/wp-content/uploads/2026/05/slider.webp',
+        'default_og_image_width' => (int) env('KOSAR_DEFAULT_OG_IMAGE_WIDTH', 1200),
+        'default_og_image_height' => (int) env('KOSAR_DEFAULT_OG_IMAGE_HEIGHT', 630),
         'index_robots' => 'index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large',
+        // Staging / pre-cutover: true → robots.txt Disallow:/ + tüm sayfalar noindex
+        'force_noindex' => filter_var(env('KOSAR_FORCE_NOINDEX', false), FILTER_VALIDATE_BOOLEAN),
+        // Google Search Console HTML meta doğrulama (içerik token’ı; boşsa meta basılmaz)
+        'google_site_verification' => trim((string) env('GOOGLE_SITE_VERIFICATION', '')),
+        // Offer.priceValidUntil (gün). Google Merchant / rich result uyumu.
+        'offer_price_valid_days' => (int) env('KOSAR_OFFER_PRICE_VALID_DAYS', 365),
 
         'home' => [
             'title' => 'Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma',
@@ -649,6 +681,11 @@ return [
 
         'noindex_query_keys' => ['page', 'sort', 'q', 's', 'orderby', 'min_price', 'max_price', 'filter', 'per_page'],
 
+        /*
+         | Faceted ?filter= / ?sort= etc. are meta noindex,follow + clean canonical (SeoRenderer).
+         | Do NOT Disallow those query URLs in robots.txt: Google must fetch the page to see
+         | noindex/canonical. Legacy WC /*?filter_ stays for old crawl patterns only.
+         */
         'robots_disallow' => [
             '/yonetim',
             '/sepet/',

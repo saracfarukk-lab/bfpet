@@ -33,7 +33,10 @@ class CatchAllController extends Controller
 
             $routable->load(['featuredMedia', 'seoMeta.ogImage']);
 
-            return view('site.page', [
+            $isContact = config('kosar.contact.enabled')
+                && $routable->slug === config('kosar.contact.page_slug');
+
+            return view($isContact ? 'site.contact' : 'site.page', [
                 'page' => $routable,
                 'seo' => $this->seo->page($routable),
             ]);

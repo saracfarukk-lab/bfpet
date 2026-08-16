@@ -15,6 +15,21 @@
     $thumbSizes = ['woocommerce_gallery_thumbnail', 'thumbnail', 'medium'];
 @endphp
 
+@push('head')
+    @if ($primary)
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $primary->displayUrl($stageSizes) }}"
+            @if ($primary->srcset())
+                imagesrcset="{{ $primary->srcset() }}"
+                imagesizes="(min-width: 1024px) 600px, 100vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endif
+@endpush
+
 @section('content')
     <div class="sf-wrap py-6 lg:py-8">
         @include('site.partials.breadcrumb', ['items' => $breadcrumbItems])
@@ -27,6 +42,9 @@
                     class="product-gallery-stage group relative mx-auto block aspect-square w-full max-w-[600px] overflow-hidden rounded-theme-base bg-gray-50 lg:mx-0"
                     aria-label="Görseli büyüt"
                 >
+                    @if ($product->discountPercentage())
+                        <span class="product-gallery-sale" aria-hidden="true">%{{ $product->discountPercentage() }}</span>
+                    @endif
                     @if ($primary)
                         <img
                             data-gallery-stage-image
@@ -80,8 +98,27 @@
             </div>
 
             <div>
+                @php
+                    $waOrderUrl = \App\Support\Storefront\WhatsApp::url($product->name);
+                    $waIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>';
+                @endphp
+
+                @if ($installments && $price !== null)
+                    <div class="product-installment-line">
+                        <span class="product-installment-line__label">Peşin fiyatına {{ $installments }} taksit</span>
+                        <span class="product-installment-line__amount">{{ \App\Support\Storefront\Money::format($price / $installments) }}</span>
+                    </div>
+                @endif
+
+                @if ($product->hasFreeShipping())
+                    <div class="product-free-shipping" role="status">
+                        <span class="product-free-shipping__icon" aria-hidden="true">✓</span>
+                        <strong>Bu üründe kargo ücretsiz</strong>
+                    </div>
+                @endif
+
                 @if ($product->categories->isNotEmpty())
-                    <p class="text-2xs tracking-wide text-gray-500 uppercase">{{ $product->categories->pluck('name')->take(2)->implode(' ') }}</p>
+                    <p class="mt-4 text-2xs tracking-wide text-gray-500 uppercase">{{ $product->categories->pluck('name')->take(2)->implode(' ') }}</p>
                 @endif
                 @if ($product->brand)
                     <p class="mt-1 text-xs tracking-wide text-gray-500 uppercase">{{ $product->brand->name }}</p>
@@ -91,34 +128,32 @@
                     <p class="mt-2 text-sm text-gray-500">Stok Kodu: {{ $product->sku }}</p>
                 @endif
 
-                <div class="mt-5 flex flex-wrap items-center gap-2">
-                    @if ($product->discountPercentage())
-                        <span class="rounded-full bg-sale px-3 py-1 text-xs font-semibold text-white">%{{ $product->discountPercentage() }}</span>
-                    @endif
-                    @if ($product->hasFreeShipping())
-                        <span class="rounded-full bg-gray-950 px-3 py-1 text-xs font-medium text-white">Bu üründe kargo ücretsiz</span>
-                    @endif
-                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">{{ $product->stock_status->isPurchasable() ? 'Stokta Var' : $product->stock_status->label() }}</span>
-                </div>
-
-                <div class="mt-6 border-b border-gray-100 pb-6">
+                <div class="product-price-row mt-5">
                     @if ($price !== null)
                         <p class="flex flex-wrap items-baseline gap-3">
+                            <span class="text-3xl font-semibold tracking-tight text-gray-950">{{ \App\Support\Storefront\Money::format($price) }}</span>
                             @if ($compare)
                                 <span class="text-lg text-gray-400 line-through">{{ \App\Support\Storefront\Money::format($compare) }}</span>
                             @endif
-                            <span class="text-3xl font-semibold tracking-tight text-gray-950">{{ \App\Support\Storefront\Money::format($price) }}</span>
                         </p>
                     @endif
-                    @if ($installments)
-                        <p class="mt-2 text-sm text-gray-600">
-                            Peşin fiyatına {{ $installments }} × {{ \App\Support\Storefront\Money::format($price / $installments) }}
-                        </p>
-                    @endif
+                    <span @class([
+                        'product-stock-pill',
+                        'is-in-stock' => $product->stock_status->isPurchasable(),
+                    ])>{{ $product->stock_status->isPurchasable() ? 'Stokta Var' : $product->stock_status->label() }}</span>
                 </div>
 
+                @if ($waOrderUrl)
+                    <a href="{{ $waOrderUrl }}"
+                       class="product-order-whatsapp"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        WhatsApp'tan Sipariş Ver
+                    </a>
+                @endif
+
                 @if ($product->short_description)
-                    <div class="sf-prose mt-6">{!! \App\Services\Seo\ContentRewriter::html($product->short_description) !!}</div>
+                    <div class="sf-prose mt-5">{!! \App\Services\Seo\ContentRewriter::html($product->short_description) !!}</div>
                 @endif
 
                 @if ($product->type->hasVariations() && $product->variations->isNotEmpty())
@@ -138,19 +173,15 @@
                 @endif
 
                 @if ($product->bulk_quote_enabled)
-                    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-theme-base border border-gray-100 bg-gray-50 px-4 py-3.5">
-                        <p class="text-sm text-gray-700">Toplu alım teklifi — 5+ adet için özel fiyat teklifi alın.</p>
-                        <a href="/teklif/?product={{ $product->id }}" class="inline-flex shrink-0 text-sm font-semibold text-gray-950 underline underline-offset-2">Teklif Al</a>
+                    <div class="product-bulk-quote">
+                        <span class="product-bulk-quote__icon" aria-hidden="true">%</span>
+                        <div class="product-bulk-quote__text">
+                            <strong>Toplu alım teklifi</strong>
+                            <span>5+ adet için özel fiyat teklifi alın.</span>
+                        </div>
+                        <a href="/teklif/?product={{ $product->id }}" class="product-bulk-quote__btn">Teklif Al</a>
                     </div>
                 @endif
-
-                @php
-                    $peopleAdded = 18 + (($product->id * 13) % 47);
-                @endphp
-                <div class="product-people-added mt-6">
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 8h12l-1 11H7L6 8Z"/><path stroke-linecap="round" d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
-                    <p>Bu ürün <strong>{{ $peopleAdded }} kişinin</strong> sepetine eklendi.</p>
-                </div>
 
                 <form id="add-to-cart" method="post" action="{{ route('cart.add') }}" class="product-cart-form mt-5">
                     @csrf
@@ -173,10 +204,10 @@
                         <button type="submit" name="intent" value="cart" class="product-btn-cart" @disabled(! $product->isPurchasable())>
                             {{ $product->isPurchasable() ? 'Sepete Ekle' : 'Stokta yok' }}
                         </button>
-                        @if ($product->isPurchasable())
-                            <button type="submit" name="intent" value="buy" class="product-btn-buy">Hemen Al</button>
-                        @endif
                     </div>
+                    @if ($product->isPurchasable())
+                        <button type="submit" name="intent" value="buy" class="product-btn-buy">Hemen Al</button>
+                    @endif
                 </form>
 
                 <div class="product-extra-link">
@@ -184,14 +215,6 @@
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9.5 9.5a2.5 2.5 0 0 1 4.6 1.2c0 1.5-2.1 2-2.1 3.3"/><path stroke-linecap="round" d="M12 17h.01"/></svg>
                         Soru sorun
                     </button>
-                    @if (\App\Support\Storefront\WhatsApp::url())
-                        <a href="{{ \App\Support\Storefront\WhatsApp::url('Merhaba, '.$product->name.' ürünü hakkında bilgi almak istiyorum. '.$seo->canonical) }}"
-                           class="product-ask-btn product-ask-whatsapp"
-                           target="_blank" rel="noopener noreferrer">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3.5A10.5 10.5 0 0 0 3.2 17.6L2 22l4.5-1.2A10.5 10.5 0 1 0 20 3.5Zm-8 17a8.7 8.7 0 0 1-4.4-1.2l-.3-.2-2.6.7.7-2.5-.2-.3A8.7 8.7 0 1 1 12 20.5Z"/></svg>
-                            WhatsApp
-                        </a>
-                    @endif
                     <div class="product-share">
                         <span>Paylaş:</span>
                         <ul>
@@ -207,7 +230,7 @@
                             </li>
                             <li>
                                 <a href="https://wa.me/?text={{ rawurlencode($product->name.' '.$seo->canonical) }}" target="_blank" rel="noopener noreferrer" class="share-whatsapp" aria-label="WhatsApp">
-                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3.5A10.5 10.5 0 0 0 3.2 17.6L2 22l4.5-1.2A10.5 10.5 0 1 0 20 3.5Zm-8 17a8.7 8.7 0 0 1-4.4-1.2l-.3-.2-2.6.7.7-2.5-.2-.3A8.7 8.7 0 1 1 12 20.5Zm4.8-6.5c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.1 7.1 0 0 1-2.1-1.3 7.8 7.8 0 0 1-1.4-1.8c-.2-.3 0-.4.1-.6l.4-.5.3-.4c.1-.2 0-.3 0-.5l-.8-2c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3s-1 1-1 2.4 1 2.8 1.2 3 .8 1.8 3.1 2.9a10.5 10.5 0 0 0 2.4.9c.6.1 1.3.1 1.8.1.6 0 1.8-.2 2-.8s.9-1.4 1-1.5-.1-.3-.4-.4Z"/></svg>
+                                    {!! $waIcon !!}
                                 </a>
                             </li>
                             <li>

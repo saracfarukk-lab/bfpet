@@ -3,15 +3,11 @@
 @section('title', 'Site yedekleri')
 
 @section('content')
-    <div class="mb-5">
-        <h1 class="text-xl font-semibold text-ink-900">Site yedekleri</h1>
-        <p class="mt-1 text-sm text-ink-500">
-            MySQL dump + <code class="text-xs">storage/app/public</code> arşivi.
-            İsteğe bağlı olarak medya (<code class="text-xs">wp-content/uploads</code>) dahil edilir.
-            Yalnızca süper yönetici.
-        </p>
-        <p class="mt-1 text-xs text-ink-400">Klasör: {{ $backupDirectory }}</p>
-    </div>
+    <x-admin.page-intro title="Site yedekleri">
+        MySQL dump + <code class="font-mono text-xs">storage/app/public</code> arşivi.
+        İsteğe bağlı medya (<code class="font-mono text-xs">wp-content/uploads</code>).
+        Yalnızca süper yönetici. Klasör: <span class="font-mono text-xs">{{ $backupDirectory }}</span>
+    </x-admin.page-intro>
 
     @if (session('error'))
         <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</p>

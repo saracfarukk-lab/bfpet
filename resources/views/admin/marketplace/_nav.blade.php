@@ -1,6 +1,7 @@
 @php
     $tabs = [
         ['label' => 'Hesaplar', 'match' => ['admin.marketplace.index', 'admin.marketplace.edit']],
+        ['label' => 'Kuyruk', 'match' => ['admin.marketplace.queue']],
         ['label' => 'Hazırlık', 'match' => ['admin.marketplace.readiness']],
         ['label' => 'Ürünler', 'match' => ['admin.marketplace.products', 'admin.marketplace.products.*']],
         ['label' => 'Siparişler', 'match' => ['admin.marketplace.orders']],
@@ -11,6 +12,7 @@
     ];
     $tabRoutes = [
         'Hesaplar' => 'admin.marketplace.index',
+        'Kuyruk' => 'admin.marketplace.queue',
         'Hazırlık' => 'admin.marketplace.readiness',
         'Ürünler' => 'admin.marketplace.products',
         'Siparişler' => 'admin.marketplace.orders',
@@ -25,7 +27,7 @@
         Canlı pazaryeri gönderimi kapalı. Trendyol, Hepsiburada, Pazarama, N11 ve Akakçe API’lerine istek atılmaz; kayıtlar dry-run olarak işaretlenir.
     </p>
 @endif
-<nav class="mb-5 flex flex-wrap gap-2">
+<nav class="mb-5 flex flex-wrap gap-2" aria-label="Pazaryeri bölümleri">
     @foreach ($tabs as $tab)
         @php $active = request()->routeIs(...$tab['match']); @endphp
         <a href="{{ route($tabRoutes[$tab['label']]) }}"

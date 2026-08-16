@@ -38,8 +38,74 @@ final class RuntimeOverlay
             config(['kosar.storefront.home.promo_banners' => $promoBanners]);
         }
 
+        $this->applyHomeOverlays();
         $this->applyPreview();
         $this->syncAnnouncementRotator();
+    }
+
+    /**
+     * Anasayfa düzenleyiciden gelen yapılandırılmış bloklar.
+     * Config varsayılanları korunur; kayıtlı alanlar üzerine yazılır.
+     */
+    private function applyHomeOverlays(): void
+    {
+        $mergeMaps = [
+            'home_hero_banner' => 'kosar.storefront.home.hero_banner',
+            'home_wide_banner' => 'kosar.storefront.home.wide_banner',
+            'home_story' => null,
+        ];
+
+        foreach ($mergeMaps as $key => $configKey) {
+            $saved = $this->settings->get('storefront', $key);
+            if (! is_array($saved)) {
+                continue;
+            }
+
+            if ($configKey === null) {
+                foreach ($saved as $field => $value) {
+                    if ($value === null) {
+                        continue;
+                    }
+                    config(["kosar.storefront.home.{$field}" => $value]);
+                }
+
+                continue;
+            }
+
+            config([$configKey => array_merge((array) config($configKey, []), $saved)]);
+        }
+
+        $replaceMaps = [
+            'home_promo_banners' => 'kosar.storefront.home.promo_banners',
+            'home_testimonials' => 'kosar.storefront.home.testimonials',
+            'home_stats' => 'kosar.storefront.home.stats',
+            'home_trust' => 'kosar.storefront.trust',
+            'home_spots' => 'kosar.storefront.home.spots',
+        ];
+
+        foreach ($replaceMaps as $key => $configKey) {
+            $saved = $this->settings->get('storefront', $key);
+            if (is_array($saved)) {
+                config([$configKey => $saved]);
+            }
+        }
+
+        $stringMaps = [
+            'home_testimonials_heading' => 'kosar.storefront.home.testimonials_heading',
+            'home_testimonials_intro' => 'kosar.storefront.home.testimonials_intro',
+            'home_ev_heading' => 'kosar.storefront.home.ev_heading',
+            'home_sanayi_heading' => 'kosar.storefront.home.sanayi_heading',
+            'home_remote_heading' => 'kosar.storefront.home.remote_heading',
+            'home_usp' => 'kosar.storefront.home.usp',
+            'home_consult' => 'kosar.storefront.home.consult',
+        ];
+
+        foreach ($stringMaps as $key => $configKey) {
+            $saved = $this->settings->get('storefront', $key);
+            if ($saved !== null) {
+                config([$configKey => $saved]);
+            }
+        }
     }
 
     private function applyPreview(): void
@@ -106,6 +172,7 @@ final class RuntimeOverlay
                 'paytr_merchant_key' => 'kosar.payments.paytr.merchant_key',
                 'paytr_merchant_salt' => 'kosar.payments.paytr.merchant_salt',
                 'paytr_test_mode' => 'kosar.payments.paytr.test_mode',
+                'nkolay_sx' => 'kosar.payments.nkolay.sx',
                 'nkolay_client_code' => 'kosar.payments.nkolay.client_code',
                 'nkolay_client_username' => 'kosar.payments.nkolay.client_username',
                 'nkolay_client_password' => 'kosar.payments.nkolay.client_password',

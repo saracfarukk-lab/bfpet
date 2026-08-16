@@ -21,6 +21,9 @@ final class SeoDocument
         public readonly array $graph,
         public readonly ?string $previousUrl = null,
         public readonly ?string $nextUrl = null,
+        public readonly ?int $ogImageWidth = null,
+        public readonly ?int $ogImageHeight = null,
+        public readonly ?string $twitterCard = null,
     ) {}
 
     public function jsonLd(): string

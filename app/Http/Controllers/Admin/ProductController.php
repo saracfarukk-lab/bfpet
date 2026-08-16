@@ -15,8 +15,11 @@ use App\Models\Media;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductTag;
+use App\Services\Catalog\ProductHistory;
 use App\Services\Catalog\ProductWriter;
+use App\Support\Admin\CsvExporter;
 use App\Support\Audit\ActivityLogger;
+use App\Support\Auth\PricingAuthority;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +64,17 @@ class ProductController extends Controller
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => ProductCategory::query()->orderBy('path')->get(),
             'statuses' => ProductStatus::cases(),
+            'statusCounts' => $this->statusCounts(),
+            'lowStockCount' => Product::query()
+                ->where('manage_stock', true)
+                ->whereNotNull('low_stock_threshold')
+                ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
+                ->count(),
+            'hasActiveFilters' => $request->filled('q')
+                || $request->filled('status')
+                || $request->filled('brand')
+                || $request->filled('category')
+                || $request->boolean('low_stock'),
         ]);
     }
 
@@ -76,31 +90,36 @@ class ProductController extends Controller
                         ->orWhere('sku', 'like', "%{$term}%");
                 });
             })
+            ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('brand'), fn (Builder $q) => $q->where('brand_id', $request->integer('brand')))
+            ->when($request->filled('category'), fn (Builder $q) => $q->whereHas(
+                'categories',
+                fn (Builder $c) => $c->whereKey($request->integer('category')),
+            ))
             ->orderBy('id');
 
-        return response()->streamDownload(function () use ($query): void {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['id', 'sku', 'name', 'slug', 'status', 'brand', 'regular_price', 'sale_price', 'stock_quantity', 'stock_status']);
-
-            $query->chunk(200, function ($products) use ($out): void {
-                foreach ($products as $product) {
-                    fputcsv($out, [
-                        $product->id,
-                        $product->sku,
-                        $product->name,
-                        $product->slug,
-                        $product->status?->value ?? $product->status,
-                        $product->brand?->name,
-                        $product->regular_price,
-                        $product->sale_price,
-                        $product->stock_quantity,
-                        $product->stock_status?->value ?? $product->stock_status,
-                    ]);
-                }
-            });
-
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return CsvExporter::download(
+            $filename,
+            ['id', 'sku', 'name', 'slug', 'status', 'brand', 'regular_price', 'sale_price', 'stock_quantity', 'stock_status'],
+            function (callable $write) use ($query): void {
+                $query->chunk(200, function ($products) use ($write): void {
+                    foreach ($products as $product) {
+                        $write([
+                            $product->id,
+                            $product->sku,
+                            $product->name,
+                            $product->slug,
+                            $product->status?->value ?? $product->status,
+                            $product->brand?->name,
+                            $product->regular_price,
+                            $product->sale_price,
+                            $product->stock_quantity,
+                            $product->stock_status?->value ?? $product->stock_status,
+                        ]);
+                    }
+                });
+            },
+        );
     }
 
     public function create(): View
@@ -112,7 +131,10 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): RedirectResponse
     {
-        $product = $this->writer->create($request->validated(), $request->user()->id);
+        $product = $this->writer->create(
+            PricingAuthority::applyToPayload($request->user(), $request->validated()),
+            $request->user()->id,
+        );
 
         $this->logger->log('product.created', "Ürün oluşturuldu: {$product->name}", $product);
 
@@ -123,23 +145,31 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        $product->load(['categories', 'tags', 'media', 'productAttributes.values', 'seoMeta', 'variations']);
+        $product->load(['categories', 'tags', 'media', 'productAttributes.values', 'seoMeta', 'variations', 'marketplaceStates']);
 
-        return view('admin.products.edit', $this->formData($product));
+        return view('admin.products.edit', array_merge($this->formData($product), [
+            'recentChanges' => app(ProductHistory::class)->recentChanges($product, 6),
+        ]));
+    }
+
+    public function history(Product $product, ProductHistory $history): View
+    {
+        return view('admin.products.history', [
+            'product' => $product,
+            'timeline' => $history->timeline($product),
+        ]);
     }
 
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
         $previousSlug = $product->slug;
 
-        $this->writer->update($product, $request->validated(), $request->user()->id);
-
-        $this->logger->log(
-            'product.updated',
-            "Ürün güncellendi: {$product->name}",
+        $this->writer->update(
             $product,
-            $previousSlug !== $product->slug ? ['previous_slug' => $previousSlug, 'new_slug' => $product->slug] : [],
+            PricingAuthority::applyToPayload($request->user(), $request->validated()),
+            $request->user()->id,
         );
+        $product->refresh();
 
         $message = "{$product->name} güncellendi.";
 
@@ -179,6 +209,44 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.edit', $product)
             ->with('status', 'Galeri görseli üründen çıkarıldı.');
+    }
+
+    public function duplicate(Product $product): RedirectResponse
+    {
+        $copy = $this->writer->duplicate($product);
+
+        $this->logger->log(
+            'product.duplicated',
+            "Ürün kopyalandı: {$product->name} → {$copy->name}",
+            $copy,
+            ['source_id' => $product->id],
+        );
+
+        return redirect()
+            ->route('admin.products.edit', $copy)
+            ->with('status', "«{$product->name}» kopyalandı. Taslak olarak düzenleyebilirsiniz.");
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function statusCounts(): array
+    {
+        $rows = Product::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->get();
+
+        $counts = [];
+
+        foreach ($rows as $row) {
+            $key = $row->status instanceof ProductStatus ? $row->status->value : (string) $row->status;
+            $counts[$key] = (int) $row->total;
+        }
+
+        $counts['all'] = array_sum($counts);
+
+        return $counts;
     }
 
     /**

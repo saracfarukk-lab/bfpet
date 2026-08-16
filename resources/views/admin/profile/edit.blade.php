@@ -3,6 +3,8 @@
 @section('title', 'Profilim')
 
 @section('content')
+    <x-admin.page-intro title="Profilim" meta="Hesap bilgileri ve şifre" />
+
     <form method="POST" action="{{ route('admin.profile.update') }}" class="kg-card max-w-xl space-y-4 p-6">
         @csrf
         @method('PUT')

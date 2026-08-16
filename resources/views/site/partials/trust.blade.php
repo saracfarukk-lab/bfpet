@@ -1,8 +1,27 @@
-<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    @foreach (config('kosar.storefront.trust') as $block)
-        <div class="rounded-theme-base bg-gray-50 p-5">
-            <p class="font-medium text-gray-950">{{ $block['title'] }}</p>
-            <p class="mt-1 text-sm text-gray-500">{{ $block['text'] }}</p>
-        </div>
-    @endforeach
-</div>
+<section class="home-trust" aria-label="Neden Koşar">
+    <div class="home-trust-track" data-trust-track>
+        @foreach (config('kosar.storefront.trust') as $block)
+            <article class="home-trust-card">
+                @if (! empty($block['icon']))
+                    <div class="home-trust-icon">
+                        <picture>
+                            <source type="image/webp" srcset="{{ $block['icon'] }}">
+                            <img
+                                src="{{ $block['icon_fallback'] ?? $block['icon'] }}"
+                                alt=""
+                                width="64"
+                                height="64"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </picture>
+                    </div>
+                @endif
+                <div class="home-trust-copy">
+                    <h3 class="home-trust-title">{{ $block['title'] }}</h3>
+                    <p class="home-trust-text">{{ $block['text'] }}</p>
+                </div>
+            </article>
+        @endforeach
+    </div>
+</section>

@@ -3,18 +3,15 @@
 @section('title', 'Site hızı')
 
 @section('content')
-    <div class="mb-5">
-        <h1 class="text-xl font-semibold text-ink-900">Site hızı (PageSpeed)</h1>
-        <p class="mt-1 text-sm text-ink-500">
-            Google PageSpeed Insights API. Anahtar: {{ $configured ? 'tanımlı' : 'eksik (PAGESPEED_API_KEY)' }}.
-            Ölçüm tabanı: <code class="text-xs">{{ $auditBaseUrl }}</code>
+    <x-admin.page-intro title="Site hızı (PageSpeed)">
+        Google PageSpeed Insights API. Anahtar: {{ $configured ? 'tanımlı' : 'eksik (PAGESPEED_API_KEY)' }}.
+        Ölçüm tabanı: <code class="font-mono text-xs">{{ $auditBaseUrl }}</code>
+    </x-admin.page-intro>
+    @unless ($canReachFromGoogle)
+        <p class="mb-5 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Google localhost’a erişemez. <code class="text-xs">PAGESPEED_AUDIT_BASE_URL=https://kosargrup.com</code> kullanın.
         </p>
-        @unless ($canReachFromGoogle)
-            <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                Google localhost’a erişemez. <code class="text-xs">PAGESPEED_AUDIT_BASE_URL=https://kosargrup.com</code> kullanın.
-            </p>
-        @endunless
-    </div>
+    @endunless
 
     @if (session('error'))
         <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</p>

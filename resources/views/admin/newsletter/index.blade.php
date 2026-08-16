@@ -3,13 +3,15 @@
 @section('title', 'Bülten')
 
 @section('content')
+    <x-admin.page-intro title="Bülten" meta="Aboneler ve kampanya gönderimleri" />
+
     <div class="grid gap-6 xl:grid-cols-2">
         <section class="kg-card overflow-hidden">
-            <div class="border-b border-ink-100 px-5 py-4">
-                <h2 class="font-semibold">Aboneler</h2>
+            <div class="admin-card-head mb-0 border-b border-ink-100 px-4 py-3 sm:px-5">
+                <h2 class="admin-card-title">Aboneler</h2>
             </div>
-            <div class="overflow-x-auto">
-                <table class="kg-table">
+            <div class="admin-table-wrap">
+                <table class="kg-table kg-table-dense">
                     <thead>
                         <tr>
                             <th>E-posta</th>

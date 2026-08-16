@@ -3,6 +3,8 @@
 @section('title', 'Ödeme entegrasyonları')
 
 @section('content')
+    <x-admin.page-intro title="Ödeme entegrasyonları" meta="PayTR ve Nkolay yapılandırması" />
+
     <div class="grid gap-5 lg:grid-cols-2">
         <a href="{{ route('admin.integrations.payment.paytr') }}" class="kg-card block space-y-2 p-5 hover:border-brand-500">
             <h2 class="font-semibold">PayTR</h2>

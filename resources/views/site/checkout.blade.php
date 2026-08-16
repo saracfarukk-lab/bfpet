@@ -35,7 +35,7 @@
                         <input type="checkbox" name="ship_to_different" value="1" data-reveal="shipping-fields" @checked(old('ship_to_different'))>
                         Farklı teslimat adresine gönder
                     </label>
-                    <div id="shipping-fields" class="mt-4">
+                    <div id="shipping-fields" class="mt-4" @unless(old('ship_to_different')) hidden @endunless>
                         <h2 class="text-lg font-medium">Teslimat adresi</h2>
                         @include('site.partials.address-fields', ['prefix' => 'shipping', 'values' => $s, 'cities' => $cities, 'requireEmail' => false])
                     </div>
@@ -47,7 +47,7 @@
                         <input type="checkbox" name="is_corporate" value="1" data-reveal="corporate-fields" @checked(old('is_corporate'))>
                         Kurumsal fatura istiyorum
                     </label>
-                    <div id="corporate-fields" class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div id="corporate-fields" class="mt-4 grid gap-4 sm:grid-cols-2" @unless(old('is_corporate')) hidden @endunless>
                         <input name="company_title" value="{{ old('company_title') }}" class="sf-field" placeholder="Firma unvanı">
                         <input name="tax_office" value="{{ old('tax_office') }}" class="sf-field" placeholder="Vergi dairesi">
                         <input name="tax_number" value="{{ old('tax_number') }}" class="sf-field" placeholder="Vergi no">
@@ -62,7 +62,7 @@
                         @foreach ($paymentMethods as $method)
                             <label class="flex items-start gap-3 rounded-theme-base border border-gray-100 p-4 text-sm">
                                 <input type="radio" name="payment_method" value="{{ $method->value }}" class="mt-0.5"
-                                       @checked(old('payment_method', 'paytr') === $method->value) required>
+                                       @checked(old('payment_method', $paymentMethods[0]->value ?? 'nkolay') === $method->value) required>
                                 <span>
                                     <span class="font-medium">{{ $method->title() }}</span>
                                     @if ($method->isEft())
@@ -79,18 +79,9 @@
                     <label class="mb-1 block text-sm">Sipariş notu</label>
                     <textarea name="customer_note" rows="3" class="w-full rounded-[8px] border border-gray-200 px-3 py-2 text-sm">{{ old('customer_note') }}</textarea>
                 </div>
-
-                <label class="flex items-start gap-2 text-sm">
-                    <input type="checkbox" name="accept_terms" value="1" class="mt-1" required>
-                    <span>
-                        <a href="/gizlilik-politikasi/" class="underline">Satış sözleşmesini</a>
-                        ve KVKK aydınlatmasını kabul ediyorum.
-                    </span>
-                </label>
-                @error('accept_terms')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
 
-            <aside class="h-fit rounded-theme-base border border-gray-100 p-6">
+            <aside class="h-fit rounded-theme-base border border-gray-100 p-6 lg:sticky lg:top-6">
                 <h2 class="text-lg font-medium">Özet</h2>
                 <ul class="mt-4 space-y-3 text-sm">
                     @foreach ($cart->items as $item)
@@ -109,7 +100,15 @@
                     <div class="flex justify-between font-semibold"><dt>Toplam</dt><dd>{{ \App\Support\Storefront\Money::format($totals->grand) }}</dd></div>
                 </dl>
                 @include('site.partials.installment-table', ['rows' => $installmentRows])
-                <button type="submit" class="sf-btn-primary mt-6 w-full">Ödemeye geç</button>
+                <label class="mt-6 flex items-start gap-2 text-sm">
+                    <input type="checkbox" name="accept_terms" value="1" class="mt-1" required>
+                    <span>
+                        <a href="/gizlilik-politikasi/" class="underline">Satış sözleşmesini</a>
+                        ve KVKK aydınlatmasını kabul ediyorum.
+                    </span>
+                </label>
+                @error('accept_terms')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+                <button type="submit" class="sf-btn-primary mt-4 w-full">Ödemeye geç</button>
             </aside>
         </form>
     </div>

@@ -69,6 +69,7 @@
                 <p class="mt-1 text-xs text-ink-500">Boşsa kurum adı kullanılır.</p>
             </div>
             <x-admin.media-picker name="featured_media_id" label="Kapak görseli"
+                                  help="Önerilen: 1200×675 px (16:9) veya 1200×800 px. Blog kartı ve yazı üstünde."
                                   :selected="old('featured_media_id', $post->featured_media_id)"/>
         </div>
 

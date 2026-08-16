@@ -6,6 +6,7 @@ namespace Tests\Feature\Marketplace;
 
 use App\Enums\Marketplace;
 use App\Models\MarketplaceAccount;
+use App\Models\MarketplaceProduct;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Auth\Permissions;
@@ -132,5 +133,63 @@ class MarketplaceAdminTest extends TestCase
             ->assertOk()
             ->assertSee(route('admin.marketplace.index'), false)
             ->assertSee('Pazaryerleri', false);
+    }
+
+    public function test_marketplace_health_and_queue_resolve(): void
+    {
+        $user = User::factory()->superAdmin()->create();
+        MarketplaceAccount::ensureCatalog();
+
+        $product = Product::factory()->create();
+        MarketplaceProduct::query()->create([
+            'product_id' => $product->id,
+            'marketplace' => Marketplace::Trendyol,
+            'status' => \App\Enums\SyncStatus::Error,
+            'error_message' => 'Health test error',
+            'retry_count' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.marketplace.index'))
+            ->assertOk()
+            ->assertSee('Sync hata', false)
+            ->assertSee('Eşleşmemiş ürün', false)
+            ->assertSee('Gönderime hazır', false)
+            ->assertSee('Kanal sağlığı', false)
+            ->assertSee('Kuyruk', false);
+
+        $this->actingAs($user)
+            ->get(route('admin.marketplace.queue', ['status' => 'error']))
+            ->assertOk()
+            ->assertSee('Sync kuyruğu', false)
+            ->assertSee('Health test error', false)
+            ->assertSee($product->name, false);
+
+        Http::fake();
+
+        $this->actingAs($user)
+            ->post(route('admin.marketplace.queue.resolve'), ['limit' => 50])
+            ->assertRedirect();
+    }
+
+    public function test_product_edit_shows_marketplace_status_card(): void
+    {
+        $user = User::factory()->superAdmin()->create();
+        $product = Product::factory()->create(['name' => 'Pazar Form Ürünü']);
+
+        MarketplaceProduct::query()->create([
+            'product_id' => $product->id,
+            'marketplace' => Marketplace::Trendyol,
+            'status' => \App\Enums\SyncStatus::Error,
+            'error_message' => 'Form kartı hata metni',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee('Pazaryeri durumu', false)
+            ->assertSee('Trendyol', false)
+            ->assertSee('Form kartı hata metni', false)
+            ->assertSee('Hata', false);
     }
 }

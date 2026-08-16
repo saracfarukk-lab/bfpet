@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services\Seo;
 
+use App\Enums\ProductType;
 use App\Enums\StockStatus;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductReview;
+use App\Models\ProductVariation;
 use App\Support\Storefront\Branding;
 
 class SchemaBuilder
@@ -114,27 +117,9 @@ class SchemaBuilder
         $graph = $this->organizationAndWebsite();
         $graph[] = $this->breadcrumb($crumbs);
 
-        $availability = match ($product->stock_status) {
-            StockStatus::OutOfStock => 'https://schema.org/OutOfStock',
-            StockStatus::OnBackorder => 'https://schema.org/BackOrder',
-            default => 'https://schema.org/InStock',
-        };
-
-        $offer = array_filter([
-            '@type' => 'Offer',
-            'url' => CanonicalUrl::absolute($product->url()),
-            'priceCurrency' => config('kosar.site.currency'),
-            'price' => $product->catalogPrice(),
-            'availability' => $availability,
-            'itemCondition' => 'https://schema.org/NewCondition',
-            'seller' => ['@id' => CanonicalUrl::host().'/#organization'],
-            'shippingDetails' => $this->shippingDetails(),
-            'hasMerchantReturnPolicy' => config('kosar.seo.merchant_return.enabled')
-                ? ['@id' => CanonicalUrl::host().'/#merchant-return-policy']
-                : null,
-        ], fn (mixed $value): bool => $value !== null);
-
         $barcode = trim((string) $product->barcode);
+        $images = $this->productImages($product);
+        $reviews = $this->reviewNodes($product);
 
         $schema = array_filter([
             '@type' => 'Product',
@@ -145,12 +130,14 @@ class SchemaBuilder
             'gtin' => $barcode !== '' ? $barcode : null,
             'url' => CanonicalUrl::absolute($product->url()),
             'description' => $product->short_description ?: strip_tags((string) $product->description),
-            'image' => $this->absoluteMedia($product->featuredImage()?->url()),
+            'image' => $images === [] ? null : (count($images) === 1 ? $images[0] : $images),
             'brand' => $product->brand ? [
                 '@type' => 'Brand',
                 'name' => $product->brand->name,
             ] : null,
-            'offers' => $offer,
+            'offers' => $this->productOffer($product),
+            'aggregateRating' => $this->aggregateRating($product),
+            'review' => $reviews === [] ? null : $reviews,
         ]);
 
         $gtinKey = $this->gtinKey($barcode);
@@ -171,10 +158,172 @@ class SchemaBuilder
     }
 
     /**
-     * @param  list<array{name: string, url: string}>  $crumbs
+     * Fiyat yoksa Offer hiç yayınlanmaz (Google Product rich result kuralı).
+     * Varyasyonlarda fiyat aralığı → AggregateOffer.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function productOffer(Product $product): ?array
+    {
+        $availability = match ($product->stock_status) {
+            StockStatus::OutOfStock => 'https://schema.org/OutOfStock',
+            StockStatus::OnBackorder => 'https://schema.org/BackOrder',
+            default => 'https://schema.org/InStock',
+        };
+
+        $priceValidDays = max(1, (int) config('kosar.seo.offer_price_valid_days', 365));
+        $priceValidUntil = now()->addDays($priceValidDays)->toDateString();
+        $shared = [
+            'url' => CanonicalUrl::absolute($product->url()),
+            'priceCurrency' => config('kosar.site.currency'),
+            'priceValidUntil' => $priceValidUntil,
+            'availability' => $availability,
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'seller' => ['@id' => CanonicalUrl::host().'/#organization'],
+            'shippingDetails' => $this->shippingDetails(),
+            'hasMerchantReturnPolicy' => config('kosar.seo.merchant_return.enabled')
+                ? ['@id' => CanonicalUrl::host().'/#merchant-return-policy']
+                : null,
+        ];
+
+        if (($product->type ?? ProductType::Simple)->hasVariations()) {
+            $product->loadMissing('variations');
+
+            $prices = $product->variations
+                ->filter(fn (ProductVariation $variation): bool => $variation->is_active)
+                ->map(fn (ProductVariation $variation): ?string => $variation->effectivePrice())
+                ->filter()
+                ->map(fn (string $price): float => (float) $price);
+
+            if ($prices->isEmpty()) {
+                return null;
+            }
+
+            $low = (float) $prices->min();
+            $high = (float) $prices->max();
+
+            if ($prices->count() > 1 && $low !== $high) {
+                return array_filter([
+                    '@type' => 'AggregateOffer',
+                    'lowPrice' => $low,
+                    'highPrice' => $high,
+                    'offerCount' => $prices->count(),
+                    ...$shared,
+                ], fn (mixed $value): bool => $value !== null);
+            }
+
+            return array_filter([
+                '@type' => 'Offer',
+                'price' => $low,
+                ...$shared,
+            ], fn (mixed $value): bool => $value !== null);
+        }
+
+        $price = $product->catalogPrice();
+
+        if ($price === null) {
+            return null;
+        }
+
+        return array_filter([
+            '@type' => 'Offer',
+            'price' => $price,
+            ...$shared,
+        ], fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function productImages(Product $product): array
+    {
+        $urls = [];
+
+        $featured = $this->absoluteMedia($product->featuredImage()?->url());
+        if ($featured !== null) {
+            $urls[] = $featured;
+        }
+
+        foreach ($product->gallery() as $media) {
+            $url = $this->absoluteMedia($media->url());
+            if ($url !== null && ! in_array($url, $urls, true)) {
+                $urls[] = $url;
+            }
+        }
+
+        return array_values($urls);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function aggregateRating(Product $product): ?array
+    {
+        $count = (int) $product->review_count;
+        $rating = (float) $product->average_rating;
+
+        if ($count < 1 || $rating <= 0) {
+            return null;
+        }
+
+        return [
+            '@type' => 'AggregateRating',
+            'ratingValue' => round($rating, 2),
+            'reviewCount' => $count,
+            'bestRating' => 5,
+            'worstRating' => 1,
+        ];
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
-    public function collection(ProductCategory $category, array $crumbs): array
+    private function reviewNodes(Product $product): array
+    {
+        $reviews = $product->relationLoaded('reviews')
+            ? $product->reviews
+            : $product->reviews()->where('approved', true)->latest('id')->limit(10)->get();
+
+        $nodes = [];
+
+        foreach ($reviews as $review) {
+            if (! $review instanceof ProductReview) {
+                continue;
+            }
+
+            if (! $review->approved || (int) $review->rating < 1) {
+                continue;
+            }
+
+            $body = trim((string) ($review->body ?: $review->title));
+
+            $nodes[] = array_filter([
+                '@type' => 'Review',
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => filled($review->author_name) ? $review->author_name : 'Müşteri',
+                ],
+                'datePublished' => $review->created_at?->toDateString(),
+                'reviewBody' => $body !== '' ? $body : null,
+                'name' => filled($review->title) ? $review->title : null,
+                'reviewRating' => [
+                    '@type' => 'Rating',
+                    'ratingValue' => (int) $review->rating,
+                    'bestRating' => 5,
+                    'worstRating' => 1,
+                ],
+            ]);
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * @param  list<array{name: string, url: string}>  $crumbs
+     * @param  iterable<int, Product>  $products  Current page products (visible list only).
+     * @return list<array<string, mixed>>
+     */
+    public function collection(ProductCategory $category, array $crumbs, iterable $products = []): array
     {
         $graph = $this->organizationAndWebsite();
         $graph[] = $this->breadcrumb($crumbs);
@@ -184,6 +333,32 @@ class SchemaBuilder
             'url' => CanonicalUrl::absolute($category->url()),
             'description' => $category->seo()->description ?: $category->description,
         ];
+
+        $elements = [];
+        $position = 0;
+
+        foreach ($products as $product) {
+            if (! $product instanceof Product) {
+                continue;
+            }
+
+            $position++;
+            $elements[] = [
+                '@type' => 'ListItem',
+                'position' => $position,
+                'url' => CanonicalUrl::absolute($product->url()),
+                'name' => $product->name,
+            ];
+        }
+
+        if ($elements !== []) {
+            $graph[] = [
+                '@type' => 'ItemList',
+                'name' => $category->displayHeading(),
+                'numberOfItems' => count($elements),
+                'itemListElement' => $elements,
+            ];
+        }
 
         return $graph;
     }
