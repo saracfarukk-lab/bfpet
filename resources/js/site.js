@@ -394,11 +394,19 @@ function setAnalyticsConsent(granted) {
 
 function initCookieBanner() {
     const banner = document.querySelector('[data-cookie-banner]');
+    const joinchat = document.querySelector('[data-joinchat]');
     const key = 'kosar_cookie_consent';
     const stored = window.localStorage.getItem(key);
 
     const hide = () => banner?.setAttribute('hidden', '');
     const show = () => banner?.removeAttribute('hidden');
+    const syncJoinchat = () => {
+        if (! joinchat) {
+            return;
+        }
+
+        joinchat.classList.toggle('is-deferred', Boolean(banner && ! banner.hasAttribute('hidden')));
+    };
 
     if (stored === 'accepted') {
         hide();
@@ -410,22 +418,27 @@ function initCookieBanner() {
         show();
     }
 
+    syncJoinchat();
+
     document.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
         window.localStorage.setItem(key, 'accepted');
         setAnalyticsConsent(true);
         hide();
+        syncJoinchat();
     });
 
     document.querySelector('[data-cookie-reject]')?.addEventListener('click', () => {
         window.localStorage.setItem(key, 'rejected');
         setAnalyticsConsent(false);
         hide();
+        syncJoinchat();
     });
 
     document.querySelectorAll('[data-cookie-settings]').forEach((button) => {
         button.addEventListener('click', (event) => {
             event.preventDefault();
             show();
+            syncJoinchat();
         });
     });
 }

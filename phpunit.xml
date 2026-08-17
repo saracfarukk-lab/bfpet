@@ -33,6 +33,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="KOSAR_ANALYTICS_ENABLED" value="false"/>
+        <env name="KOSAR_WHATSAPP_NUMBER" value="905343451073"/>
         <env name="PAYTR_MERCHANT_ID" value="test-merchant"/>
         <env name="PAYTR_MERCHANT_KEY" value="test-merchant-key-32charsxxxx"/>
         <env name="PAYTR_MERCHANT_SALT" value="test-merchant-salt-32charsxxx"/>

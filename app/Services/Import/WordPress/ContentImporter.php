@@ -127,6 +127,7 @@ class ContentImporter
                 $slug = (string) $post['post_name'];
 
                 if (in_array($slug, $skip, true)) {
+                    $this->importSkippedPageRedirect($slug, $report);
                     $report->bump('pages', 'skipped');
 
                     continue;
@@ -151,26 +152,85 @@ class ContentImporter
                     }
                 }
 
-                $id = (int) $post['ID'];
-                $title = html_entity_decode((string) $post['post_title'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $page = $this->upsertPage($id, WordPressDump::slug($slug, $title, $id), [
-                    'parent_id' => $parentId,
-                    'title' => $title,
-                    'content' => $this->rewrite->html($post['post_content'] ?: null),
-                    'excerpt' => $this->rewrite->html($post['post_excerpt'] ?: null),
-                    'status' => ContentStatus::fromLegacy((string) $post['post_status']),
-                    'featured_media_id' => $mediaMap[(int) ($dump->meta($id, '_thumbnail_id') ?: 0)] ?? null,
-                    'position' => (int) ($post['menu_order'] ?? 0),
-                    'published_at' => WordPressDump::datetime($post['post_date_gmt'] ?? null),
-                ]);
-
-                $this->rankMath->apply($page, $dump->allMeta($id));
-                $this->pageMap[$id] = $page->id;
-                $report->bump('pages', $page->wasRecentlyCreated ? 'created' : 'updated');
+                $this->persistImportedPage($dump, $report, $mediaMap, $post, $parentId);
             }
 
             $pending = $next;
         }
+
+        foreach ($pending as $post) {
+            $slug = (string) $post['post_name'];
+
+            if (in_array($slug, $skip, true)) {
+                $this->importSkippedPageRedirect($slug, $report);
+                $report->bump('pages', 'skipped');
+
+                continue;
+            }
+
+            $this->persistImportedPage($dump, $report, $mediaMap, $post, null);
+        }
+    }
+
+    /**
+     * WooCommerce / native Laravel sayfalari CMS olarak kopyalanmaz;
+     * eski WP slug'i farkli bir yola gidiyorsa 301 yazilir (aynı path'e döngü yok).
+     */
+    private function importSkippedPageRedirect(string $slug, ImportReport $report): void
+    {
+        $target = (string) (config('kosar.import.skip_page_targets.'.$slug) ?? '');
+
+        if ($target === '') {
+            return;
+        }
+
+        $from = UrlMap::normalize($slug);
+        $to = UrlMap::normalize($target);
+
+        if ($from === $to) {
+            return;
+        }
+
+        Redirect::query()->updateOrCreate(
+            ['source_path' => $from, 'is_regex' => false],
+            [
+                'target_path' => $to,
+                'status_code' => 301,
+                'is_active' => true,
+                'source' => 'wordpress-skip-page',
+            ],
+        );
+        $report->bump('redirects');
+    }
+
+    /**
+     * @param  array<string, mixed>  $post
+     * @param  array<int, int>  $mediaMap
+     */
+    private function persistImportedPage(
+        WordPressDump $dump,
+        ImportReport $report,
+        array $mediaMap,
+        array $post,
+        ?int $parentId,
+    ): void {
+        $id = (int) $post['ID'];
+        $title = html_entity_decode((string) $post['post_title'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $slug = WordPressDump::slug((string) $post['post_name'], $title, $id);
+        $page = $this->upsertPage($id, $slug, [
+            'parent_id' => $parentId,
+            'title' => $title,
+            'content' => $this->rewrite->html($post['post_content'] ?: null),
+            'excerpt' => $this->rewrite->html($post['post_excerpt'] ?: null),
+            'status' => ContentStatus::fromLegacy((string) $post['post_status']),
+            'featured_media_id' => $mediaMap[(int) ($dump->meta($id, '_thumbnail_id') ?: 0)] ?? null,
+            'position' => (int) ($post['menu_order'] ?? 0),
+            'published_at' => WordPressDump::datetime($post['post_date_gmt'] ?? null),
+        ]);
+
+        $this->rankMath->apply($page, $dump->allMeta($id));
+        $this->pageMap[$id] = $page->id;
+        $report->bump('pages', $page->wasRecentlyCreated ? 'created' : 'updated');
     }
 
     /**
@@ -454,6 +514,11 @@ class ContentImporter
             'blog' => 'Blog',
             'anasayfa' => 'Anasayfa',
             'magaza' => 'Mağaza',
+            'favorilerim' => 'Favorilerim',
+            'karsilastirma' => 'Karşılaştırma',
+            'sepet' => 'Sepet',
+            'odeme' => 'Ödeme',
+            'hesabim' => 'Hesabım',
             default => 'Bağlantı',
         };
     }

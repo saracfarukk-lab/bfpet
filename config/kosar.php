@@ -75,7 +75,7 @@ return [
         'organization_email' => env('KOSAR_ORGANIZATION_EMAIL', 'info@kosargrup.com'),
         'organization_address' => env('KOSAR_ORGANIZATION_ADDRESS', 'İnönü Mahallesi Hoca Ahmet Yesevi Caddesi 31/A Bağcılar/İstanbul'),
         'same_as' => array_values(array_filter(array_map('trim', explode(',', (string) env('KOSAR_SAME_AS', ''))))),
-        'whatsapp_number' => env('KOSAR_WHATSAPP_NUMBER') ?: '905527391073',
+        'whatsapp_number' => env('KOSAR_WHATSAPP_NUMBER') ?: '905343451073',
         'currency' => 'TRY',
         'currency_symbol' => '₺',
     ],
@@ -799,6 +799,8 @@ return [
             'sepet' => '/sepet/',
             'odeme' => '/odeme/',
             'hesabim' => '/hesabim/',
+            'favorilerim' => '/hesabim/',
+            'karsilastirma' => '/urun-kategori/vantilator/',
         ],
         'menu_locations' => [
             'header' => ['main-menu', 'menu-1'],

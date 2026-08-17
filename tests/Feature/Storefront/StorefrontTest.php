@@ -30,15 +30,15 @@ class StorefrontTest extends TestCase
         $html = $this->get('/')
             ->assertOk()
             ->assertSee('Koşar Grup', false)
-            ->assertSee('Türkiye geneli ücretsiz kargo', false)
+            ->assertSee('ücretsiz danışmanlık', false)
             ->assertSee('Teknoloji İle Konforu Buluşturuyoruz !', false)
             ->assertSee('Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma', false)
             ->assertSee('Vantilatör', false)
             ->assertSee('20 inç sanayi vantilatörü', false)
             ->assertSee('/urun/'.$product->slug.'/', false)
             ->assertSee('/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg', false)
-            ->assertSee('PayTR', false)
-            ->assertSee('header-search', false)
+            ->assertSee('visa.svg', false)
+            ->assertSee('data-panel-open="search"', false)
             ->assertSee('13:00', false)
             ->assertSee('Müşterilerimiz Ne Diyor?', false)
             ->assertSee('Mutlu İş Ortağı', false)
@@ -53,8 +53,11 @@ class StorefrontTest extends TestCase
             ->assertSee('Kategoriler', false)
             ->assertSee('Kabul et', false)
             ->assertSee('Çerez Ayarları', false)
+            ->assertSee('/gizlilik-politikasi/', false)
+            ->assertSee('/kvkk-aydinlatma-metni/', false)
             ->assertSee('0534 345 10 73', false)
             ->assertSee('WhatsApp', false)
+            ->assertSee('wa.me/905343451073', false)
             ->assertSee('Modern Tasarım. Güçlü Serinlik.', false)
             ->assertSee('Ayaklı Seri', false)
             ->assertSee('slider222-1-1.webp', false)
@@ -96,9 +99,9 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('Sanayi tipi vantilatör', false)
             ->assertSee('KG-5001', false)
-            ->assertSee('6 taksit', false)
+            ->assertSee('3 taksit', false)
             ->assertSee('Bu üründe kargo ücretsiz', false)
-            ->assertSee('Stokta var', false)
+            ->assertSee('Stokta Var', false)
             ->assertSee('Açıklama', false)
             ->assertSee('Taksit Seçenekleri', false)
             ->assertSee('Sık Sorulan Sorular', false)
@@ -108,6 +111,8 @@ class StorefrontTest extends TestCase
             ->assertSee('Soru sorun', false)
             ->assertSee('Paylaş', false)
             ->assertSee('WhatsApp', false)
+            ->assertSee("WhatsApp'tan Sipariş Ver", false)
+            ->assertSee('wa.me/905343451073', false)
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
@@ -460,6 +465,25 @@ class StorefrontTest extends TestCase
             ->assertSee('Ayaklı Vantilatör', false)
             ->assertSee('/blog/', false)
             ->assertDontSee('>Bağlantı<', false);
+    }
+
+    public function test_catalog_fallback_menu_renders_three_category_levels(): void
+    {
+        $root = ProductCategory::factory()->create(['name' => 'Vantilatör', 'slug' => 'vantilator']);
+        $child = ProductCategory::factory()->childOf($root)->create([
+            'name' => 'Ayaklı Vantilatör',
+            'slug' => 'ayakli-vantilator',
+        ]);
+        ProductCategory::factory()->childOf($child)->create([
+            'name' => '20 inç Ayaklı',
+            'slug' => '20-inc-ayakli',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Ayaklı Vantilatör', false)
+            ->assertSee('20 inç Ayaklı', false)
+            ->assertSee('/urun-kategori/vantilator/ayakli-vantilator/20-inc-ayakli/', false);
     }
 
     public function test_a_product_question_returns_to_the_product_page(): void

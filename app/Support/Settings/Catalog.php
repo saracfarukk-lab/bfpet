@@ -202,7 +202,7 @@ final class Catalog
                     'cast' => 'string',
                     'type' => 'text',
                     'label' => 'WhatsApp numarası',
-                    'help' => 'Ülke kodu ile, örn. 90555… Canlı bildirim bayrağından bağımsızdır; yalnızca bağlantı üretir.',
+                    'help' => 'Ülke kodu ile, örn. 905343451073. Canlı bildirim bayrağından bağımsızdır; yalnızca bağlantı üretir.',
                 ],
             ],
             'SEO' => [

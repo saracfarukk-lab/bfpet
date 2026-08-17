@@ -34,7 +34,10 @@
                         @if ($category->children->isNotEmpty())
                             <div class="invisible absolute top-full left-0 z-20 min-w-56 rounded-theme-base border border-gray-100 bg-white py-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100">
                                 @foreach ($category->children as $child)
-                                    <a href="{{ $child->url() }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ $child->name }}</a>
+                                    <a href="{{ $child->url() }}" class="block px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">{{ $child->name }}</a>
+                                    @foreach ($child->children as $grandchild)
+                                        <a href="{{ $grandchild->url() }}" class="block px-7 py-1.5 text-sm text-gray-600 hover:bg-gray-50">{{ $grandchild->name }}</a>
+                                    @endforeach
                                 @endforeach
                             </div>
                         @endif

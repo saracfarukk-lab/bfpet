@@ -8,9 +8,13 @@ final class WhatsApp
 {
     public static function url(?string $message = null): ?string
     {
-        $number = preg_replace('/\D+/', '', (string) config('kosar.site.whatsapp_number'));
+        $number = preg_replace('/\D+/', '', (string) config('kosar.site.whatsapp_number')) ?: '';
 
-        if ($number === null || $number === '') {
+        if (str_starts_with($number, '0')) {
+            $number = '90'.substr($number, 1);
+        }
+
+        if ($number === '') {
             return null;
         }
 

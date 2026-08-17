@@ -76,10 +76,20 @@ class WordPressImportTest extends TestCase
 
         $this->assertSame(1, Page::query()->where('slug', 'hakkimizda')->count());
         $this->assertSame(0, Page::query()->where('slug', 'sepet')->count());
+        $this->assertSame(0, Page::query()->where('slug', 'anasayfa')->count());
         $this->assertSame(1, Post::query()->where('slug', 'vantilator-secim-rehberi')->count());
 
         $this->assertTrue(Redirect::query()->where('source_path', '/urun/eski-ksv-500/')->exists());
         $this->assertTrue(Redirect::query()->where('source_path', '/bilgi/')->where('source', 'rank-math')->exists());
+        $this->assertTrue(
+            Redirect::query()
+                ->where('source_path', '/anasayfa/')
+                ->where('target_path', '/')
+                ->where('source', 'wordpress-skip-page')
+                ->exists()
+        );
+        $this->assertFalse(Redirect::query()->where('source_path', '/sepet/')->exists());
+        $this->assertFalse(Redirect::query()->where('source_path', '/blog/')->exists());
 
         $this->assertSame(1, Customer::query()->count());
         $this->assertSame(1, Order::query()->count());
@@ -91,6 +101,8 @@ class WordPressImportTest extends TestCase
             ->assertOk()
             ->assertSee('Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma', false)
             ->assertSee('Teknoloji İle Konforu Buluşturuyoruz !', false);
+
+        $this->get('/anasayfa/')->assertRedirect('/');
     }
 
     public function test_legacy_wordpress_password_is_accepted_and_upgraded(): void

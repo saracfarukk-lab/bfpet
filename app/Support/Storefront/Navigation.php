@@ -39,10 +39,18 @@ class Navigation
      */
     public function catalogTree(): Collection
     {
+        $visibleChildren = fn ($q) => $q
+            ->where('is_visible', true)
+            ->orderBy('position')
+            ->orderBy('name');
+
         return ProductCategory::query()
             ->where('is_visible', true)
             ->whereNull('parent_id')
-            ->with(['children' => fn ($q) => $q->where('is_visible', true)->orderBy('position')->orderBy('name')])
+            ->with(['children' => function ($q) use ($visibleChildren): void {
+                $visibleChildren($q);
+                $q->with(['children' => $visibleChildren]);
+            }])
             ->orderBy('position')
             ->orderBy('name')
             ->get();

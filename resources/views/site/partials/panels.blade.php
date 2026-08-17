@@ -21,6 +21,9 @@
                 <a href="{{ $category->url() }}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50">{{ $category->name }}</a>
                 @foreach ($category->children as $child)
                     <a href="{{ $child->url() }}" class="block rounded-lg px-6 py-2 text-sm text-gray-600 hover:bg-gray-50">{{ $child->name }}</a>
+                    @foreach ($child->children as $grandchild)
+                        <a href="{{ $grandchild->url() }}" class="block rounded-lg px-9 py-1.5 text-sm text-gray-500 hover:bg-gray-50">{{ $grandchild->name }}</a>
+                    @endforeach
                 @endforeach
             @endforeach
         @endforelse
@@ -41,6 +44,9 @@
             <a href="{{ $category->url() }}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50">{{ $category->name }}</a>
             @foreach ($category->children as $child)
                 <a href="{{ $child->url() }}" class="block rounded-lg px-6 py-2 text-sm text-gray-600 hover:bg-gray-50">{{ $child->name }}</a>
+                @foreach ($child->children as $grandchild)
+                    <a href="{{ $grandchild->url() }}" class="block rounded-lg px-9 py-1.5 text-sm text-gray-500 hover:bg-gray-50">{{ $grandchild->name }}</a>
+                @endforeach
             @endforeach
         @endforeach
     </nav>
