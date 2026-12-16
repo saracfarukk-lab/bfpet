@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Services\Cart\CartManager;
 use App\Services\Seo\SeoRenderer;
+use App\Support\Dealer\DealerAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -84,22 +85,33 @@ class AccountAuthController extends Controller
         $this->rememberIntended($request);
 
         return view('site.account.register', [
-            'seo' => $this->seo->utility('Üye ol', '/hesabim/kayit/'),
+            'seo' => $this->seo->utility(DealerAccess::enabled() ? 'Bayi başvurusu' : 'Üye ol', '/hesabim/kayit/'),
+            'dealerMode' => DealerAccess::enabled(),
         ]);
     }
 
     public function register(Request $request): RedirectResponse
     {
+        $dealerMode = DealerAccess::enabled();
+
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:customers,email'],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => [$dealerMode ? 'required' : 'nullable', 'string', 'max:40'],
+            'company_name' => [$dealerMode ? 'required' : 'nullable', 'string', 'max:190'],
+            'tax_office' => [$dealerMode ? 'required' : 'nullable', 'string', 'max:120'],
+            'tax_number' => [$dealerMode ? 'required' : 'nullable', 'string', 'regex:/^(\d{10}|\d{11})$/'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'accept_terms' => ['accepted'],
         ], [
             'email.unique' => 'Bu e-posta ile kayıtlı bir hesap var.',
             'accept_terms.accepted' => 'Üyelik sözleşmesini kabul etmelisiniz.',
+            'company_name.required' => 'Firma unvanı zorunludur.',
+            'tax_office.required' => 'Vergi dairesi zorunludur.',
+            'tax_number.required' => 'Vergi numarası zorunludur.',
+            'tax_number.regex' => 'Vergi numarası 10 haneli VKN veya 11 haneli TCKN olmalıdır.',
+            'phone.required' => 'Telefon zorunludur.',
         ]);
 
         $customer = Customer::query()->create([
@@ -107,13 +119,25 @@ class AccountAuthController extends Controller
             'last_name' => $data['last_name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
+            'company_name' => filled($data['company_name'] ?? null) ? trim((string) $data['company_name']) : null,
+            'tax_office' => filled($data['tax_office'] ?? null) ? trim((string) $data['tax_office']) : null,
+            'tax_number' => $data['tax_number'] ?? null,
             'password' => $data['password'],
             'is_active' => true,
         ]);
 
+        if ($dealerMode) {
+            $customer->forceFill(['approval_status' => Customer::APPROVAL_PENDING])->save();
+        }
+
         Auth::guard('customer')->login($customer);
         $request->session()->regenerate();
         $this->carts->mergeOnLogin($customer);
+
+        if ($dealerMode) {
+            return redirect()->route('account.show')
+                ->with('status', 'Bayi başvurunuz alındı. Hesabınız onaylandığında fiyatları görüp sipariş verebileceksiniz.');
+        }
 
         return redirect()->intended('/hesabim/')->with('status', 'Hesabınız oluşturuldu.');
     }

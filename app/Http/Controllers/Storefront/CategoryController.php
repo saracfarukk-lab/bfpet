@@ -7,10 +7,12 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\ProductCategory;
 use App\Services\Seo\SeoRenderer;
+use App\Support\Dealer\DealerAccess;
 use App\Support\Storefront\CatalogFilter;
 use App\Support\Storefront\ProductQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -55,6 +57,7 @@ class CategoryController extends Controller
             ->pluck('id');
 
         $filter = CatalogFilter::fromRequest($request);
+        $pricesVisible = DealerAccess::canSeePrices();
         $base = ProductQuery::visible()->whereHas(
             'categories',
             fn ($query) => $query->whereIn('product_categories.id', $categoryIds),
@@ -79,8 +82,8 @@ class CategoryController extends Controller
             'children' => $category->children,
             'sidebarCategories' => $sidebarCategories,
             'filter' => $filter,
-            'priceMin' => $bounds?->min_price !== null ? (float) $bounds->min_price : null,
-            'priceMax' => $bounds?->max_price !== null ? (float) $bounds->max_price : null,
+            'priceMin' => $pricesVisible && $bounds?->min_price !== null ? (float) $bounds->min_price : null,
+            'priceMax' => $pricesVisible && $bounds?->max_price !== null ? (float) $bounds->max_price : null,
             'crumbs' => $category->ancestorsAndSelf()->load('seoMeta'),
             'paginationBase' => $category->url(),
             'seo' => $this->seo->category($category, $request, $page, $products->lastPage(), $products),
@@ -90,7 +93,7 @@ class CategoryController extends Controller
     /**
      * Canlı sidebar "Ürün kategorileri": aynı seviye kardeşler; yoksa kök görünür kategoriler.
      *
-     * @return \Illuminate\Support\Collection<int, ProductCategory>
+     * @return Collection<int, ProductCategory>
      */
     private function sidebarCategories(ProductCategory $category)
     {
