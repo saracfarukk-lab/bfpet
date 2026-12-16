@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Pricing\DealerPricing;
 use App\Support\Auth\Permissions;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -14,7 +15,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // İstek başına tek örnek: grup/özel fiyat önbelleği liste sayfalarında paylaşılır.
+        $this->app->scoped(DealerPricing::class);
     }
 
     public function boot(): void
