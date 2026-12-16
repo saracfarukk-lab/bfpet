@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Services\Checkout\CouponApplier;
+use App\Services\Pricing\DealerPricing;
 use App\Services\Stock\StockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -23,6 +24,7 @@ class CartManager
         private readonly StockService $stock,
         private readonly CouponApplier $coupons,
         private readonly PromotionApplier $promotions,
+        private readonly DealerPricing $pricing,
     ) {}
 
     public function current(): ?Cart
@@ -234,6 +236,7 @@ class CartManager
         $guest->update(['customer_id' => $customer->id]);
 
         if ($existing === null || $existing->id === $guest->id) {
+            $this->reprice($guest, $customer);
             $this->touch($guest);
 
             return;
@@ -248,7 +251,9 @@ class CartManager
         }
 
         $existing->delete();
-        $this->touch($guest->fresh() ?? $guest);
+        $guest = $guest->fresh() ?? $guest;
+        $this->reprice($guest, $customer);
+        $this->touch($guest);
     }
 
     public function clear(): void
@@ -367,24 +372,41 @@ class CartManager
         );
     }
 
-    private function unitPrice(Product $product, ?int $variationId): float
+    /**
+     * Sepet satırlarını müşterinin güncel (bayi) fiyatıyla yeniden hesaplar.
+     * Girişte ve sipariş oluşturulmadan hemen önce çağrılır.
+     */
+    public function reprice(Cart $cart, ?Customer $customer = null): Cart
     {
-        if ($variationId !== null) {
-            $variation = ProductVariation::query()->find($variationId);
-            $price = $variation?->effectivePrice();
+        $customer ??= $cart->customer ?? $this->customer();
+        $cart->loadMissing(['items.product', 'items.variation']);
 
-            if ($price !== null) {
-                return (float) $price;
+        foreach ($cart->items as $item) {
+            if ($item->product === null) {
+                continue;
+            }
+
+            $price = $this->pricing->unitPrice($item->product, $item->variation, $customer);
+
+            if ($price !== null && abs($price - (float) $item->unit_price) > 0.001) {
+                $item->update(['unit_price' => $price]);
             }
         }
 
-        $price = $product->effectivePrice();
+        return $cart;
+    }
+
+    private function unitPrice(Product $product, ?int $variationId): float
+    {
+        $variation = $variationId !== null ? ProductVariation::query()->find($variationId) : null;
+
+        $price = $this->pricing->unitPrice($product, $variation, $this->customer());
 
         if ($price === null) {
             throw new CartException('Ürünün fiyatı yok.');
         }
 
-        return (float) $price;
+        return $price;
     }
 
     private function qualifiesForFreeShipping(Cart $cart, bool $couponGrants): bool

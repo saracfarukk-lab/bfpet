@@ -35,6 +35,7 @@ class CheckoutService
 
         return DB::transaction(function () use ($cart, $payload, $customer, $ip, $userAgent): Order {
             $this->assertItemsStillPurchasable($cart);
+            $this->carts->reprice($cart, $customer);
 
             $totals = $this->carts->totals($cart);
 

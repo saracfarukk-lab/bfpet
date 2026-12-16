@@ -7,9 +7,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'slug', 'description', 'badge_color', 'is_active', 'position'])]
+#[Fillable(['name', 'slug', 'description', 'badge_color', 'discount_rate', 'is_active', 'position'])]
 class CustomerGroup extends Model
 {
     protected function casts(): array
@@ -17,6 +18,7 @@ class CustomerGroup extends Model
         return [
             'is_active' => 'boolean',
             'position' => 'integer',
+            'discount_rate' => 'decimal:2',
         ];
     }
 
@@ -26,6 +28,14 @@ class CustomerGroup extends Model
     public function customers(): BelongsToMany
     {
         return $this->belongsToMany(Customer::class);
+    }
+
+    /**
+     * @return HasMany<CustomerGroupPrice, $this>
+     */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(CustomerGroupPrice::class);
     }
 
     public function badgeClasses(): string

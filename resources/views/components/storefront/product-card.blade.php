@@ -1,9 +1,13 @@
 @php
     /** @var \App\Models\Product $product */
     $image = $product->featuredImage();
-    $price = $product->catalogPrice();
-    $compare = $product->catalogCompareAtPrice();
-    $discount = $product->discountPercentage();
+    $pricing = app(\App\Services\Pricing\DealerPricing::class);
+    $isDealer = $pricing->groupsFor($pricing->currentCustomer())->isNotEmpty();
+    $price = $pricing->catalogPrice($product);
+    $compare = $pricing->catalogCompareAtPrice($product);
+    $discount = $isDealer
+        ? ($compare && $price !== null && $compare > 0 ? (int) round((1 - $price / $compare) * 100) : null)
+        : $product->discountPercentage();
     $installments = $product->catalogInstallmentCount();
     $cardSizes = ['fynode-woo-product', 'woocommerce_single', 'medium', 'woocommerce_thumbnail'];
 @endphp
