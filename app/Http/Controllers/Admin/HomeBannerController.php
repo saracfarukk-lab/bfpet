@@ -28,7 +28,7 @@ class HomeBannerController extends Controller
 
         return view('admin.home-banners.builder', [
             'heroHeading' => $this->settings->get('storefront', 'home_hero_heading', 'Kedi ve köpekler için el yapımı oyuncak, kıyafet ve aksesuar'),
-            'heroText' => $this->settings->get('storefront', 'home_hero_text', 'Her düğüm Türkiye'de, tek tek örülüyor.'),
+            'heroText' => $this->settings->get('storefront', 'home_hero_text', 'Her düğüm Türkiye\'de, tek tek örülüyor.'),
             'heroImage' => $this->settings->get('storefront', 'home_hero_image', '/images/home/banner-hero.jpg'),
             'pawEnabled' => (bool) $this->settings->get('storefront', 'home_paw_enabled', true),
             'lupoxHeading' => $brands['lupox']['heading'] ?? 'LUPOX Köpek Ürünleri',
@@ -36,7 +36,7 @@ class HomeBannerController extends Controller
             'arrivalsTitle' => $listings['arrivals']['title'] ?? 'Yeni Gelenler',
             'bestsellersTitle' => $listings['bestsellers']['title'] ?? 'Çok Satanlar',
             'campaignsTitle' => $listings['campaigns']['title'] ?? 'Kampanyalar',
-            'trust' => array_values(config('bfpet.storefront.trust', [])),
+            'trust' => array_values(config('kosar.storefront.trust', [])),
         ]);
     }
 
@@ -62,7 +62,7 @@ class HomeBannerController extends Controller
         $this->settings->set('storefront', 'home_hero_heading', trim((string) ($data['hero_heading'] ?? '')));
         $this->settings->set('storefront', 'home_hero_text', trim((string) ($data['hero_text'] ?? '')));
         $this->settings->set('storefront', 'home_hero_image', trim((string) ($data['hero_image'] ?? '')));
-        $this->settings->set('storefront', 'home_paw_enabled', isset($data['paw_enabled']) ? '1' : '0');
+        $this->settings->set('storefront', 'home_paw_enabled', $request->boolean('paw_enabled') ? '1' : '0');
         $this->settings->set('storefront', 'home_lupox_heading', trim((string) ($data['lupox_heading'] ?? '')));
         $this->settings->set('storefront', 'home_mynx_heading', trim((string) ($data['mynx_heading'] ?? '')));
         $this->settings->set('storefront', 'home_arrivals_title', trim((string) ($data['arrivals_title'] ?? '')));

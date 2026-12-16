@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Services\Media;
 
 use App\Models\Media;
-use App\Services\Import\WordPress\LegacyMediaSyncer;
 
 class LegacyMediaAuditor
 {
-    public function __construct(private readonly LegacyMediaSyncer $syncer) {}
+    /**
+     * Eski medyanın public altında beklendiği kök klasör.
+     */
+    public function destinationRoot(): string
+    {
+        return public_path((string) config('kosar.legacy_media.public_path', 'wp-content/uploads'));
+    }
 
     /**
      * @return array{checked: int, missing: list<array{id: int, legacy_path: string, destination: string}>}
@@ -18,7 +23,7 @@ class LegacyMediaAuditor
     {
         $checked = 0;
         $missing = [];
-        $root = rtrim($this->syncer->destinationRoot(), '\\/');
+        $root = rtrim($this->destinationRoot(), '\\/');
 
         foreach (Media::query()->whereNotNull('legacy_path')->orderBy('id')->cursor() as $media) {
             $relativePaths = $this->relativePaths($media);
