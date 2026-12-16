@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notifiable;
  */
 #[Fillable([
     'email', 'password', 'first_name', 'last_name', 'phone',
-    'is_active', 'accepts_marketing', 'admin_note', 'legacy_wp_id',
+    'is_active', 'accepts_marketing', 'admin_note', 'credit_limit', 'legacy_wp_id',
 ])]
 #[Hidden(['password', 'legacy_password_hash', 'remember_token'])]
 class Customer extends Authenticatable implements CanResetPasswordContract
@@ -37,6 +37,7 @@ class Customer extends Authenticatable implements CanResetPasswordContract
             'password_needs_rehash' => 'boolean',
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'credit_limit' => 'decimal:2',
         ];
     }
 

@@ -28,7 +28,7 @@ class HomeBannerController extends Controller
 
         return view('admin.home-banners.builder', [
             'heroHeading' => $this->settings->get('storefront', 'home_hero_heading', 'Kedi ve köpekler için el yapımı oyuncak, kıyafet ve aksesuar'),
-            'heroText' => $this->settings->get('storefront', 'home_hero_text', 'Her düğüm Türkiye'de, tek tek örülüyor.'),
+            'heroText' => $this->settings->get('storefront', 'home_hero_text', 'Her düğüm Türkiye\'de, tek tek örülüyor.'),
             'heroImage' => $this->settings->get('storefront', 'home_hero_image', '/images/home/banner-hero.jpg'),
             'pawEnabled' => (bool) $this->settings->get('storefront', 'home_paw_enabled', true),
             'lupoxHeading' => $brands['lupox']['heading'] ?? 'LUPOX Köpek Ürünleri',

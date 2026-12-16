@@ -25,6 +25,10 @@ class PaymentStarter
         $method = PaymentMethod::tryFrom((string) $order->payment_method)
             ?? PaymentMethod::Paytr;
 
+        if ($method->isOnAccount()) {
+            throw new PaymentException('Bu sipariş cari hesaba yazıldı, online ödeme alınmaz.');
+        }
+
         $payment = $order->payments()
             ->where('status', PaymentStatus::Pending)
             ->latest('id')

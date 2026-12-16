@@ -50,7 +50,7 @@ class CheckoutRequest extends FormRequest
         $rules['tax_office'] = ['required_if:is_corporate,1', 'nullable', 'string', 'max:190'];
         $rules['tax_number'] = ['required_if:is_corporate,1', 'nullable', 'string', 'max:40'];
         $rules['invoice_address'] = ['required_if:is_corporate,1', 'nullable', 'string', 'max:1000'];
-        $rules['payment_method'] = ['required', Rule::in(PaymentMethod::enabledValues())];
+        $rules['payment_method'] = ['required', Rule::in(PaymentMethod::availableValuesFor($this->user('customer')))];
         $rules['accept_terms'] = ['accepted'];
 
         if ($this->boolean('ship_to_different')) {

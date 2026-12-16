@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
+use App\Services\Customers\CreditAccount;
 use App\Services\Customers\CustomerProfileBuilder;
 use App\Support\Admin\CsvExporter;
 use App\Support\Audit\ActivityLogger;
@@ -21,6 +22,7 @@ class CustomerController extends Controller
     public function __construct(
         private readonly ActivityLogger $logger,
         private readonly CustomerProfileBuilder $profiles,
+        private readonly CreditAccount $credit,
     ) {}
 
     public function index(Request $request): View
@@ -104,6 +106,7 @@ class CustomerController extends Controller
         return view('admin.customers.show', [
             'customer' => $customer,
             'profile' => $profile,
+            'credit' => $this->credit->summary($customer),
             'groups' => CustomerGroup::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
         ]);
     }
@@ -125,6 +128,24 @@ class CustomerController extends Controller
         );
 
         return back()->with('status', 'Müşteri grupları kaydedildi.');
+    }
+
+    public function updateCreditLimit(Request $request, Customer $customer): RedirectResponse
+    {
+        $data = $request->validate([
+            'credit_limit' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+        ]);
+
+        $before = (float) $customer->credit_limit;
+        $customer->update(['credit_limit' => round((float) $data['credit_limit'], 2)]);
+
+        $this->logger->log(
+            'customer.credit_limit',
+            "Cari limit güncellendi: {$customer->email} ({$before} → {$customer->credit_limit})",
+            $customer,
+        );
+
+        return back()->with('status', 'Cari limit kaydedildi.');
     }
 
     public function updateNote(Request $request, Customer $customer): RedirectResponse

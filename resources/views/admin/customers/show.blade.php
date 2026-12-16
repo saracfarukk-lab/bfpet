@@ -107,6 +107,28 @@
 
             <div class="kg-card p-5">
                 <div class="admin-card-head">
+                    <h3 class="admin-card-title text-base">Cari hesap</h3>
+                </div>
+                <dl class="mt-3 space-y-1 text-sm">
+                    <div class="flex justify-between"><dt class="text-ink-500">Limit</dt><dd>{{ \App\Support\Storefront\Money::format($credit['limit']) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-ink-500">Tahsil edilmemiş</dt><dd>{{ \App\Support\Storefront\Money::format($credit['used']) }}</dd></div>
+                    <div class="flex justify-between font-medium"><dt>Kullanılabilir</dt><dd>{{ \App\Support\Storefront\Money::format($credit['available']) }}</dd></div>
+                </dl>
+                @can(\App\Support\Auth\Permissions::CUSTOMERS_MANAGE)
+                    <form method="POST" action="{{ route('admin.customers.credit-limit', $customer) }}" class="mt-3 space-y-3">
+                        @csrf
+                        @method('PUT')
+                        <label for="credit_limit" class="block text-sm text-ink-600">Cari limit (TL). 0 girilirse bayi cari hesaba yazamaz.</label>
+                        <input id="credit_limit" name="credit_limit" type="number" min="0" step="0.01" class="kg-field"
+                               value="{{ old('credit_limit', $customer->credit_limit) }}">
+                        @error('credit_limit') <p class="kg-error">{{ $message }}</p> @enderror
+                        <button type="submit" class="kg-btn-primary">Limiti kaydet</button>
+                    </form>
+                @endcan
+            </div>
+
+            <div class="kg-card p-5">
+                <div class="admin-card-head">
                     <h3 class="admin-card-title text-base">Gruplar</h3>
                     @can(\App\Support\Auth\Permissions::CUSTOMERS_VIEW)
                         <a href="{{ route('admin.customer-groups.index') }}" class="text-xs font-medium text-brand-600 hover:underline">Yönet</a>

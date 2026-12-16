@@ -332,6 +332,10 @@ return [
                 'enabled' => env('NKOLAY_ENABLED', false),
                 'title' => env('NKOLAY_TITLE', 'Kredi kartı'),
             ],
+            'on_account' => [
+                'enabled' => env('KOSAR_ON_ACCOUNT_ENABLED', true),
+                'title' => 'Cari hesaba yaz',
+            ],
         ],
 
         'paytr' => [
