@@ -15,9 +15,24 @@
             <p class="admin-page-intro mb-1">Müşteri 360</p>
             <h2 class="text-lg font-semibold">{{ $customer->fullName() }}</h2>
             <p class="text-sm text-ink-500">{{ $customer->email }} · {{ $customer->phone ?: 'telefon yok' }}</p>
+            @if ($customer->company_name || $customer->tax_number)
+                <p class="text-sm text-ink-700" data-dealer-company>
+                    {{ $customer->company_name ?: 'Firma yok' }}
+                    · Vergi dairesi: {{ $customer->tax_office ?: '—' }}
+                    · Vergi no: {{ $customer->tax_number ?: '—' }}
+                </p>
+            @endif
             <div class="mt-2 flex flex-wrap gap-2">
                 <span class="kg-badge {{ $customer->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-ink-100 text-ink-600' }}">
                     {{ $customer->is_active ? 'Aktif' : 'Pasif' }}
+                </span>
+                <span @class([
+                    'kg-badge',
+                    'bg-emerald-100 text-emerald-800' => $customer->isApproved(),
+                    'bg-amber-100 text-amber-800' => $customer->isPendingApproval(),
+                    'bg-red-100 text-red-700' => $customer->isRejected(),
+                ])>
+                    Bayi: {{ $customer->approvalLabel() }}
                 </span>
                 <span class="kg-badge bg-ink-100 text-ink-700">
                     {{ $customer->accepts_marketing ? 'Pazarlama izni var' : 'Pazarlama izni yok' }}
@@ -32,6 +47,18 @@
         </div>
         @can(\App\Support\Auth\Permissions::CUSTOMERS_MANAGE)
             <div class="flex flex-wrap gap-2">
+                @unless ($customer->isApproved())
+                    <form method="POST" action="{{ route('admin.customers.approve', $customer) }}">
+                        @csrf
+                        <button class="kg-btn-primary">Bayiyi onayla</button>
+                    </form>
+                @endunless
+                @unless ($customer->isRejected())
+                    <form method="POST" action="{{ route('admin.customers.reject', $customer) }}">
+                        @csrf
+                        <button class="kg-btn-secondary">{{ $customer->isApproved() ? 'Bayi onayını kaldır' : 'Başvuruyu reddet' }}</button>
+                    </form>
+                @endunless
                 <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}">
                     @csrf
                     <button class="kg-btn-secondary">{{ $customer->is_active ? 'Pasife al' : 'Aktifleştir' }}</button>

@@ -26,8 +26,8 @@ use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\NewsletterController;
-use App\Http\Controllers\Admin\OrderReturnController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderReturnController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentIntegrationController;
@@ -347,6 +347,8 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
 
         Route::middleware('can:'.Permissions::CUSTOMERS_MANAGE)->group(function (): void {
             Route::post('musteriler/{customer}/durum', [CustomerController::class, 'toggle'])->name('customers.toggle');
+            Route::post('musteriler/{customer}/bayi-onayla', [CustomerController::class, 'approve'])->name('customers.approve');
+            Route::post('musteriler/{customer}/bayi-reddet', [CustomerController::class, 'reject'])->name('customers.reject');
             Route::post('musteriler/{customer}/pazarlama', [CustomerController::class, 'toggleMarketing'])->name('customers.marketing');
             Route::put('musteriler/{customer}/not', [CustomerController::class, 'updateNote'])->name('customers.note');
             Route::put('musteriler/{customer}/gruplar', [CustomerController::class, 'syncGroups'])->name('customers.groups');

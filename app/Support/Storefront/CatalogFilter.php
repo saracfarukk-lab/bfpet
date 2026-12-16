@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Storefront;
 
+use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\Dealer\DealerAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -29,7 +31,11 @@ final class CatalogFilter
     {
         $sort = (string) $request->query('sort', 'featured');
 
-        if (! in_array($sort, self::SORTS, true)) {
+        $pricesVisible = DealerAccess::canSeePrices();
+
+        // Bayi modunda fiyat gizliyse fiyata gore siralama/filtre de kapali
+        // (aksi halde fiyat dolayli olarak ogrenilebilir).
+        if (! in_array($sort, self::SORTS, true) || (! $pricesVisible && str_starts_with($sort, 'price-'))) {
             $sort = 'featured';
         }
 
@@ -54,8 +60,8 @@ final class CatalogFilter
             sort: $sort,
             perPage: $perPage,
             categorySlugs: array_values(array_unique($slugs)),
-            minPrice: self::money($request->query('min_price')),
-            maxPrice: self::money($request->query('max_price')),
+            minPrice: $pricesVisible ? self::money($request->query('min_price')) : null,
+            maxPrice: $pricesVisible ? self::money($request->query('max_price')) : null,
         );
     }
 
@@ -67,8 +73,8 @@ final class CatalogFilter
     }
 
     /**
-     * @param  Builder<\App\Models\Product>  $query
-     * @return Builder<\App\Models\Product>
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
      */
     public function apply(Builder $query): Builder
     {

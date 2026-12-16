@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductReview;
 use App\Models\ProductVariation;
+use App\Support\Dealer\DealerAccess;
 use App\Support\Storefront\Branding;
 
 class SchemaBuilder
@@ -165,6 +166,11 @@ class SchemaBuilder
      */
     private function productOffer(Product $product): ?array
     {
+        // Bayi modunda fiyat yalnizca onayli bayiye gosterilir; yapisal veriye de girmez.
+        if (! DealerAccess::canSeePrices()) {
+            return null;
+        }
+
         $availability = match ($product->stock_status) {
             StockStatus::OutOfStock => 'https://schema.org/OutOfStock',
             StockStatus::OnBackorder => 'https://schema.org/BackOrder',

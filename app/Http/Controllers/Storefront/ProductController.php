@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Services\Installments\InstallmentTable;
 use App\Services\Seo\ProductFaqGenerator;
 use App\Services\Seo\SeoRenderer;
+use App\Support\Dealer\DealerAccess;
 use App\Support\Storefront\ProductQuery;
 use Illuminate\View\View;
 
@@ -48,6 +49,7 @@ class ProductController extends Controller
                 ->limit(4)
                 ->get();
 
+        $pricesVisible = DealerAccess::canSeePrices();
         $price = (float) ($product->catalogPrice() ?? 0);
         $primaryCategory = $product->categories
             ->sortByDesc(fn ($category) => strlen((string) $category->path))
@@ -57,8 +59,8 @@ class ProductController extends Controller
             'product' => $product,
             'related' => $related,
             'faqItems' => $this->faqs->items($product),
-            'installmentRows' => $this->installments->rows($price),
-            'installmentBanks' => $this->installments->bankTables($price),
+            'installmentRows' => $pricesVisible ? $this->installments->rows($price) : [],
+            'installmentBanks' => $pricesVisible ? $this->installments->bankTables($price) : [],
             'breadcrumbItems' => $this->breadcrumbItems($product, $primaryCategory),
             'seo' => $this->seo->product($product),
         ]);

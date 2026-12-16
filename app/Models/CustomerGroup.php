@@ -48,7 +48,7 @@ class CustomerGroup extends Model
         foreach ([
             ['name' => 'Genel', 'slug' => 'genel', 'description' => 'Standart perakende müşteriler', 'badge_color' => 'ink', 'position' => 10],
             ['name' => 'VIP', 'slug' => 'vip', 'description' => 'Yüksek LTV / öncelikli müşteriler', 'badge_color' => 'amber', 'position' => 20],
-            ['name' => 'B2B', 'slug' => 'b2b', 'description' => 'Kurumsal / toptan alıcılar', 'badge_color' => 'blue', 'position' => 30],
+            ['name' => 'Bayi', 'slug' => 'bayi', 'description' => 'Onaylı bayi hesapları', 'badge_color' => 'blue', 'position' => 30],
         ] as $row) {
             self::query()->create($row + ['is_active' => true]);
         }
