@@ -51,7 +51,7 @@ return new class extends Migration
 
             /*
              * Blog yazilari kok seviyeden yayinlanir:
-             * /20-inc-vantilator-rehberi-2026/
+             * /kedi-oyuncagi-secim-rehberi/
              * Bu yuzden slug global olarak benzersizdir ve url_maps ile
              * sayfa sluglariyla catisma kontrol edilir.
              */

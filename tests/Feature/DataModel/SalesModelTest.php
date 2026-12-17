@@ -54,20 +54,6 @@ class SalesModelTest extends TestCase
         $this->assertSame('—', $order->fresh()->customerName());
     }
 
-    /**
-     * Ortak Panel'e "tahsilat yapildi" bilgisi bu kurala gore gider.
-     */
-    public function test_cash_on_delivery_orders_are_never_marked_as_collected(): void
-    {
-        $online = Order::factory()->paid()->create(['payment_method' => 'paytr']);
-        $cash = Order::factory()->paid()->create(['payment_method' => 'cod']);
-        $unpaid = Order::factory()->create(['payment_method' => 'paytr']);
-
-        $this->assertTrue($online->paymentCollected());
-        $this->assertFalse($cash->paymentCollected());
-        $this->assertFalse($unpaid->paymentCollected());
-    }
-
     public function test_order_items_survive_product_deletion(): void
     {
         $product = Product::factory()->create(['name' => 'Sanayi Vantilatörü', 'sku' => 'KG-1001']);

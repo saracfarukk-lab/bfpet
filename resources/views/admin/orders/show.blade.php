@@ -228,35 +228,6 @@
                     <p>{{ $order->tax_office }} · {{ $order->tax_number }}</p>
                 </div>
             @endif
-            <div class="kg-card p-5 text-sm">
-                <h3 class="font-medium">Ortak Panel</h3>
-                @php($dispatch = $order->commonPanelDispatch)
-                @if ($dispatch)
-                    <p class="mt-2">
-                        <span class="kg-badge {{ $dispatch->status->badgeClasses() }}">{{ $dispatch->status->label() }}</span>
-                        @if ($dispatch->was_dry_run)
-                            <span class="text-ink-500">dry-run</span>
-                        @endif
-                    </p>
-                    @if ($dispatch->remote_id)
-                        <p class="mt-2 font-mono text-xs">Panel ID: {{ $dispatch->remote_id }}</p>
-                    @endif
-                    @if ($dispatch->sent_at)
-                        <p class="mt-1 text-ink-500">{{ $dispatch->sent_at->format('d.m.Y H:i') }}</p>
-                    @endif
-                    @if ($dispatch->last_error)
-                        <p class="mt-2 text-red-700">{{ $dispatch->last_error }}</p>
-                    @endif
-                @else
-                    <p class="mt-2 text-ink-500">Henüz kuyruğa alınmadı.</p>
-                @endif
-                @can(\App\Support\Auth\Permissions::COMMON_PANEL_MANAGE)
-                    <form method="POST" action="{{ route('admin.orders.common-panel', $order) }}" class="mt-3">
-                        @csrf
-                        <button class="kg-btn-secondary">Panele gönder</button>
-                    </form>
-                @endcan
-            </div>
         </div>
     </div>
 @endsection

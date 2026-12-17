@@ -73,7 +73,7 @@ class ProductController extends Controller
     private function breadcrumbItems(Product $product, mixed $primaryCategory): array
     {
         $items = [
-            ['label' => 'Ürünler', 'url' => config('kosar.storefront.shop_url', '/urun-kategori/vantilator/')],
+            ['label' => 'Ürünler', 'url' => config('kosar.storefront.shop_url', '/toptan/')],
         ];
 
         if ($primaryCategory !== null) {

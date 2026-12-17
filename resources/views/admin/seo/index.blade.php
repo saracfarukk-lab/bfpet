@@ -30,14 +30,6 @@
                 </form>
             </div>
         </div>
-        <div class="kg-card p-6">
-            <h2 class="text-base font-semibold text-ink-900">Pillar canonical</h2>
-            <ul class="mt-3 space-y-1 font-mono text-xs text-ink-600">
-                <li>/vantilator/ → {{ $pillar['vantilator_category'] }}</li>
-                <li>/sanayi-tipi-vantilator/ → 301 {{ $pillar['sanayi_category'] }}</li>
-            </ul>
-            <p class="mt-3 text-sm text-ink-500">Gizli ikinci H1 üretilmez. Schema tek JSON-LD grafiğindedir.</p>
-        </div>
         <div class="kg-card p-6 lg:col-span-2">
             <h2 class="text-base font-semibold text-ink-900">SEO geçiş karşılaştırması</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -79,7 +71,7 @@
             </dl>
             <p class="mt-4 text-sm {{ $magazaRedirect ? 'text-ink-500' : 'text-amber-700' }}">
                 @if ($magazaRedirect)
-                    /magaza/ aktif 301 ile /urun-kategori/vantilator/ adresine gider.
+                    /magaza/ aktif 301 ile {{ $shopUrl }} adresine gider.
                 @else
                     /magaza/ yönlendirmesi yok. Yerleşik kuralları senkronlayın; aksi halde 404 üretir.
                 @endif

@@ -15,7 +15,6 @@ class IntegrationSettingsController extends Controller
         $paytr = config('kosar.payments.paytr', []);
         $nkolay = config('kosar.payments.nkolay', []);
         $telegram = config('kosar.notifications.telegram', []);
-        $common = config('kosar.common_panel', []);
 
         return view('admin.integrations.index', [
             'safety' => $guard->status(),
@@ -28,8 +27,6 @@ class IntegrationSettingsController extends Controller
             'nkolayTestMode' => (bool) ($nkolay['test_mode'] ?? true),
             'telegramEnabled' => (bool) ($telegram['enabled'] ?? false),
             'telegramConfigured' => filled($telegram['bot_token'] ?? null) && filled($telegram['chat_id'] ?? null),
-            'commonPanelEnabled' => (bool) ($common['enabled'] ?? false),
-            'commonPanelEndpoint' => (string) ($common['endpoint'] ?? ''),
             'shipping' => [
                 'flat_rate' => (float) config('kosar.shipping.flat_rate_amount', 0),
                 'free_enabled' => (bool) config('kosar.shipping.free_shipping_enabled'),

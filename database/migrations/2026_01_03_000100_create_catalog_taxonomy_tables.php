@@ -27,7 +27,7 @@ return new class extends Migration
 
             /*
              * WooCommerce kategori URL'leri hiyerarsiktir:
-             * /urun-kategori/vantilator/sanayi-tipi-vantilator/
+             * /urun-kategori/kedi/kedi-oyuncaklari/
              * path, bastan sona slug zinciridir ve tek sorguda cozulur.
              */
             $table->string('path', 500)->unique();

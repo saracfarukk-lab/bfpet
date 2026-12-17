@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\DataModel;
 
-use App\Enums\DispatchStatus;
 use App\Enums\Marketplace;
 use App\Enums\SyncStatus;
-use App\Models\CommonPanelDispatch;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceCategoryAttribute;
 use App\Models\MarketplaceProduct;
@@ -144,53 +142,5 @@ class IntegrationModelTest extends TestCase
 
         $this->assertCount(1, $required);
         $this->assertTrue($required->first()?->hasDefaultValue());
-    }
-
-    public function test_common_panel_dispatch_is_unique_per_order(): void
-    {
-        $order = Order::factory()->create();
-
-        CommonPanelDispatch::query()->create(['order_id' => $order->id]);
-
-        $this->expectException(QueryException::class);
-
-        CommonPanelDispatch::query()->create(['order_id' => $order->id]);
-    }
-
-    public function test_dispatch_retries_use_exponential_backoff_and_stop_at_the_limit(): void
-    {
-        $this->freezeTime();
-
-        $dispatch = new CommonPanelDispatch(['attempts' => 1]);
-
-        $dispatch->scheduleRetry();
-        $this->assertSame(now()->addMinutes(2)->toDateTimeString(), $dispatch->next_attempt_at->toDateTimeString());
-
-        $dispatch->attempts = 4;
-        $dispatch->scheduleRetry();
-        $this->assertSame(now()->addMinutes(16)->toDateTimeString(), $dispatch->next_attempt_at->toDateTimeString());
-
-        // Ust sinir: bekleme suresi 16 dakikayi asmaz.
-        $dispatch->attempts = 10;
-        $dispatch->scheduleRetry();
-        $this->assertSame(now()->addMinutes(16)->toDateTimeString(), $dispatch->next_attempt_at->toDateTimeString());
-
-        $this->assertTrue((new CommonPanelDispatch(['attempts' => 4]))->canRetry());
-        $this->assertFalse((new CommonPanelDispatch(['attempts' => 5]))->canRetry());
-    }
-
-    public function test_only_due_dispatches_are_queued(): void
-    {
-        $due = CommonPanelDispatch::query()->create(['order_id' => Order::factory()->create()->id]);
-        CommonPanelDispatch::query()->create([
-            'order_id' => Order::factory()->create()->id,
-            'next_attempt_at' => now()->addHour(),
-        ]);
-        CommonPanelDispatch::query()->create([
-            'order_id' => Order::factory()->create()->id,
-            'status' => DispatchStatus::Sent,
-        ]);
-
-        $this->assertSame([$due->id], CommonPanelDispatch::query()->due()->pluck('id')->all());
     }
 }

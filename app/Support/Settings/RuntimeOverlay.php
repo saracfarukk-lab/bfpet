@@ -33,11 +33,6 @@ final class RuntimeOverlay
             }
         }
 
-        $promoBanners = $this->settings->get('storefront', 'home_promo_banners');
-        if (is_array($promoBanners)) {
-            config(['kosar.storefront.home.promo_banners' => $promoBanners]);
-        }
-
         $this->applyHomeOverlays();
         $this->applyPreview();
         $this->syncAnnouncementRotator();
@@ -49,38 +44,8 @@ final class RuntimeOverlay
      */
     private function applyHomeOverlays(): void
     {
-        $mergeMaps = [
-            'home_hero_banner' => 'kosar.storefront.home.hero_banner',
-            'home_wide_banner' => 'kosar.storefront.home.wide_banner',
-            'home_story' => null,
-        ];
-
-        foreach ($mergeMaps as $key => $configKey) {
-            $saved = $this->settings->get('storefront', $key);
-            if (! is_array($saved)) {
-                continue;
-            }
-
-            if ($configKey === null) {
-                foreach ($saved as $field => $value) {
-                    if ($value === null) {
-                        continue;
-                    }
-                    config(["kosar.storefront.home.{$field}" => $value]);
-                }
-
-                continue;
-            }
-
-            config([$configKey => array_merge((array) config($configKey, []), $saved)]);
-        }
-
         $replaceMaps = [
-            'home_promo_banners' => 'kosar.storefront.home.promo_banners',
-            'home_testimonials' => 'kosar.storefront.home.testimonials',
-            'home_stats' => 'kosar.storefront.home.stats',
             'home_trust' => 'kosar.storefront.trust',
-            'home_spots' => 'kosar.storefront.home.spots',
         ];
 
         foreach ($replaceMaps as $key => $configKey) {
@@ -91,13 +56,7 @@ final class RuntimeOverlay
         }
 
         $stringMaps = [
-            'home_testimonials_heading' => 'kosar.storefront.home.testimonials_heading',
-            'home_testimonials_intro' => 'kosar.storefront.home.testimonials_intro',
-            'home_ev_heading' => 'kosar.storefront.home.ev_heading',
-            'home_sanayi_heading' => 'kosar.storefront.home.sanayi_heading',
-            'home_remote_heading' => 'kosar.storefront.home.remote_heading',
             'home_usp' => 'kosar.storefront.home.usp',
-            'home_consult' => 'kosar.storefront.home.consult',
             'home_lupox_heading' => 'bfpet.b2c.brands.lupox.heading',
             'home_mynx_heading' => 'bfpet.b2c.brands.mynx.heading',
             'home_arrivals_title' => 'bfpet.b2c.listings.arrivals.title',

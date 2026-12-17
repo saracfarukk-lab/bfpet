@@ -383,7 +383,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['items.product', 'customer', 'statusHistory.user', 'notes.user', 'payments', 'shipments', 'commonPanelDispatch', 'returns']);
+        $order->load(['items.product', 'customer', 'statusHistory.user', 'notes.user', 'payments', 'shipments', 'returns']);
 
         return view('admin.orders.show', compact('order'));
     }

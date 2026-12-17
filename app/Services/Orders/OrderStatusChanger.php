@@ -8,7 +8,6 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
-use App\Services\CommonPanel\CommonPanelDispatcher;
 use App\Services\Notifications\OrderMailService;
 use App\Services\Notifications\OrderNotifier;
 use App\Services\Stock\StockService;
@@ -21,7 +20,6 @@ class OrderStatusChanger
         private readonly StockService $stock,
         private readonly OrderNotifier $notifier,
         private readonly OrderMailService $orderMail,
-        private readonly CommonPanelDispatcher $commonPanel,
     ) {}
 
     public function change(
@@ -61,7 +59,6 @@ class OrderStatusChanger
 
             $this->notifier->notifyIfDue($fresh);
             $this->orderMail->sendStatusUpdated($fresh, $from, $to);
-            $this->commonPanel->queue($fresh);
 
             return $fresh;
         });

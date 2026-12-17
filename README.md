@@ -31,7 +31,7 @@ Kural üç katmanda zorlanır:
 
 ## Güvenlik sigortaları
 
-Ödeme, pazaryeri, Ortak Panel ve bildirim kanalları **varsayılan olarak kapalıdır**.
+Ödeme, pazaryeri ve bildirim kanalları **varsayılan olarak kapalıdır**.
 Kapalıyken ilgili servis gerçek HTTP isteği atmaz; isteği `storage/logs/safety.log`
 dosyasına yazıp "dry run" sonucu döner.
 
@@ -39,7 +39,6 @@ dosyasına yazıp "dry run" sonucu döner.
 KOSAR_ALLOW_LIVE_WRITES=false        # ana sigorta
 KOSAR_ALLOW_PAYMENT_LIVE=false       # PayTR / Nkolay
 KOSAR_ALLOW_MARKETPLACE_LIVE=false   # Trendyol, Hepsiburada, Pazarama, N11
-KOSAR_ALLOW_COMMON_PANEL_LIVE=false  # panel.kosarvantilator.com
 KOSAR_ALLOW_NOTIFICATIONS_LIVE=false # Telegram / e-posta
 ```
 

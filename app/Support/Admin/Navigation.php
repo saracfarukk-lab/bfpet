@@ -97,8 +97,7 @@ class Navigation
             ],
             'Kanallar' => [
                 new NavigationItem('Pazaryerleri', 'admin.marketplace.index', Permissions::MARKETPLACE_VIEW, 'store', 'admin.marketplace.'),
-                new NavigationItem('Ortak Panel', 'admin.common-panel.index', Permissions::COMMON_PANEL_VIEW, 'link'),
-                new NavigationItem('Durum merkezi', 'admin.integrations.index', Permissions::COMMON_PANEL_VIEW, 'link'),
+                new NavigationItem('Durum merkezi', 'admin.integrations.index', Permissions::INTEGRATIONS_VIEW, 'link'),
                 new NavigationItem('Ödeme entegrasyonu', 'admin.integrations.payment.index', Permissions::SETTINGS_MANAGE, 'card', 'admin.integrations.payment.'),
                 new NavigationItem('Kargo entegrasyonu', 'admin.integrations.shipping.edit', Permissions::SETTINGS_MANAGE, 'truck', 'admin.integrations.shipping.'),
                 new NavigationItem('Bildirimler', 'admin.integrations.telegram.edit', Permissions::SETTINGS_MANAGE, 'mail', 'admin.integrations.telegram.'),

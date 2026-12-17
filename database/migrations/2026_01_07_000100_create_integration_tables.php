@@ -9,34 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         /*
-         * Ortak Panel (panel.kosarvantilator.com) gonderim durumu.
-         * Kaynakta bu bilgi siparis meta'sinda dagiliktir; burada tek tabloda
-         * toplanir ki panelden "manuel tekrar gonder" yapilabilsin.
-         */
-        Schema::create('common_panel_dispatches', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
-            // pending | sent | failed | skipped
-            $table->string('status', 20)->default('pending');
-            $table->unsignedTinyInteger('attempts')->default(0);
-            $table->string('remote_id')->nullable();
-
-            // Ayni yuk tekrar gonderilmesin diye idempotency anahtari.
-            $table->string('payload_hash', 64)->nullable();
-            $table->json('payload')->nullable();
-            $table->json('response')->nullable();
-            $table->text('last_error')->nullable();
-            $table->boolean('was_dry_run')->default(false);
-
-            $table->timestamp('next_attempt_at')->nullable();
-            $table->timestamp('sent_at')->nullable();
-            $table->timestamps();
-
-            $table->unique('order_id');
-            $table->index(['status', 'next_attempt_at']);
-        });
-
-        /*
          * Tek pazaryeri servis katmani. Kaynakta ayni is uc yerde yapiliyordu
          * (api-isarud plugin, kosar-*-sync MU-pluginleri, kosar-pazaryeri).
          * Burada tek sema kullanilir; eski/cift entegrasyon birakilmaz.
@@ -173,7 +145,7 @@ return new class extends Migration
 
         Schema::create('integration_logs', function (Blueprint $table) {
             $table->id();
-            // trendyol | hepsiburada | pazarama | n11 | akakce | common_panel | paytr | nkolay | telegram
+            // trendyol | hepsiburada | pazarama | n11 | akakce | paytr | nkolay | telegram
             $table->string('channel', 40);
             $table->string('level', 10)->default('info');
             $table->string('action', 120)->nullable();
@@ -197,6 +169,5 @@ return new class extends Migration
         Schema::dropIfExists('marketplace_category_maps');
         Schema::dropIfExists('marketplace_categories');
         Schema::dropIfExists('marketplace_accounts');
-        Schema::dropIfExists('common_panel_dispatches');
     }
 };

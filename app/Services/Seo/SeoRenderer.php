@@ -181,7 +181,7 @@ class SeoRenderer
                 (string) config('kosar.seo.blog.title', $this->title(null, 'Blog')),
                 $page,
             ),
-            description: (string) config('kosar.seo.blog.description', 'Ürün seçimi, bakım ve havalandırma rehberleri.'),
+            description: (string) config('kosar.seo.blog.description', 'Ürün seçimi ve kullanım rehberleri.'),
             canonical: CanonicalUrl::absolute($page > 1 ? $base.'page/'.$page.'/' : $base),
             robots: $this->robots(null, $page > 1 || $this->hasNoindexQuery($request, ['page'])),
             ogType: 'website',
@@ -501,7 +501,7 @@ class SeoRenderer
             ['name' => 'Ana sayfa', 'url' => '/'],
             [
                 'name' => 'Ürünler',
-                'url' => (string) config('kosar.storefront.shop_url', '/urun-kategori/vantilator/'),
+                'url' => (string) config('kosar.storefront.shop_url', '/toptan/'),
             ],
         ];
 

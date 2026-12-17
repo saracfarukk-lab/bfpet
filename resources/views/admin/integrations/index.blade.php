@@ -3,7 +3,7 @@
 @section('title', 'Entegrasyonlar')
 
 @section('content')
-    <x-admin.page-intro title="Durum merkezi" meta="Ödeme, bildirim ve Ortak Panel canlı yazma durumu" />
+    <x-admin.page-intro title="Durum merkezi" meta="Ödeme ve bildirim canlı yazma durumu" />
 
     <div class="admin-metric-grid mb-6">
         <div class="admin-metric-card">
@@ -20,11 +20,6 @@
             <span class="admin-metric-card__label">Bildirim canlı</span>
             <strong class="text-base">{{ ($safety['notifications'] ?? false) ? 'Açık' : 'Kapalı' }}</strong>
             <small>Mail / Telegram</small>
-        </div>
-        <div class="admin-metric-card">
-            <span class="admin-metric-card__label">Ortak Panel canlı</span>
-            <strong class="text-base">{{ ($safety['common_panel'] ?? false) ? 'Açık' : 'Kapalı' }}</strong>
-            <small>panel.kosarvantilator.com</small>
         </div>
     </div>
 
@@ -85,13 +80,6 @@
                 {{ $telegramConfigured ? 'token/chat tanımlı' : 'token veya chat eksik' }}
             </p>
             <p class="text-xs text-ink-500">Canlı gönderim için bildirim bayrağı + ana sigorta gerekir.</p>
-        </section>
-
-        <section class="kg-card space-y-3 p-5">
-            <h2 class="text-base font-semibold">Ortak Panel</h2>
-            <p class="text-sm text-ink-600">{{ $commonPanelEnabled ? 'Etkin' : 'Kapalı' }}</p>
-            <p class="break-all text-xs text-ink-500">{{ $commonPanelEndpoint }}</p>
-            <a href="{{ route('admin.common-panel.index') }}" class="inline-flex text-sm font-medium text-brand-600 hover:underline">Ortak Panel kuyruğuna git</a>
         </section>
     </div>
 @endsection

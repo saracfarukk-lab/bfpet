@@ -24,7 +24,7 @@ class SeoRendererTest extends TestCase
     {
         $html = $this->get('/')
             ->assertOk()
-            ->assertSee('<title>Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma</title>', false)
+            ->assertSee('<title>BF Pet | Bayi Sipariş Platformu</title>', false)
             ->assertSee('Kedi ve köpekler için el yapımı oyuncak, kıyafet ve aksesuar', false)
             ->getContent();
 
@@ -76,6 +76,9 @@ class SeoRendererTest extends TestCase
             'name' => 'KSV-600 Sanayi Tipi Vantilatör',
             'slug' => 'kosar-ksv-600-sanayi-tipi-vantilator-24-ayakli',
             'sku' => 'KSV-600',
+            'faq' => [
+                ['question' => 'Teslimat ne zaman?', 'answer' => 'Stoktaki ürünler aynı gün kargoda.'],
+            ],
         ]);
 
         $html = $this->get('/urun/'.$product->slug.'/')
@@ -277,25 +280,18 @@ class SeoRendererTest extends TestCase
             ->assertDontSee('product-people-added', false);
     }
 
-    public function test_vantilator_page_canonical_points_to_the_category_pillar(): void
+    public function test_pages_and_posts_canonical_to_their_own_url(): void
     {
-        Page::factory()->create(['slug' => 'vantilator', 'title' => 'Vantilatör']);
+        Page::factory()->create(['slug' => 'kurumsal-bilgi', 'title' => 'Kurumsal']);
+        Post::factory()->create(['slug' => 'yazin-kedi-oyuncagi-rehberi', 'title' => 'Yazın kedi oyuncağı']);
 
-        $this->get('/vantilator/')
+        $this->get('/kurumsal-bilgi/')
             ->assertOk()
-            ->assertSee('https://kosargrup.com/urun-kategori/vantilator/', false);
-    }
+            ->assertSee('<link rel="canonical" href="https://kosargrup.com/kurumsal-bilgi/">', false);
 
-    public function test_pillar_blog_posts_canonical_to_their_category(): void
-    {
-        Post::factory()->create([
-            'slug' => 'en-iyi-sanayi-tipi-vantilator',
-            'title' => 'En iyi sanayi tipi vantilatör',
-        ]);
-
-        $this->get('/en-iyi-sanayi-tipi-vantilator/')
+        $this->get('/yazin-kedi-oyuncagi-rehberi/')
             ->assertOk()
-            ->assertSee('https://kosargrup.com/urun-kategori/vantilator/sanayi-tipi-vantilator/', false);
+            ->assertSee('<link rel="canonical" href="https://kosargrup.com/yazin-kedi-oyuncagi-rehberi/">', false);
     }
 
     public function test_article_schema_includes_publisher_and_modified_date(): void
@@ -313,36 +309,10 @@ class SeoRendererTest extends TestCase
             ->assertSee('"publisher":{"@id":"https://kosargrup.com/#organization"}', false);
     }
 
-    public function test_seasonal_posts_canonical_to_evergreen_targets_when_they_exist(): void
+    public function test_legacy_shop_url_redirects_to_wholesale(): void
     {
-        Post::factory()->create([
-            'slug' => 'duvar-tipi-vantilator-modelleri-rehberi-2026',
-            'title' => 'Duvar tipi rehber',
-        ]);
-        Post::factory()->create([
-            'slug' => 'yazin-duvar-tipi-vantilator-modelleri-rehberi-2026',
-            'title' => 'Yazın duvar tipi',
-        ]);
-
-        $this->get('/yazin-duvar-tipi-vantilator-modelleri-rehberi-2026/')
-            ->assertOk()
-            ->assertSee('https://kosargrup.com/duvar-tipi-vantilator-modelleri-rehberi-2026/', false);
-    }
-
-    public function test_legacy_product_and_hub_urls_redirect(): void
-    {
-        $this->get('/urun/kosar-ksv-d500-sanayi-tipi-vantilator-20-inc-duvar-tipi/')
-            ->assertRedirect('/urun/kosar-ksv-dk500-uzaktan-kumandali-sanayi-tipi-vantilator/')
-            ->assertStatus(301);
-
-        $this->get('/urun/kosar-ksv-d750-sanayi-tipi-vantilator-30-inc-duvar-tipi/')
-            ->assertRedirect('/urun/kosar-ksv-d750-sanayi-tipi-vantilator-30-duvar-tipi/');
-
-        $this->get('/sanayi-tipi-vantilator/')
-            ->assertRedirect('/urun-kategori/vantilator/sanayi-tipi-vantilator/');
-
         $this->get('/magaza/')
-            ->assertRedirect('/urun-kategori/vantilator/')
+            ->assertRedirect('/toptan/')
             ->assertStatus(301);
     }
 

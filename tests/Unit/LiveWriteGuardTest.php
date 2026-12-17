@@ -62,7 +62,7 @@ class LiveWriteGuardTest extends TestCase
     {
         $this->expectException(LiveWriteBlockedException::class);
 
-        $this->guard()->ensure(LiveWriteGuard::CHANNEL_COMMON_PANEL, 'sendOrder');
+        $this->guard()->ensure(LiveWriteGuard::CHANNEL_NOTIFICATIONS, 'sendMail');
     }
 
     public function test_run_falls_back_to_dry_run_when_channel_is_closed(): void
