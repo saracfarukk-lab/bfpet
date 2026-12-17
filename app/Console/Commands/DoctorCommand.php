@@ -82,22 +82,19 @@ class DoctorCommand extends Command
 
     private function checkWritableRoot(): void
     {
-        // Yerel klasör adı veya sunucu git repo adı (WP public_html değil).
-        $allowed = ['kosargruppanelli', 'kosargrup-laravel'];
-        $base = str_replace('\\', '/', rtrim(base_path(), '\\/'));
-        $ok = false;
-
-        foreach ($allowed as $name) {
-            if (str_ends_with($base, $name)) {
-                $ok = true;
-                break;
-            }
-        }
+        // Uygulama kökü, salt-okunur kaynak projelerden birinin içinde olmamalı.
+        /** @var list<string> $sources */
+        $sources = array_values(array_filter((array) config('kosar.isolation.read_only_paths', [])));
+        $base = $this->normalize(base_path());
+        $inside = array_filter(
+            $sources,
+            fn (string $path): bool => str_starts_with($base, $this->normalize($path)),
+        );
 
         $this->assert(
             'İzolasyon',
-            'Yazılabilir kök doğru klasör',
-            $ok,
+            'Yazılabilir kök kaynak klasörlerin dışında',
+            $inside === [],
             base_path(),
         );
     }
@@ -119,12 +116,12 @@ class DoctorCommand extends Command
             $label = basename(rtrim($path, '\\/'));
             $normalized = $this->normalize($path);
 
-            $this->assert(
-                'İzolasyon',
-                "Kaynak mevcut: {$label}",
-                is_dir($path),
-                $path,
-            );
+            // Kaynak klasör bu makinede yoksa (ör. CI veya başka geliştirici) yalnızca uyar.
+            if (is_dir($path)) {
+                $this->assert('İzolasyon', "Kaynak mevcut: {$label}", true, $path);
+            } else {
+                $this->warn2('İzolasyon', "Kaynak mevcut: {$label}", 'bulunamadı — '.$path);
+            }
 
             $this->assert(
                 'İzolasyon',

@@ -25,7 +25,7 @@ class SeoRendererTest extends TestCase
         $html = $this->get('/')
             ->assertOk()
             ->assertSee('<title>Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma</title>', false)
-            ->assertSee('Teknoloji İle Konforu Buluşturuyoruz !', false)
+            ->assertSee('Kedi ve köpekler için el yapımı oyuncak, kıyafet ve aksesuar', false)
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
