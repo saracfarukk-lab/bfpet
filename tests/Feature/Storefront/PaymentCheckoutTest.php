@@ -55,10 +55,6 @@ class PaymentCheckoutTest extends TestCase
         $this->assertTrue(
             IntegrationLog::query()->where('channel', 'mail')->where('subject_id', $order->id)->where('was_dry_run', true)->exists(),
         );
-        $this->assertDatabaseHas('common_panel_dispatches', [
-            'order_id' => $order->id,
-            'status' => 'sent',
-        ]);
         Mail::assertNothingSent();
         Http::assertNothingSent();
     }

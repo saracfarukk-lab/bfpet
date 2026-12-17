@@ -190,9 +190,6 @@ class CartCheckoutTest extends TestCase
             'channel' => 'telegram',
             'subject_id' => $order->id,
         ]);
-        $this->assertDatabaseMissing('common_panel_dispatches', [
-            'order_id' => $order->id,
-        ]);
     }
 
     public function test_checkout_is_blocked_when_stock_is_insufficient(): void

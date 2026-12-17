@@ -13,7 +13,6 @@ use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\BulkProductUpdateController;
 use App\Http\Controllers\Admin\CampaignController;
-use App\Http\Controllers\Admin\CommonPanelController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerGroupController;
@@ -292,19 +291,13 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
         |----------------------------------------------------------------------
         */
 
-        Route::middleware('can:'.Permissions::COMMON_PANEL_VIEW)->group(function (): void {
+        Route::middleware('can:'.Permissions::INTEGRATIONS_VIEW)->group(function (): void {
             Route::get('entegrasyonlar', IntegrationSettingsController::class)->name('integrations.index');
-            Route::get('ortak-panel', [CommonPanelController::class, 'index'])->name('common-panel.index');
         });
 
         Route::post('ai/slug', [AiController::class, 'slug'])->name('ai.slug');
         Route::post('ai/meta', [AiController::class, 'meta'])->name('ai.meta');
         Route::post('ai/generate', [AiController::class, 'generate'])->name('ai.generate');
-
-        Route::middleware('can:'.Permissions::COMMON_PANEL_MANAGE)->group(function (): void {
-            Route::post('ortak-panel/{dispatch}/tekrar', [CommonPanelController::class, 'retry'])->name('common-panel.retry');
-            Route::post('siparisler/{order}/ortak-panel', [CommonPanelController::class, 'sendOrder'])->name('orders.common-panel');
-        });
 
         Route::middleware('can:'.Permissions::MARKETPLACE_VIEW)->group(function (): void {
             Route::get('pazaryerleri', [MarketplaceController::class, 'index'])->name('marketplace.index');

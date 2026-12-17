@@ -208,7 +208,6 @@
                                     'allow_live_writes' => 'Ana sigorta',
                                     'payment' => 'Ödeme',
                                     'marketplace' => 'Pazaryerleri',
-                                    'common_panel' => 'Ortak Panel',
                                     'notifications' => 'Bildirimler',
                                     default => $channel,
                                 } }}

@@ -55,7 +55,6 @@ return [
         'channels' => [
             'payment' => env('KOSAR_ALLOW_PAYMENT_LIVE', false),
             'marketplace' => env('KOSAR_ALLOW_MARKETPLACE_LIVE', false),
-            'common_panel' => env('KOSAR_ALLOW_COMMON_PANEL_LIVE', false),
             'notifications' => env('KOSAR_ALLOW_NOTIFICATIONS_LIVE', false),
             'shipping' => env('KOSAR_ALLOW_SHIPPING_LIVE', false),
         ],
@@ -411,25 +410,6 @@ return [
     'pagespeed' => [
         'api_key' => env('PAGESPEED_API_KEY', ''),
         'audit_base_url' => env('PAGESPEED_AUDIT_BASE_URL', env('APP_URL', 'https://kosargrup.com')),
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Ortak Panel (panel.kosarvantilator.com)
-    |--------------------------------------------------------------------------
-    |
-    | Kaynak MU-plugin ile ayni sozlesme: POST /api/receive.php JSON.
-    | Canli HTTP KOSAR_ALLOW_COMMON_PANEL_LIVE + ana sigorta ister.
-    |
-    */
-
-    'common_panel' => [
-        'enabled' => env('KOSAR_COMMON_PANEL_ENABLED', true),
-        'endpoint' => env('COMMON_PANEL_ENDPOINT', 'https://panel.kosarvantilator.com/api/receive.php'),
-        'api_key' => env('COMMON_PANEL_API_KEY', ''),
-        'site_origin' => env('COMMON_PANEL_SITE_ORIGIN', 'kosargrup'),
-        'source' => env('COMMON_PANEL_SOURCE', 'laravel'),
-        'timeout' => 15,
     ],
 
     /*

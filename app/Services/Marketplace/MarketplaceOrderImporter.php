@@ -11,7 +11,6 @@ use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceOrder;
 use App\Models\Order;
 use App\Models\Product;
-use App\Services\CommonPanel\CommonPanelDispatcher;
 use App\Services\Notifications\OrderNotifier;
 use App\Services\Stock\StockService;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +21,6 @@ class MarketplaceOrderImporter
         private readonly MarketplaceClient $client,
         private readonly StockService $stock,
         private readonly OrderNotifier $notifier,
-        private readonly CommonPanelDispatcher $commonPanel,
     ) {}
 
     public function fetchActiveAccounts(): int
@@ -98,7 +96,6 @@ class MarketplaceOrderImporter
             $order = $this->createLocalOrder($marketplace, $remoteId, $payload);
             $this->stock->consumeForOrder($order);
             $this->notifier->notifyIfDue($order);
-            $this->commonPanel->queue($order);
 
             $record->fill([
                 'order_id' => $order->id,

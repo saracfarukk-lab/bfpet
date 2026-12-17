@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Admin;
 
-use App\Enums\DispatchStatus;
 use App\Enums\InquiryStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -14,7 +13,6 @@ use App\Enums\StockStatus;
 use App\Enums\SyncStatus;
 use App\Models\BulkQuote;
 use App\Models\Cart;
-use App\Models\CommonPanelDispatch;
 use App\Models\ContactInquiry;
 use App\Models\IntegrationLog;
 use App\Models\MarketplaceProduct;
@@ -238,22 +236,6 @@ final class ActionInbox
                     'Son 24 saatte error seviyesinde kayıt.',
                     $logErrors,
                     route('admin.marketplace.logs', ['level' => 'error']),
-                );
-            }
-        }
-
-        if ($user->hasPermission(Permissions::COMMON_PANEL_VIEW)) {
-            $dispatchFailed = CommonPanelDispatch::query()
-                ->where('status', DispatchStatus::Failed)
-                ->count();
-            if ($dispatchFailed > 0) {
-                $items[] = $this->item(
-                    'common_panel_failed',
-                    'critical',
-                    'Ortak Panel gönderim hatası',
-                    'Başarısız sipariş aktarımı.',
-                    $dispatchFailed,
-                    route('admin.common-panel.index'),
                 );
             }
         }

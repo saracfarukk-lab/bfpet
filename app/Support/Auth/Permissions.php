@@ -62,9 +62,7 @@ final class Permissions
 
     public const REDIRECTS_MANAGE = 'redirects.manage';
 
-    public const COMMON_PANEL_VIEW = 'common_panel.view';
-
-    public const COMMON_PANEL_MANAGE = 'common_panel.manage';
+    public const INTEGRATIONS_VIEW = 'integrations.view';
 
     public const MARKETPLACE_VIEW = 'marketplace.view';
 
@@ -122,8 +120,7 @@ final class Permissions
                 self::REDIRECTS_MANAGE => '301 yönlendirme yönetimi',
             ],
             'Entegrasyon' => [
-                self::COMMON_PANEL_VIEW => 'Ortak Panel durumunu görüntüleme',
-                self::COMMON_PANEL_MANAGE => 'Ortak Panel tekrar gönderme',
+                self::INTEGRATIONS_VIEW => 'Entegrasyon durum merkezini görüntüleme',
                 self::MARKETPLACE_VIEW => 'Pazaryeri durumunu görüntüleme',
                 self::MARKETPLACE_MANAGE => 'Pazaryeri gönderim ve ayarları',
             ],
