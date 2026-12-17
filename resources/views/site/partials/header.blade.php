@@ -67,6 +67,7 @@
         </nav>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
+            <a href="{{ route('wholesale') }}" class="site-header-link hidden whitespace-nowrap px-2 text-sm font-semibold md:inline-flex" data-wholesale-link>Toptan Alım</a>
             <button type="button" data-panel-open="search" class="site-header-icon" aria-label="Ürün Ara" title="Ürün Ara">
                 <svg class="h-[22px] w-[22px] lg:h-7 lg:w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3-3"/></svg>
             </button>

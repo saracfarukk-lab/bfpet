@@ -23,6 +23,7 @@ use App\Http\Controllers\Storefront\RobotsController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\TagController;
+use App\Http\Controllers\Storefront\WholesaleController;
 use Illuminate\Support\Facades\Route;
 
 $urls = config('kosar.urls');
@@ -68,6 +69,7 @@ Route::get('category/{slug}', [BlogController::class, 'category'])
     ->name('blog.categories.show');
 
 Route::get('ara', SearchController::class)->name('search');
+Route::get('toptan', WholesaleController::class)->name('wholesale');
 
 Route::get('referanslar', [ProjectReferenceController::class, 'index'])->name('project-references.index');
 Route::get('referanslar/{slug}', [ProjectReferenceController::class, 'show'])->name('project-references.show');
@@ -110,9 +112,9 @@ Route::middleware(['auth:customer', 'customer.active'])->group(function () use (
     Route::get($urls['account'], [AccountController::class, 'show'])->name('account.show');
     Route::get($urls['account'].'/siparisler', [AccountController::class, 'orders'])->name('account.orders');
     Route::get($urls['account'].'/siparisler/{number}', [AccountController::class, 'order'])->name('account.orders.show');
-    Route::post($urls['account'].'/siparisler/{number}/tekrarla', [QuickOrderController::class, 'reorder'])->name('account.orders.reorder');
-    Route::get($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'show'])->name('account.quick-order');
-    Route::post($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'store'])->name('account.quick-order.store');
+    Route::post($urls['account'].'/siparisler/{number}/tekrarla', [QuickOrderController::class, 'reorder'])->middleware('dealer.approved')->name('account.orders.reorder');
+    Route::get($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'show'])->middleware('dealer.approved')->name('account.quick-order');
+    Route::post($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'store'])->middleware('dealer.approved')->name('account.quick-order.store');
     Route::get($urls['account'].'/adresler', [AccountController::class, 'addresses'])->name('account.addresses');
     Route::post($urls['account'].'/adresler', [AccountController::class, 'storeAddress'])->name('account.addresses.store');
     Route::put($urls['account'].'/adresler/{address}', [AccountController::class, 'updateAddress'])->name('account.addresses.update');

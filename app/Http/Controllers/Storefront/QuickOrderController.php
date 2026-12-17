@@ -40,6 +40,11 @@ class QuickOrderController extends Controller
         foreach ($data['rows'] ?? [] as $row) {
             $code = trim((string) ($row['code'] ?? ''));
 
+            // Toptan liste tablosu her satırı gönderir; adet girilmeyenler atlanır.
+            if ($request->boolean('skip_empty') && (int) ($row['quantity'] ?? 0) < 1) {
+                continue;
+            }
+
             if ($code !== '') {
                 $rows[] = ['code' => $code, 'quantity' => (int) ($row['quantity'] ?? 1)];
             }
