@@ -250,6 +250,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::delete('siparisler/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
             Route::get('siparisler/{order}/kargo-etiketi', [OrderController::class, 'shippingLabel'])->name('orders.shipping-label');
             Route::post('siparisler/{order}/odeme-hatirlat', [OrderController::class, 'paymentReminder'])->name('orders.payment-reminder');
+            Route::post('siparisler/{order}/cari-tahsil', [OrderController::class, 'markOnAccountPaid'])->name('orders.on-account-paid');
             Route::put('siparisler/{order}/durum', [OrderController::class, 'updateStatus'])->name('orders.status');
             Route::post('siparisler/{order}/notlar', [OrderController::class, 'storeNote'])->name('orders.notes.store');
             Route::post('siparisler/{order}/bildirim', [OrderController::class, 'resendNotification'])->name('orders.notify');
@@ -354,6 +355,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::post('musteriler/{customer}/pazarlama', [CustomerController::class, 'toggleMarketing'])->name('customers.marketing');
             Route::put('musteriler/{customer}/not', [CustomerController::class, 'updateNote'])->name('customers.note');
             Route::put('musteriler/{customer}/gruplar', [CustomerController::class, 'syncGroups'])->name('customers.groups');
+            Route::put('musteriler/{customer}/cari-limit', [CustomerController::class, 'updateCreditLimit'])->name('customers.credit-limit');
             Route::post('musteri-gruplari', [CustomerGroupController::class, 'store'])->name('customer-groups.store');
             Route::put('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'update'])->name('customer-groups.update');
             Route::delete('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'destroy'])->name('customer-groups.destroy');

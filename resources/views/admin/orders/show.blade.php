@@ -16,6 +16,12 @@
                     <a href="{{ route('admin.returns.create', ['order_id' => $order->id]) }}" class="kg-btn-secondary">İade aç</a>
                 @endif
                 <a href="{{ route('admin.orders.shipping-label', $order) }}" class="kg-btn-secondary" target="_blank">Kargo etiketi</a>
+                @if ($order->payment_method === \App\Enums\PaymentMethod::OnAccount->value && ! $order->isPaid())
+                    <form method="POST" action="{{ route('admin.orders.on-account-paid', $order) }}" data-confirm="Cari tahsilat alındı olarak işaretlensin mi?">
+                        @csrf
+                        <button class="kg-btn-primary">Cari tahsilat alındı</button>
+                    </form>
+                @endif
                 @if ($order->status === \App\Enums\OrderStatus::Pending)
                     <form method="POST" action="{{ route('admin.orders.payment-reminder', $order) }}">
                         @csrf

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Checkout;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Exceptions\CartException;
 use App\Models\Cart;
@@ -11,6 +12,8 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Services\Cart\CartManager;
+use App\Services\Customers\CreditAccount;
+use App\Services\Orders\OrderStatusChanger;
 use App\Services\Stock\StockService;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +23,8 @@ class CheckoutService
         private readonly CartManager $carts,
         private readonly StockService $stock,
         private readonly CouponApplier $coupons,
+        private readonly CreditAccount $credit,
+        private readonly OrderStatusChanger $statuses,
     ) {}
 
     /**
@@ -33,7 +38,7 @@ class CheckoutService
             throw new CartException('Sepetiniz boş.');
         }
 
-        return DB::transaction(function () use ($cart, $payload, $customer, $ip, $userAgent): Order {
+        $order = DB::transaction(function () use ($cart, $payload, $customer, $ip, $userAgent): Order {
             $this->assertItemsStillPurchasable($cart);
             $this->carts->reprice($cart, $customer);
 
@@ -47,6 +52,10 @@ class CheckoutService
             $same = (bool) ($payload['ship_to_billing'] ?? true);
 
             $method = PaymentMethod::from((string) $payload['payment_method']);
+
+            if ($method->isOnAccount()) {
+                $this->assertCreditAvailable($customer, (float) $totals->grand);
+            }
 
             $order = Order::query()->create([
                 'number' => Order::nextNumber(),
@@ -120,6 +129,34 @@ class CheckoutService
 
             return $order->load(['items', 'customer']);
         });
+
+        if ($order->payment_method === PaymentMethod::OnAccount->value) {
+            // Cari siparis odeme beklemez: dogrudan hazirlaniyor durumuna gecer,
+            // stok dusulur ve bildirimler tetiklenir. Tahsilat sonradan isaretlenir.
+            $order = $this->statuses->change($order, OrderStatus::Processing, null, 'Cari hesaba yazıldı.');
+        }
+
+        return $order;
+    }
+
+    private function assertCreditAvailable(?Customer $customer, float $amount): void
+    {
+        if ($customer === null) {
+            throw new CartException('Cari hesaba yazmak için bayi hesabınızla giriş yapın.');
+        }
+
+        // Ayni bayinin es zamanli iki siparisinin limiti birlikte asmasini engelle.
+        $locked = Customer::query()->lockForUpdate()->find($customer->id) ?? $customer;
+
+        if (! $this->credit->hasAccount($locked)) {
+            throw new CartException('Hesabınız için cari limit tanımlı değil.');
+        }
+
+        if (! $this->credit->canCover($locked, $amount)) {
+            $available = number_format($this->credit->available($locked), 2, ',', '.');
+
+            throw new CartException("Sipariş tutarı cari limitinizi aşıyor. Kullanılabilir limit: {$available} TL.");
+        }
     }
 
     /**

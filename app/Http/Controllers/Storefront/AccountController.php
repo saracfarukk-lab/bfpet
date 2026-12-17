@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
+use App\Services\Customers\CreditAccount;
 use App\Services\Seo\SeoRenderer;
 use App\Support\Geography\TurkishCities;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,10 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
-    public function __construct(private readonly SeoRenderer $seo) {}
+    public function __construct(
+        private readonly SeoRenderer $seo,
+        private readonly CreditAccount $credit,
+    ) {}
 
     public function show(): View
     {
@@ -31,6 +35,7 @@ class AccountController extends Controller
         return view('site.account.dashboard', [
             'customer' => $customer,
             'orderCount' => $customer->orders()->count(),
+            'credit' => $this->credit->hasAccount($customer) ? $this->credit->summary($customer) : null,
             'seo' => $this->seo->utility('Hesabım', '/hesabim/'),
         ]);
     }

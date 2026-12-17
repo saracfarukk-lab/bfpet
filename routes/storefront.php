@@ -17,6 +17,7 @@ use App\Http\Controllers\Storefront\PasswordResetController;
 use App\Http\Controllers\Storefront\PaymentController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\ProjectReferenceController;
+use App\Http\Controllers\Storefront\QuickOrderController;
 use App\Http\Controllers\Storefront\QuoteController;
 use App\Http\Controllers\Storefront\RobotsController;
 use App\Http\Controllers\Storefront\SearchController;
@@ -109,6 +110,9 @@ Route::middleware(['auth:customer', 'customer.active'])->group(function () use (
     Route::get($urls['account'], [AccountController::class, 'show'])->name('account.show');
     Route::get($urls['account'].'/siparisler', [AccountController::class, 'orders'])->name('account.orders');
     Route::get($urls['account'].'/siparisler/{number}', [AccountController::class, 'order'])->name('account.orders.show');
+    Route::post($urls['account'].'/siparisler/{number}/tekrarla', [QuickOrderController::class, 'reorder'])->name('account.orders.reorder');
+    Route::get($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'show'])->name('account.quick-order');
+    Route::post($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'store'])->name('account.quick-order.store');
     Route::get($urls['account'].'/adresler', [AccountController::class, 'addresses'])->name('account.addresses');
     Route::post($urls['account'].'/adresler', [AccountController::class, 'storeAddress'])->name('account.addresses.store');
     Route::put($urls['account'].'/adresler/{address}', [AccountController::class, 'updateAddress'])->name('account.addresses.update');

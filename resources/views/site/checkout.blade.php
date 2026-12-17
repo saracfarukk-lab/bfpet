@@ -69,6 +69,15 @@
                                     @if ($method->isEft())
                                         <span class="mt-1 block text-gray-500">Havale sonrası sipariş beklemede işlenir.</span>
                                     @endif
+                                    @if ($method->isOnAccount() && $credit)
+                                        <span class="mt-1 block text-gray-500">
+                                            Kullanılabilir limit: {{ \App\Support\Storefront\Money::format($credit['available']) }}
+                                            (limit {{ \App\Support\Storefront\Money::format($credit['limit']) }})
+                                        </span>
+                                        @if ($credit['available'] < (float) $totals->grand)
+                                            <span class="mt-1 block text-red-600">Bu siparişin tutarı kullanılabilir limitinizi aşıyor.</span>
+                                        @endif
+                                    @endif
                                 </span>
                             </label>
                         @endforeach
