@@ -4,9 +4,10 @@
     $featured = $product->featuredImage();
     $gallery = $product->gallery();
     $images = collect([$featured])->filter()->concat($gallery)->unique('id')->values();
-    $price = $product->catalogPrice();
-    $compare = $product->catalogCompareAtPrice();
-    $installments = $product->catalogInstallmentCount();
+    $pricesVisible = \App\Support\Dealer\DealerAccess::canSeePrices();
+    $price = $pricesVisible ? $product->catalogPrice() : null;
+    $compare = $pricesVisible ? $product->catalogCompareAtPrice() : null;
+    $installments = $pricesVisible ? $product->catalogInstallmentCount() : null;
     $primary = $images->first();
     $home = config('kosar.storefront.home');
     $breadcrumbItems = $breadcrumbItems ?? [];
@@ -42,7 +43,7 @@
                     class="product-gallery-stage group relative mx-auto block aspect-square w-full max-w-[600px] overflow-hidden rounded-theme-base bg-gray-50 lg:mx-0"
                     aria-label="Görseli büyüt"
                 >
-                    @if ($product->discountPercentage())
+                    @if ($pricesVisible && $product->discountPercentage())
                         <span class="product-gallery-sale" aria-hidden="true">%{{ $product->discountPercentage() }}</span>
                     @endif
                     @if ($primary)
@@ -129,6 +130,9 @@
                 @endif
 
                 <div class="product-price-row mt-5">
+                    @unless ($pricesVisible)
+                        @include('site.partials.dealer-price-notice')
+                    @endunless
                     @if ($price !== null)
                         <p class="flex flex-wrap items-baseline gap-3">
                             <span class="text-3xl font-semibold tracking-tight text-gray-950">{{ \App\Support\Storefront\Money::format($price) }}</span>
@@ -163,7 +167,7 @@
                             @foreach ($product->variations->where('is_active', true) as $variation)
                                 <option value="{{ $variation->id }}">
                                     {{ $variation->label() ?: $variation->sku }}
-                                    @if ($variation->effectivePrice())
+                                    @if ($pricesVisible && $variation->effectivePrice())
                                         — {{ \App\Support\Storefront\Money::format($variation->effectivePrice()) }}
                                     @endif
                                 </option>
@@ -183,6 +187,7 @@
                     </div>
                 @endif
 
+                @if ($pricesVisible)
                 <form id="add-to-cart" method="post" action="{{ route('cart.add') }}" class="product-cart-form mt-5">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -209,6 +214,7 @@
                         <button type="submit" name="intent" value="buy" class="product-btn-buy">Hemen Al</button>
                     @endif
                 </form>
+                @endif
 
                 <div class="product-extra-link">
                     <button type="button" data-panel-open="ask" class="product-ask-btn">

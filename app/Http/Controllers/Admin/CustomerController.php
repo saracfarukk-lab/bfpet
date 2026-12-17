@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
 use App\Services\Customers\CustomerProfileBuilder;
+use App\Services\Notifications\DealerApprovalNotifier;
 use App\Support\Admin\CsvExporter;
 use App\Support\Audit\ActivityLogger;
+use App\Support\Dealer\DealerAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +23,7 @@ class CustomerController extends Controller
     public function __construct(
         private readonly ActivityLogger $logger,
         private readonly CustomerProfileBuilder $profiles,
+        private readonly DealerApprovalNotifier $dealerNotifier,
     ) {}
 
     public function index(Request $request): View
@@ -37,6 +40,7 @@ class CustomerController extends Controller
         return view('admin.customers.index', [
             'customers' => $customers,
             'groups' => CustomerGroup::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+            'pendingCount' => Customer::query()->where('approval_status', Customer::APPROVAL_PENDING)->count(),
         ]);
     }
 
@@ -50,7 +54,7 @@ class CustomerController extends Controller
 
         return CsvExporter::download(
             'musteriler-'.now()->format('Ymd-His').'.csv',
-            ['id', 'email', 'first_name', 'last_name', 'phone', 'is_active', 'accepts_marketing', 'groups', 'orders_count', 'orders_sum', 'created_at', 'last_login_at'],
+            ['id', 'email', 'first_name', 'last_name', 'phone', 'company_name', 'tax_office', 'tax_number', 'approval_status', 'is_active', 'accepts_marketing', 'groups', 'orders_count', 'orders_sum', 'created_at', 'last_login_at'],
             function (callable $write) use ($query): void {
                 $query->chunk(200, function ($customers) use ($write): void {
                     foreach ($customers as $customer) {
@@ -60,6 +64,10 @@ class CustomerController extends Controller
                             $customer->first_name,
                             $customer->last_name,
                             $customer->phone,
+                            $customer->company_name,
+                            $customer->tax_office,
+                            $customer->tax_number,
+                            $customer->approval_status,
                             $customer->is_active ? '1' : '0',
                             $customer->accepts_marketing ? '1' : '0',
                             $customer->groups->pluck('name')->implode('|'),
@@ -85,9 +93,15 @@ class CustomerController extends Controller
                     $q->where('email', 'like', "%{$term}%")
                         ->orWhere('first_name', 'like', "%{$term}%")
                         ->orWhere('last_name', 'like', "%{$term}%")
-                        ->orWhere('phone', 'like', "%{$term}%");
+                        ->orWhere('phone', 'like', "%{$term}%")
+                        ->orWhere('company_name', 'like', "%{$term}%")
+                        ->orWhere('tax_number', 'like', "%{$term}%");
                 });
             })
+            ->when(
+                in_array($request->string('approval')->value(), array_keys(Customer::APPROVAL_LABELS), true),
+                fn (Builder $q) => $q->where('approval_status', $request->string('approval')->value()),
+            )
             ->when($request->filled('active'), fn (Builder $q) => $q->where('is_active', $request->boolean('active')))
             ->when($request->filled('group'), fn (Builder $q) => $q->whereHas(
                 'groups',
@@ -172,5 +186,54 @@ class CustomerController extends Controller
         );
 
         return back()->with('status', $customer->accepts_marketing ? 'Pazarlama izni verildi.' : 'Pazarlama izni kapatıldı.');
+    }
+
+    public function approve(Request $request, Customer $customer): RedirectResponse
+    {
+        if ($customer->isApproved()) {
+            return back()->with('status', 'Bayi hesabı zaten onaylı.');
+        }
+
+        $customer->forceFill([
+            'approval_status' => Customer::APPROVAL_APPROVED,
+            'approved_at' => now(),
+            'approved_by' => $request->user()?->getKey(),
+            'is_active' => true,
+        ])->save();
+
+        $customer->groups()->syncWithoutDetaching([DealerAccess::dealerGroup()->getKey()]);
+
+        $this->logger->log(
+            'customer.dealer_approved',
+            "Bayi onaylandı: {$customer->email}",
+            $customer,
+        );
+
+        $this->dealerNotifier->approved($customer);
+
+        return back()->with('status', 'Bayi hesabı onaylandı.');
+    }
+
+    public function reject(Customer $customer): RedirectResponse
+    {
+        $customer->forceFill([
+            'approval_status' => Customer::APPROVAL_REJECTED,
+            'approved_at' => null,
+            'approved_by' => null,
+        ])->save();
+
+        $dealerGroup = CustomerGroup::query()->where('slug', config('kosar.dealer.group_slug', 'bayi'))->first();
+
+        if ($dealerGroup !== null) {
+            $customer->groups()->detach($dealerGroup->getKey());
+        }
+
+        $this->logger->log(
+            'customer.dealer_rejected',
+            "Bayi başvurusu reddedildi: {$customer->email}",
+            $customer,
+        );
+
+        return back()->with('status', 'Bayi başvurusu reddedildi.');
     }
 }

@@ -20,12 +20,26 @@
                     @endforeach
                 </select>
             </div>
+            <div>
+                <label class="kg-label text-xs">Bayi onayı</label>
+                <select name="approval" class="kg-field">
+                    <option value="">Tümü</option>
+                    @foreach (\App\Models\Customer::APPROVAL_LABELS as $value => $label)
+                        <option value="{{ $value }}" @selected(request('approval') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <button type="submit" class="kg-btn-secondary">Ara</button>
-            @if (request()->filled('q') || request()->filled('group'))
+            @if (request()->filled('q') || request()->filled('group') || request()->filled('approval'))
                 <a href="{{ route('admin.customers.index') }}" class="pb-2 text-sm text-ink-500 hover:underline">Temizle</a>
             @endif
         </form>
         <div class="admin-toolbar__actions">
+            @if ($pendingCount > 0)
+                <a href="{{ route('admin.customers.index', ['approval' => 'pending']) }}" class="kg-btn-primary">
+                    Onay bekleyen bayiler ({{ $pendingCount }})
+                </a>
+            @endif
             @can(\App\Support\Auth\Permissions::CUSTOMERS_VIEW)
                 <a href="{{ route('admin.customer-groups.index') }}" class="kg-btn-secondary">Gruplar</a>
                 <a href="{{ route('admin.customers.export', request()->query()) }}" class="kg-btn-secondary">CSV dışa aktar</a>
@@ -38,6 +52,7 @@
             <thead>
                 <tr>
                     <th>Müşteri</th>
+                    <th>Firma</th>
                     <th>E-posta</th>
                     <th>Grup</th>
                     <th>Sipariş</th>
@@ -49,6 +64,12 @@
                 @forelse ($customers as $customer)
                     <tr>
                         <td class="font-medium text-ink-900">{{ $customer->fullName() }}</td>
+                        <td class="text-ink-600">
+                            {{ $customer->company_name ?: '—' }}
+                            @if ($customer->tax_number)
+                                <span class="block text-xs text-ink-400">{{ $customer->tax_office }} · {{ $customer->tax_number }}</span>
+                            @endif
+                        </td>
                         <td class="text-ink-600">{{ $customer->email }}</td>
                         <td>
                             <div class="flex flex-wrap gap-1">
@@ -68,13 +89,20 @@
                             ])>
                                 {{ $customer->is_active ? 'Aktif' : 'Pasif' }}
                             </span>
+                            @unless ($customer->isApproved())
+                                <span @class([
+                                    'kg-badge',
+                                    'bg-amber-100 text-amber-800' => $customer->isPendingApproval(),
+                                    'bg-red-100 text-red-700' => $customer->isRejected(),
+                                ])>{{ $customer->approvalLabel() }}</span>
+                            @endunless
                         </td>
                         <td class="text-right">
                             <a href="{{ route('admin.customers.show', $customer) }}" class="kg-btn-ghost px-2 py-1 text-xs">Aç</a>
                         </td>
                     </tr>
                 @empty
-                    <x-admin.empty-row colspan="6" title="Müşteri yok" description="Filtreleri temizleyin veya yeni sipariş bekleyin.">
+                    <x-admin.empty-row colspan="7" title="Müşteri yok" description="Filtreleri temizleyin veya yeni sipariş bekleyin.">
                         @if (request()->filled('q') || request()->filled('group'))
                             <a href="{{ route('admin.customers.index') }}" class="kg-btn-secondary">Filtreleri temizle</a>
                         @endif

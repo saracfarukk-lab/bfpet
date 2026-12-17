@@ -71,15 +71,18 @@ Route::get('ara', SearchController::class)->name('search');
 Route::get('referanslar', [ProjectReferenceController::class, 'index'])->name('project-references.index');
 Route::get('referanslar/{slug}', [ProjectReferenceController::class, 'show'])->name('project-references.show');
 
-Route::get($urls['cart'], [CartController::class, 'show'])->name('cart.show');
-Route::post($urls['cart'].'/ekle', [CartController::class, 'add'])->name('cart.add');
-Route::post($urls['cart'].'/guncelle', [CartController::class, 'update'])->name('cart.update');
-Route::post($urls['cart'].'/sil', [CartController::class, 'remove'])->name('cart.remove');
-Route::post($urls['cart'].'/kupon', [CartController::class, 'coupon'])->name('cart.coupon');
-Route::delete($urls['cart'].'/kupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+// Bayi modunda sepet ve odeme yalnizca onayli bayiye acik (kapaliysa middleware gecirir).
+Route::middleware('dealer.approved')->group(function () use ($urls): void {
+    Route::get($urls['cart'], [CartController::class, 'show'])->name('cart.show');
+    Route::post($urls['cart'].'/ekle', [CartController::class, 'add'])->name('cart.add');
+    Route::post($urls['cart'].'/guncelle', [CartController::class, 'update'])->name('cart.update');
+    Route::post($urls['cart'].'/sil', [CartController::class, 'remove'])->name('cart.remove');
+    Route::post($urls['cart'].'/kupon', [CartController::class, 'coupon'])->name('cart.coupon');
+    Route::delete($urls['cart'].'/kupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+    Route::get($urls['checkout'], [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post($urls['checkout'], [CheckoutController::class, 'store'])->name('checkout.store');
+});
 
-Route::get($urls['checkout'], [CheckoutController::class, 'show'])->name('checkout.show');
-Route::post($urls['checkout'], [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get($urls['checkout'].'/alindi', [CheckoutController::class, 'thanks'])->name('checkout.thanks');
 // N Kolay failUrl bazen POST ile döner; GET ile aynı ekranı göster.
 Route::match(['get', 'post'], $urls['checkout'].'/pay/{order:number}', [PaymentController::class, 'pay'])

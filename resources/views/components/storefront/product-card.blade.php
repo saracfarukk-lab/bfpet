@@ -1,10 +1,11 @@
 @php
     /** @var \App\Models\Product $product */
     $image = $product->featuredImage();
-    $price = $product->catalogPrice();
-    $compare = $product->catalogCompareAtPrice();
-    $discount = $product->discountPercentage();
-    $installments = $product->catalogInstallmentCount();
+    $pricesVisible = \App\Support\Dealer\DealerAccess::canSeePrices();
+    $price = $pricesVisible ? $product->catalogPrice() : null;
+    $compare = $pricesVisible ? $product->catalogCompareAtPrice() : null;
+    $discount = $pricesVisible ? $product->discountPercentage() : null;
+    $installments = $pricesVisible ? $product->catalogInstallmentCount() : null;
     $cardSizes = ['fynode-woo-product', 'woocommerce_single', 'medium', 'woocommerce_thumbnail'];
 @endphp
 <article class="product-card group flex h-full flex-col">
@@ -44,7 +45,9 @@
             <a href="{{ $product->url() }}" class="hover:underline">{{ $product->name }}</a>
         </h3>
         <div class="mt-auto pt-3">
-            @if ($price !== null)
+            @if (! $pricesVisible)
+                <p class="text-sm text-gray-500">Fiyat için bayi girişi yapın</p>
+            @elseif ($price !== null)
                 <p class="flex flex-wrap items-baseline gap-2">
                     @if ($compare)
                         <span class="text-sm text-gray-400 line-through">{{ \App\Support\Storefront\Money::format($compare) }}</span>
@@ -59,7 +62,7 @@
                     Peşin fiyatına {{ $installments }} × {{ \App\Support\Storefront\Money::format($price / $installments) }}
                 </p>
             @endif
-            @if ($product->isPurchasable() && ! $product->type->hasVariations())
+            @if ($pricesVisible && $product->isPurchasable() && ! $product->type->hasVariations())
                 <form method="post" action="{{ route('cart.add') }}" class="mt-3">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">

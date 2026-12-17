@@ -5,6 +5,9 @@
         'price-asc' => 'Fiyata göre sırala: Düşükten yükseğe',
         'price-desc' => 'Fiyata göre sırala: Yüksekten düşüğe',
     ];
+    if (! \App\Support\Dealer\DealerAccess::canSeePrices()) {
+        unset($options['price-asc'], $options['price-desc']);
+    }
     $filter = $filter ?? \App\Support\Storefront\CatalogFilter::fromRequest(request());
 @endphp
 <form method="get" class="flex flex-wrap items-center gap-2">
