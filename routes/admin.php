@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CommonPanelController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerGroupController;
+use App\Http\Controllers\Admin\CustomerGroupPriceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\HomeBannerController;
@@ -342,6 +343,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::get('musteriler', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('musteriler/disa-aktar', [CustomerController::class, 'export'])->name('customers.export');
             Route::get('musteri-gruplari', [CustomerGroupController::class, 'index'])->name('customer-groups.index');
+            Route::get('musteri-gruplari/{customerGroup}/fiyatlar', [CustomerGroupPriceController::class, 'index'])->name('customer-groups.prices.index');
             Route::get('musteriler/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         });
 
@@ -355,6 +357,8 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::post('musteri-gruplari', [CustomerGroupController::class, 'store'])->name('customer-groups.store');
             Route::put('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'update'])->name('customer-groups.update');
             Route::delete('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'destroy'])->name('customer-groups.destroy');
+            Route::post('musteri-gruplari/{customerGroup}/fiyatlar', [CustomerGroupPriceController::class, 'store'])->name('customer-groups.prices.store');
+            Route::delete('musteri-gruplari/{customerGroup}/fiyatlar/{price}', [CustomerGroupPriceController::class, 'destroy'])->scopeBindings()->name('customer-groups.prices.destroy');
         });
 
         Route::middleware('can:'.Permissions::REVIEWS_MANAGE)->group(function (): void {

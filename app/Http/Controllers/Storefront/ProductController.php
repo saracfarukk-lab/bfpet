@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Services\Installments\InstallmentTable;
+use App\Services\Pricing\DealerPricing;
 use App\Services\Seo\ProductFaqGenerator;
 use App\Services\Seo\SeoRenderer;
 use App\Support\Dealer\DealerAccess;
@@ -50,7 +51,7 @@ class ProductController extends Controller
                 ->get();
 
         $pricesVisible = DealerAccess::canSeePrices();
-        $price = (float) ($product->catalogPrice() ?? 0);
+        $price = $pricesVisible ? (float) (app(DealerPricing::class)->catalogPrice($product) ?? 0) : 0.0;
         $primaryCategory = $product->categories
             ->sortByDesc(fn ($category) => strlen((string) $category->path))
             ->first();

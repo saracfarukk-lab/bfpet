@@ -2,9 +2,13 @@
     /** @var \App\Models\Product $product */
     $image = $product->featuredImage();
     $pricesVisible = \App\Support\Dealer\DealerAccess::canSeePrices();
-    $price = $pricesVisible ? $product->catalogPrice() : null;
-    $compare = $pricesVisible ? $product->catalogCompareAtPrice() : null;
-    $discount = $pricesVisible ? $product->discountPercentage() : null;
+    $pricing = app(\App\Services\Pricing\DealerPricing::class);
+    $isDealer = $pricesVisible && $pricing->groupsFor($pricing->currentCustomer())->isNotEmpty();
+    $price = $pricesVisible ? $pricing->catalogPrice($product) : null;
+    $compare = $pricesVisible ? $pricing->catalogCompareAtPrice($product) : null;
+    $discount = ! $pricesVisible ? null : ($isDealer
+        ? ($compare && $price !== null && $compare > 0 ? (int) round((1 - $price / $compare) * 100) : null)
+        : $product->discountPercentage());
     $installments = $pricesVisible ? $product->catalogInstallmentCount() : null;
     $cardSizes = ['fynode-woo-product', 'woocommerce_single', 'medium', 'woocommerce_thumbnail'];
 @endphp

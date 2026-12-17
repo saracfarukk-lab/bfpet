@@ -5,8 +5,10 @@
     $gallery = $product->gallery();
     $images = collect([$featured])->filter()->concat($gallery)->unique('id')->values();
     $pricesVisible = \App\Support\Dealer\DealerAccess::canSeePrices();
-    $price = $pricesVisible ? $product->catalogPrice() : null;
-    $compare = $pricesVisible ? $product->catalogCompareAtPrice() : null;
+    $pricing = app(\App\Services\Pricing\DealerPricing::class);
+    $isDealer = $pricesVisible && $pricing->groupsFor($pricing->currentCustomer())->isNotEmpty();
+    $price = $pricesVisible ? $pricing->catalogPrice($product) : null;
+    $compare = $pricesVisible ? $pricing->catalogCompareAtPrice($product) : null;
     $installments = $pricesVisible ? $product->catalogInstallmentCount() : null;
     $primary = $images->first();
     $home = config('kosar.storefront.home');
@@ -139,6 +141,9 @@
                             @if ($compare)
                                 <span class="text-lg text-gray-400 line-through">{{ \App\Support\Storefront\Money::format($compare) }}</span>
                             @endif
+                            @if ($isDealer && $compare)
+                                <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">Bayi fiyatı</span>
+                            @endif
                         </p>
                     @endif
                     <span @class([
@@ -168,7 +173,7 @@
                                 <option value="{{ $variation->id }}">
                                     {{ $variation->label() ?: $variation->sku }}
                                     @if ($pricesVisible && $variation->effectivePrice())
-                                        — {{ \App\Support\Storefront\Money::format($variation->effectivePrice()) }}
+                                        — {{ \App\Support\Storefront\Money::format($pricing->unitPrice($product, $variation)) }}
                                     @endif
                                 </option>
                             @endforeach
