@@ -3,10 +3,11 @@
     'heading' => null,
     'kicker' => null,
     'intro' => null,
+    'anchor' => null,
 ])
 
 @if ($products->isNotEmpty())
-    <section class="sf-wrap py-10 lg:py-14" data-carousel>
+    <section @if ($anchor) id="{{ $anchor }}" @endif class="sf-wrap py-10 lg:py-14" data-carousel>
         <div class="mb-6 flex items-end justify-between gap-4">
             <div>
                 @if ($kicker)

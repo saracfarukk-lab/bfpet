@@ -225,6 +225,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Bayi (B2B) modu
+    |--------------------------------------------------------------------------
+    |
+    | Acikken: yeni kayitlar firma bilgisiyle "onay bekliyor" acilir, fiyat,
+    | sepet ve odeme yalnizca yonetici onayli bayiye acilir. Kapaliyken eski
+    | perakende davranisi gecerlidir.
+    |
+    */
+
+    'dealer' => [
+        'enabled' => (bool) env('B2B_DEALER_MODE', true),
+        'group_slug' => 'bayi',
+        'group_name' => 'Bayi',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Toplu alim teklifi
     |--------------------------------------------------------------------------
     */
@@ -331,6 +348,10 @@ return [
             'nkolay' => [
                 'enabled' => env('NKOLAY_ENABLED', false),
                 'title' => env('NKOLAY_TITLE', 'Kredi kartı'),
+            ],
+            'on_account' => [
+                'enabled' => env('KOSAR_ON_ACCOUNT_ENABLED', true),
+                'title' => 'Cari hesaba yaz',
             ],
         ],
 

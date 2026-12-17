@@ -11,6 +11,7 @@ use App\Http\Requests\Storefront\CheckoutRequest;
 use App\Models\Order;
 use App\Services\Cart\CartManager;
 use App\Services\Checkout\CheckoutService;
+use App\Services\Customers\CreditAccount;
 use App\Services\Installments\InstallmentTable;
 use App\Services\Seo\SeoRenderer;
 use App\Support\Geography\TurkishCities;
@@ -25,6 +26,7 @@ class CheckoutController extends Controller
         private readonly CartManager $carts,
         private readonly CheckoutService $checkout,
         private readonly InstallmentTable $installments,
+        private readonly CreditAccount $credit,
     ) {}
 
     public function show(): View|RedirectResponse
@@ -42,7 +44,8 @@ class CheckoutController extends Controller
             'cart' => $cart,
             'totals' => $totals,
             'installmentRows' => $this->installments->rows($totals->grand),
-            'paymentMethods' => PaymentMethod::enabled(),
+            'paymentMethods' => PaymentMethod::availableFor($customer),
+            'credit' => $customer !== null && $this->credit->hasAccount($customer) ? $this->credit->summary($customer) : null,
             'customer' => $customer,
             'billing' => $customer?->defaultAddress('billing')?->toSnapshot()
                 ?? $customer?->defaultAddress('shipping')?->toSnapshot()
@@ -74,6 +77,10 @@ class CheckoutController extends Controller
         }
 
         $request->session()->put('checkout.order_id', $order->id);
+
+        if ($order->payment_method === PaymentMethod::OnAccount->value) {
+            return redirect()->route('checkout.thanks');
+        }
 
         return redirect()->route('checkout.pay', $order);
     }

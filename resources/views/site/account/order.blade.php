@@ -6,6 +6,16 @@
         @include('site.account._nav')
         <p class="text-sm text-gray-500">{{ $order->status->label() }} · {{ $order->placed_at?->format('d.m.Y H:i') }}</p>
         <p class="mt-1 text-sm text-gray-500">{{ $order->payment_method_title }} · {{ $order->shipping_method_title }}</p>
+        @include('site.partials.quick-order-errors')
+        <form method="POST" action="{{ route('account.orders.reorder', $order->number) }}" class="mt-4">
+            @csrf
+            <button type="submit" class="sf-btn-secondary">Bu siparişi tekrarla</button>
+        </form>
+        @if ($order->payment_method === \App\Enums\PaymentMethod::OnAccount->value)
+            <p class="mt-2 text-sm {{ $order->isPaid() ? 'text-emerald-700' : 'text-amber-700' }}">
+                {{ $order->isPaid() ? 'Cari tahsilat alındı.' : 'Cari hesaba yazıldı, tahsilat bekleniyor.' }}
+            </p>
+        @endif
 
         <ul class="mt-6 divide-y divide-gray-100 border-y border-gray-100">
             @foreach ($order->items as $item)

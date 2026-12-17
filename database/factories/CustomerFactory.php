@@ -43,6 +43,16 @@ class CustomerFactory extends Factory
         ]);
     }
 
+    public function pendingDealer(): static
+    {
+        return $this->state([
+            'company_name' => 'Örnek Pet Ltd. Şti.',
+            'tax_office' => 'Kadıköy',
+            'tax_number' => '1234567890',
+            'approval_status' => Customer::APPROVAL_PENDING,
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);

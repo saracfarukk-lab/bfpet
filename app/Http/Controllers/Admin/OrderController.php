@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderNote;
 use App\Models\Product;
 use App\Models\Shipment;
 use App\Services\Notifications\OrderMailService;
@@ -347,6 +348,30 @@ class OrderController extends Controller
             : 'Ödeme hatırlatması gönderildi.';
 
         return back()->with('status', $message);
+    }
+
+    public function markOnAccountPaid(Request $request, Order $order): RedirectResponse
+    {
+        if ($order->payment_method !== PaymentMethod::OnAccount->value) {
+            return back()->withErrors(['order' => 'Bu sipariş cari hesaba yazılmamış.']);
+        }
+
+        if ($order->isPaid()) {
+            return back()->with('status', 'Bu siparişin tahsilatı zaten işaretli.');
+        }
+
+        $order->update(['paid_at' => now()]);
+
+        OrderNote::query()->create([
+            'order_id' => $order->id,
+            'user_id' => $request->user()?->id,
+            'body' => 'Cari tahsilat alındı olarak işaretlendi.',
+            'is_customer_visible' => false,
+        ]);
+
+        $this->logger->log('order.on_account_paid', "Cari tahsilat işaretlendi: {$order->number}", $order);
+
+        return back()->with('status', 'Cari tahsilat işaretlendi, tutar bayinin limitine geri eklendi.');
     }
 
     public function shippingLabel(Order $order): View

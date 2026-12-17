@@ -41,16 +41,17 @@
                     </div>
                 </section>
 
+                @php($corporateDefault = filled($customer?->company_name) && filled($customer?->tax_number))
                 <section>
                     <h2 class="text-lg font-medium">Kurumsal fatura</h2>
                     <label class="mt-3 flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="is_corporate" value="1" data-reveal="corporate-fields" @checked(old('is_corporate'))>
+                        <input type="checkbox" name="is_corporate" value="1" data-reveal="corporate-fields" @checked(old('is_corporate', $corporateDefault))>
                         Kurumsal fatura istiyorum
                     </label>
-                    <div id="corporate-fields" class="mt-4 grid gap-4 sm:grid-cols-2" @unless(old('is_corporate')) hidden @endunless>
-                        <input name="company_title" value="{{ old('company_title') }}" class="sf-field" placeholder="Firma unvanı">
-                        <input name="tax_office" value="{{ old('tax_office') }}" class="sf-field" placeholder="Vergi dairesi">
-                        <input name="tax_number" value="{{ old('tax_number') }}" class="sf-field" placeholder="Vergi no">
+                    <div id="corporate-fields" class="mt-4 grid gap-4 sm:grid-cols-2" @unless(old('is_corporate', $corporateDefault)) hidden @endunless>
+                        <input name="company_title" value="{{ old('company_title', $customer?->company_name) }}" class="sf-field" placeholder="Firma unvanı">
+                        <input name="tax_office" value="{{ old('tax_office', $customer?->tax_office) }}" class="sf-field" placeholder="Vergi dairesi">
+                        <input name="tax_number" value="{{ old('tax_number', $customer?->tax_number) }}" class="sf-field" placeholder="Vergi no">
                         <input name="invoice_address" value="{{ old('invoice_address') }}" class="sf-field sm:col-span-2" placeholder="Fatura adresi">
                         @error('company_title')<p class="text-sm text-red-600 sm:col-span-2">{{ $message }}</p>@enderror
                     </div>
@@ -67,6 +68,15 @@
                                     <span class="font-medium">{{ $method->title() }}</span>
                                     @if ($method->isEft())
                                         <span class="mt-1 block text-gray-500">Havale sonrası sipariş beklemede işlenir.</span>
+                                    @endif
+                                    @if ($method->isOnAccount() && $credit)
+                                        <span class="mt-1 block text-gray-500">
+                                            Kullanılabilir limit: {{ \App\Support\Storefront\Money::format($credit['available']) }}
+                                            (limit {{ \App\Support\Storefront\Money::format($credit['limit']) }})
+                                        </span>
+                                        @if ($credit['available'] < (float) $totals->grand)
+                                            <span class="mt-1 block text-red-600">Bu siparişin tutarı kullanılabilir limitinizi aşıyor.</span>
+                                        @endif
                                     @endif
                                 </span>
                             </label>

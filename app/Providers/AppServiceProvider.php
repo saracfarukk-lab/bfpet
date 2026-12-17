@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Pricing\DealerPricing;
 use App\Support\Auth\Permissions;
+use App\Support\Dealer\DealerAccess;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -14,12 +17,16 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // İstek başına tek örnek: grup/özel fiyat önbelleği liste sayfalarında paylaşılır.
+        $this->app->scoped(DealerPricing::class);
     }
 
     public function boot(): void
     {
         $this->registerPermissionGates();
+
+        // @pricesVisible ... @else ... @endpricesVisible
+        Blade::if('pricesVisible', fn (): bool => DealerAccess::canSeePrices());
 
         if ($this->app->environment('production')) {
             URL::forceScheme('https');

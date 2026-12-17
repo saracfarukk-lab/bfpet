@@ -17,11 +17,13 @@ use App\Http\Controllers\Storefront\PasswordResetController;
 use App\Http\Controllers\Storefront\PaymentController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\ProjectReferenceController;
+use App\Http\Controllers\Storefront\QuickOrderController;
 use App\Http\Controllers\Storefront\QuoteController;
 use App\Http\Controllers\Storefront\RobotsController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\TagController;
+use App\Http\Controllers\Storefront\WholesaleController;
 use Illuminate\Support\Facades\Route;
 
 $urls = config('kosar.urls');
@@ -67,19 +69,23 @@ Route::get('category/{slug}', [BlogController::class, 'category'])
     ->name('blog.categories.show');
 
 Route::get('ara', SearchController::class)->name('search');
+Route::get('toptan', WholesaleController::class)->name('wholesale');
 
 Route::get('referanslar', [ProjectReferenceController::class, 'index'])->name('project-references.index');
 Route::get('referanslar/{slug}', [ProjectReferenceController::class, 'show'])->name('project-references.show');
 
-Route::get($urls['cart'], [CartController::class, 'show'])->name('cart.show');
-Route::post($urls['cart'].'/ekle', [CartController::class, 'add'])->name('cart.add');
-Route::post($urls['cart'].'/guncelle', [CartController::class, 'update'])->name('cart.update');
-Route::post($urls['cart'].'/sil', [CartController::class, 'remove'])->name('cart.remove');
-Route::post($urls['cart'].'/kupon', [CartController::class, 'coupon'])->name('cart.coupon');
-Route::delete($urls['cart'].'/kupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+// Bayi modunda sepet ve odeme yalnizca onayli bayiye acik (kapaliysa middleware gecirir).
+Route::middleware('dealer.approved')->group(function () use ($urls): void {
+    Route::get($urls['cart'], [CartController::class, 'show'])->name('cart.show');
+    Route::post($urls['cart'].'/ekle', [CartController::class, 'add'])->name('cart.add');
+    Route::post($urls['cart'].'/guncelle', [CartController::class, 'update'])->name('cart.update');
+    Route::post($urls['cart'].'/sil', [CartController::class, 'remove'])->name('cart.remove');
+    Route::post($urls['cart'].'/kupon', [CartController::class, 'coupon'])->name('cart.coupon');
+    Route::delete($urls['cart'].'/kupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+    Route::get($urls['checkout'], [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post($urls['checkout'], [CheckoutController::class, 'store'])->name('checkout.store');
+});
 
-Route::get($urls['checkout'], [CheckoutController::class, 'show'])->name('checkout.show');
-Route::post($urls['checkout'], [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get($urls['checkout'].'/alindi', [CheckoutController::class, 'thanks'])->name('checkout.thanks');
 // N Kolay failUrl bazen POST ile döner; GET ile aynı ekranı göster.
 Route::match(['get', 'post'], $urls['checkout'].'/pay/{order:number}', [PaymentController::class, 'pay'])
@@ -106,6 +112,9 @@ Route::middleware(['auth:customer', 'customer.active'])->group(function () use (
     Route::get($urls['account'], [AccountController::class, 'show'])->name('account.show');
     Route::get($urls['account'].'/siparisler', [AccountController::class, 'orders'])->name('account.orders');
     Route::get($urls['account'].'/siparisler/{number}', [AccountController::class, 'order'])->name('account.orders.show');
+    Route::post($urls['account'].'/siparisler/{number}/tekrarla', [QuickOrderController::class, 'reorder'])->middleware('dealer.approved')->name('account.orders.reorder');
+    Route::get($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'show'])->middleware('dealer.approved')->name('account.quick-order');
+    Route::post($urls['account'].'/hizli-siparis', [QuickOrderController::class, 'store'])->middleware('dealer.approved')->name('account.quick-order.store');
     Route::get($urls['account'].'/adresler', [AccountController::class, 'addresses'])->name('account.addresses');
     Route::post($urls['account'].'/adresler', [AccountController::class, 'storeAddress'])->name('account.addresses.store');
     Route::put($urls['account'].'/adresler/{address}', [AccountController::class, 'updateAddress'])->name('account.addresses.update');

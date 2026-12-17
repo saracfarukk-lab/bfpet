@@ -4,6 +4,8 @@
     <div class="sf-wrap cart-page py-8 lg:py-10">
         <h1 class="text-2xl font-medium text-gray-950 lg:text-3xl">Sepetiniz</h1>
 
+        @include('site.partials.quick-order-errors')
+
         @if ($errors->has('cart'))
             <p class="mt-4 rounded-theme-base bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first('cart') }}</p>
         @endif

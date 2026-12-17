@@ -48,6 +48,7 @@
         'products' => $newProducts,
         'heading' => $listings['arrivals']['title'] ?? 'Yeni Gelenler',
         'moreUrl' => $listings['arrivals']['path'] ?? '/yeni-gelenler/',
+        'anchor' => 'yeni-gelenler',
     ])
 
     @include('site.partials.product-rail', [
@@ -73,6 +74,7 @@
         'products' => $saleProducts,
         'heading' => $listings['campaigns']['title'] ?? 'Kampanyalar',
         'moreUrl' => $listings['campaigns']['path'] ?? '/kampanyalar/',
+        'anchor' => 'kampanyalar',
     ])
 
     <div class="sf-wrap pb-10">

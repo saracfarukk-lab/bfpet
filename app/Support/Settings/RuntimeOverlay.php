@@ -98,11 +98,16 @@ final class RuntimeOverlay
             'home_remote_heading' => 'kosar.storefront.home.remote_heading',
             'home_usp' => 'kosar.storefront.home.usp',
             'home_consult' => 'kosar.storefront.home.consult',
+            'home_lupox_heading' => 'bfpet.b2c.brands.lupox.heading',
+            'home_mynx_heading' => 'bfpet.b2c.brands.mynx.heading',
+            'home_arrivals_title' => 'bfpet.b2c.listings.arrivals.title',
+            'home_bestsellers_title' => 'bfpet.b2c.listings.bestsellers.title',
+            'home_campaigns_title' => 'bfpet.b2c.listings.campaigns.title',
         ];
 
         foreach ($stringMaps as $key => $configKey) {
             $saved = $this->settings->get('storefront', $key);
-            if ($saved !== null) {
+            if ($saved !== null && $saved !== '') {
                 config([$configKey => $saved]);
             }
         }

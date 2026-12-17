@@ -22,7 +22,7 @@ class CustomerGroupController extends Controller
 
         return view('admin.customer-groups.index', [
             'groups' => CustomerGroup::query()
-                ->withCount('customers')
+                ->withCount(['customers', 'prices'])
                 ->orderBy('position')
                 ->orderBy('name')
                 ->get(),
@@ -76,6 +76,7 @@ class CustomerGroupController extends Controller
             'badge_color' => ['required', Rule::in(array_keys($this->colors()))],
             'is_active' => ['sometimes', 'boolean'],
             'position' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'discount_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
 
         $data['slug'] = filled($data['slug'] ?? null)
@@ -83,6 +84,7 @@ class CustomerGroupController extends Controller
             : CustomerGroup::makeSlug($data['name'], $group?->id);
         $data['is_active'] = $request->boolean('is_active', true);
         $data['position'] = (int) ($data['position'] ?? 0);
+        $data['discount_rate'] = round((float) ($data['discount_rate'] ?? 0), 2);
 
         return $data;
     }

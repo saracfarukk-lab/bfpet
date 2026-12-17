@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentException;
 use App\Http\Controllers\Controller;
@@ -37,7 +38,7 @@ class PaymentController extends Controller
     {
         $this->authorizeCheckoutOrder($request, $order);
 
-        if ($order->isPaid()) {
+        if ($order->isPaid() || $order->payment_method === PaymentMethod::OnAccount->value) {
             $request->session()->put('checkout.order_id', $order->id);
 
             return redirect()->route('checkout.thanks');

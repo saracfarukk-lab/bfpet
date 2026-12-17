@@ -24,7 +24,7 @@ class CustomerGroupTest extends TestCase
             ->get(route('admin.customer-groups.index'))
             ->assertOk()
             ->assertSee('VIP', false)
-            ->assertSee('B2B', false);
+            ->assertSee('Bayi', false);
 
         $vip = CustomerGroup::query()->where('slug', 'vip')->firstOrFail();
 

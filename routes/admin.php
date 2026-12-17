@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CommonPanelController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerGroupController;
+use App\Http\Controllers\Admin\CustomerGroupPriceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\HomeBannerController;
@@ -26,8 +27,8 @@ use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\NewsletterController;
-use App\Http\Controllers\Admin\OrderReturnController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderReturnController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentIntegrationController;
@@ -249,6 +250,7 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::delete('siparisler/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
             Route::get('siparisler/{order}/kargo-etiketi', [OrderController::class, 'shippingLabel'])->name('orders.shipping-label');
             Route::post('siparisler/{order}/odeme-hatirlat', [OrderController::class, 'paymentReminder'])->name('orders.payment-reminder');
+            Route::post('siparisler/{order}/cari-tahsil', [OrderController::class, 'markOnAccountPaid'])->name('orders.on-account-paid');
             Route::put('siparisler/{order}/durum', [OrderController::class, 'updateStatus'])->name('orders.status');
             Route::post('siparisler/{order}/notlar', [OrderController::class, 'storeNote'])->name('orders.notes.store');
             Route::post('siparisler/{order}/bildirim', [OrderController::class, 'resendNotification'])->name('orders.notify');
@@ -342,17 +344,23 @@ Route::prefix('yonetim')->name('admin.')->group(function (): void {
             Route::get('musteriler', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('musteriler/disa-aktar', [CustomerController::class, 'export'])->name('customers.export');
             Route::get('musteri-gruplari', [CustomerGroupController::class, 'index'])->name('customer-groups.index');
+            Route::get('musteri-gruplari/{customerGroup}/fiyatlar', [CustomerGroupPriceController::class, 'index'])->name('customer-groups.prices.index');
             Route::get('musteriler/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         });
 
         Route::middleware('can:'.Permissions::CUSTOMERS_MANAGE)->group(function (): void {
             Route::post('musteriler/{customer}/durum', [CustomerController::class, 'toggle'])->name('customers.toggle');
+            Route::post('musteriler/{customer}/bayi-onayla', [CustomerController::class, 'approve'])->name('customers.approve');
+            Route::post('musteriler/{customer}/bayi-reddet', [CustomerController::class, 'reject'])->name('customers.reject');
             Route::post('musteriler/{customer}/pazarlama', [CustomerController::class, 'toggleMarketing'])->name('customers.marketing');
             Route::put('musteriler/{customer}/not', [CustomerController::class, 'updateNote'])->name('customers.note');
             Route::put('musteriler/{customer}/gruplar', [CustomerController::class, 'syncGroups'])->name('customers.groups');
+            Route::put('musteriler/{customer}/cari-limit', [CustomerController::class, 'updateCreditLimit'])->name('customers.credit-limit');
             Route::post('musteri-gruplari', [CustomerGroupController::class, 'store'])->name('customer-groups.store');
             Route::put('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'update'])->name('customer-groups.update');
             Route::delete('musteri-gruplari/{customerGroup}', [CustomerGroupController::class, 'destroy'])->name('customer-groups.destroy');
+            Route::post('musteri-gruplari/{customerGroup}/fiyatlar', [CustomerGroupPriceController::class, 'store'])->name('customer-groups.prices.store');
+            Route::delete('musteri-gruplari/{customerGroup}/fiyatlar/{price}', [CustomerGroupPriceController::class, 'destroy'])->scopeBindings()->name('customer-groups.prices.destroy');
         });
 
         Route::middleware('can:'.Permissions::REVIEWS_MANAGE)->group(function (): void {

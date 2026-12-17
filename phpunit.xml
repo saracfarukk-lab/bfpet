@@ -39,5 +39,6 @@
         <env name="PAYTR_MERCHANT_SALT" value="test-merchant-salt-32charsxxx"/>
         <env name="PAYTR_TEST_MODE" value="true"/>
         <env name="NKOLAY_SECRET" value="test-nkolay-secret"/>
+        <env name="B2B_DEALER_MODE" value="false"/>
     </php>
 </phpunit>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Storefront;
 
+use App\Models\Brand;
 use App\Models\BulkQuote;
 use App\Models\ContactInquiry;
 use App\Models\Menu;
@@ -29,46 +30,50 @@ class StorefrontTest extends TestCase
 
         $html = $this->get('/')
             ->assertOk()
-            ->assertSee('Koşar Grup', false)
-            ->assertSee('ücretsiz danışmanlık', false)
-            ->assertSee('Teknoloji İle Konforu Buluşturuyoruz !', false)
+            // Ortak düzen: başlık, alt bilgi, çerez, WhatsApp.
             ->assertSee('Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma', false)
-            ->assertSee('Vantilatör', false)
-            ->assertSee('20 inç sanayi vantilatörü', false)
-            ->assertSee('/urun/'.$product->slug.'/', false)
             ->assertSee('/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg', false)
             ->assertSee('visa.svg', false)
             ->assertSee('data-panel-open="search"', false)
-            ->assertSee('13:00', false)
-            ->assertSee('Müşterilerimiz Ne Diyor?', false)
-            ->assertSee('Mutlu İş Ortağı', false)
-            ->assertSee('Müşteri ve Teknik Destek', false)
-            ->assertSee('Sepete Ekle', false)
-            ->assertSee('/wp-content/uploads/2026/05/slider.webp', false)
-            ->assertSee('/wp-content/uploads/2026/05/slider-mobil.webp', false)
-            ->assertSee('Hemen İncele', false)
-            ->assertSee('Uzmanla Görüşün', false)
-            ->assertSee('Teklif Alın', false)
             ->assertSee('Mağaza', false)
             ->assertSee('Kategoriler', false)
             ->assertSee('Kabul et', false)
             ->assertSee('Çerez Ayarları', false)
             ->assertSee('/gizlilik-politikasi/', false)
             ->assertSee('/kvkk-aydinlatma-metni/', false)
-            ->assertSee('0534 345 10 73', false)
             ->assertSee('WhatsApp', false)
-            ->assertSee('wa.me/905343451073', false)
-            ->assertSee('Modern Tasarım. Güçlü Serinlik.', false)
-            ->assertSee('Ayaklı Seri', false)
-            ->assertSee('slider222-1-1.webp', false)
-            ->assertSee('slider222-mobil.webp', false)
+            // BF Pet ana sayfası: hero, pati hızlı erişim, ürün şeritleri.
+            ->assertSee('Kedi ve köpekler için el yapımı oyuncak, kıyafet ve aksesuar', false)
+            ->assertSee('home-paw-schema__grid', false)
+            ->assertSee('id="yeni-gelenler"', false)
+            ->assertSee('Yeni Gelenler', false)
+            ->assertSee('Çok Satanlar', false)
+            ->assertSee('Öne Çıkan Kategoriler', false)
+            ->assertSee('Vantilatör', false)
+            ->assertSee('20 inç sanayi vantilatörü', false)
+            ->assertSee('/urun/'.$product->slug.'/', false)
+            ->assertSee('Sepete Ekle', false)
+            ->assertSee('Müşteri ve Teknik Destek', false)
             ->assertDontSee('İndirimdekiler', false)
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
-        $this->assertSame(1, substr_count($html, 'class="home-wide group"'));
-        $this->assertSame(1, substr_count($html, 'slider222-1-1.webp'));
-        $this->assertSame(1, substr_count($html, 'slider222-mobil.webp'));
+    }
+
+    public function test_the_homepage_shows_brand_rails_with_configured_headings(): void
+    {
+        $lupox = Brand::factory()->create(['name' => 'LUPOX', 'slug' => 'lupox']);
+        $mynx = Brand::factory()->create(['name' => 'MYNX', 'slug' => 'mynx']);
+        Product::factory()->create(['name' => 'Örgü köpek tasması', 'brand_id' => $lupox->id]);
+        Product::factory()->create(['name' => 'Örgü kedi oyuncağı', 'brand_id' => $mynx->id]);
+        config(['bfpet.b2c.brands.mynx.heading' => 'MYNX Kediler']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('LUPOX Köpek Ürünleri', false)
+            ->assertSee('Örgü köpek tasması', false)
+            ->assertSee('MYNX Kediler', false)
+            ->assertSee('Örgü kedi oyuncağı', false);
     }
 
     public function test_the_homepage_lists_products_that_are_currently_on_sale(): void

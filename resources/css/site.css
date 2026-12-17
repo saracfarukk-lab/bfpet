@@ -2136,3 +2136,60 @@
         margin-top: 2.5rem;
     }
 }
+/* BF Pet ana sayfa: hero + pati hızlı erişim */
+.home-paw-stage {
+    position: relative;
+}
+
+.home-paw-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
+    background: #f4f4f5;
+}
+
+.home-paw-hero__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-paw-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.1) 70%);
+}
+
+.home-paw-hero__copy {
+    position: relative;
+    padding-top: 5rem;
+    padding-bottom: 6rem;
+    color: #fff;
+}
+
+.home-paw-hero__title {
+    @apply max-w-2xl text-3xl font-semibold lg:text-5xl;
+}
+
+.home-paw-hero__text {
+    @apply mt-4 max-w-xl text-base lg:text-lg;
+}
+
+.home-paw-schema--overlap {
+    position: relative;
+    margin-top: -3rem;
+}
+
+.home-paw-schema__grid {
+    @apply grid grid-cols-2 gap-3 lg:grid-cols-4;
+}
+
+.home-paw-schema__item {
+    @apply flex items-center gap-3 rounded-theme-base border border-gray-100 bg-white px-4 py-4 text-sm font-medium text-gray-950 shadow-sm hover:bg-gray-50;
+}
+
+.home-paw-schema__icon {
+    font-size: 1.25rem;
+}

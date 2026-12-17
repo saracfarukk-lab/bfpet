@@ -21,12 +21,31 @@ use Illuminate\Notifications\Notifiable;
  */
 #[Fillable([
     'email', 'password', 'first_name', 'last_name', 'phone',
-    'is_active', 'accepts_marketing', 'admin_note', 'legacy_wp_id',
+    'company_name', 'tax_office', 'tax_number',
+    'is_active', 'accepts_marketing', 'admin_note', 'credit_limit', 'legacy_wp_id',
 ])]
 #[Hidden(['password', 'legacy_password_hash', 'remember_token'])]
 class Customer extends Authenticatable implements CanResetPasswordContract
 {
     use CanResetPassword, HasFactory, Notifiable, SoftDeletes;
+
+    public const APPROVAL_PENDING = 'pending';
+
+    public const APPROVAL_APPROVED = 'approved';
+
+    public const APPROVAL_REJECTED = 'rejected';
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'approval_status' => self::APPROVAL_APPROVED,
+    ];
+
+    /** @var array<string, string> */
+    public const APPROVAL_LABELS = [
+        self::APPROVAL_PENDING => 'Onay bekliyor',
+        self::APPROVAL_APPROVED => 'Onaylı',
+        self::APPROVAL_REJECTED => 'Reddedildi',
+    ];
 
     protected function casts(): array
     {
@@ -37,6 +56,8 @@ class Customer extends Authenticatable implements CanResetPasswordContract
             'password_needs_rehash' => 'boolean',
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'credit_limit' => 'decimal:2',
         ];
     }
 
@@ -78,6 +99,26 @@ class Customer extends Authenticatable implements CanResetPasswordContract
             ->where('type', $type)
             ->orderByDesc('is_default')
             ->first();
+    }
+
+    public function isApproved(): bool
+    {
+        return ($this->approval_status ?? self::APPROVAL_APPROVED) === self::APPROVAL_APPROVED;
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return $this->approval_status === self::APPROVAL_PENDING;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->approval_status === self::APPROVAL_REJECTED;
+    }
+
+    public function approvalLabel(): string
+    {
+        return self::APPROVAL_LABELS[$this->approval_status ?? self::APPROVAL_APPROVED] ?? (string) $this->approval_status;
     }
 
     public function fullName(): string
