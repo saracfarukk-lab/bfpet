@@ -63,7 +63,7 @@ class Page extends Model
     }
 
     /**
-     * Sayfalar kok seviyeden yayinlanir: /hakkimizda/, /vantilator/
+     * Sayfalar kok seviyeden yayinlanir: /hakkimizda/, /iletisim/
      * Alt sayfalar ust sayfanin yolunu miras alir.
      */
     public function canonicalPath(): string

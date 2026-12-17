@@ -29,7 +29,6 @@ Auto kullanmayın.
 - WordPress/WooCommerce veri dönüşümü
 - SEO URL/canonical/schema geçişi
 - PayTR/Nkolay
-- Ortak Panel
 - Pazaryeri entegrasyonları
 
 İlk sohbet mutlaka bu modelle başlatılsın.
@@ -96,6 +95,5 @@ Geliştirme yerel snapshot ile başlayabilir. Tam ve güvenli bitiş için daha 
 - Canlı `wp-content/uploads` klasörünün tam kopyası
 - PayTR/Nkolay test bilgileri
 - Pazaryeri test veya kontrollü erişim bilgileri
-- Ortak Panel API anahtarı
 
 gerekecektir. Bu bilgiler Git’e eklenmemelidir.

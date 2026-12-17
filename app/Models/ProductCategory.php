@@ -99,7 +99,7 @@ class ProductCategory extends Model
     }
 
     /**
-     * /urun-kategori/vantilator/sanayi-tipi-vantilator/
+     * /urun-kategori/kedi/kedi-oyuncaklari/
      */
     public function url(): string
     {

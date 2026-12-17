@@ -446,125 +446,27 @@ return [
     */
 
     'storefront' => [
-        'hero_heading' => 'Teknoloji İle Konforu Buluşturuyoruz !',
-        'hero_text' => 'Vantilatör projeleriniz için ücretsiz danışmanlık alın.',
+        'hero_heading' => 'Bayilerimiz için 7/24 toptan sipariş',
+        'hero_text' => 'Onaylı bayi hesabınızla fiyatları görün, siparişinizi kendiniz oluşturun.',
         'home' => [
             'usp' => '13:00’e kadar verilen stoktaki siparişler aynı gün kargoda.',
-            'consult' => 'Fabrikanız için doğru vantilatör seçimini birlikte yapalım.',
+            // Yalnizca panel "Ayarlar" ekranindaki hero gorsel alani icin varsayilan.
             'hero_banner' => [
-                'image' => '/wp-content/uploads/2026/05/slider.webp',
-                'image_mobile' => '/wp-content/uploads/2026/05/slider-mobil.webp',
-                'alt' => 'slider',
-                'alt_mobile' => 'slider mobil',
-                'url' => '/urun/kosar-ksv-750-sanayi-tipi-vantilator-30-ayakli/',
-                'button' => 'Hemen İncele',
-                'width' => 1440,
-                'height' => 740,
-                'width_mobile' => 1254,
-                'height_mobile' => 1254,
-            ],
-            'promo_banners' => [
-                [
-                    'image' => '/wp-content/uploads/2026/05/kosar-aeromini12.webp',
-                    'alt' => 'koşar aeromini12',
-                    'title' => '',
-                    'url' => '/urun/kosar-aeromini-12-ev-tipi-vantilator-sarhos-model-9-hiz-kumandali/',
-                    'label' => 'Detayları Gör',
-                ],
-                [
-                    'image' => '/wp-content/uploads/2026/05/ksv-dk500-sanayi-tipi-vantilator.webp',
-                    'alt' => 'ksv-dk500 sanayi tipi vantilatör',
-                    'title' => '',
-                    'url' => '/urun/kosar-ksv-dk500-uzaktan-kumandali-sanayi-tipi-vantilator/',
-                    'label' => 'Detayları Gör',
-                ],
-            ],
-            'story_heading' => 'Ayaklı Vantilatörler',
-            'story_title' => 'Modern Tasarım. Güçlü Serinlik.',
-            'story_text' => 'Aero Mini 12, güçlü hava akışı ve ultra sessiz çalışma teknolojisini modern tasarım anlayışıyla bir araya getirir.',
-            'story_image' => '/wp-content/uploads/2026/05/aeromini-12-kosar-vantilator-1-1024x576.webp',
-            'story_image_alt' => 'Koşar Aero Mini 12 ev tipi vantilatör',
-            'wide_banner' => [
-                'image' => '/wp-content/uploads/2026/05/slider222-1-1.webp',
-                'image_mobile' => '/wp-content/uploads/2026/05/slider222-mobil.webp',
-                'alt' => 'Sanayi tipi vantilatör ayaklı seri',
-                'kicker' => 'Sanayi Tipi Vantilatör',
-                'title' => 'Ayaklı Seri',
-                'button' => 'İncele',
-                'url' => '/urun-kategori/vantilator/ayakli-vantilator/',
-                'url_mobile' => '/urun-kategori/vantilator/ev-tipi-vantilatorler/',
-            ],
-            'ev_heading' => 'Ev Tipi Vantilatörler',
-            'ev_intro_title' => 'Modern Tasarım. Güçlü Serinlik.',
-            'ev_intro_text' => 'Aero Mini 12, güçlü hava akışı ve ultra sessiz çalışma teknolojisini modern tasarım anlayışıyla bir araya getirir.',
-            'ev_category' => 'ev-tipi-vantilatorler',
-            'sanayi_kicker' => 'Sanayi Tipi Vantilatör',
-            'sanayi_heading' => 'Ayaklı Seri',
-            'sanayi_category' => 'sanayi-tipi-vantilator',
-            'sale_heading' => 'İndirimdekiler',
-            'sale_text' => 'Kampanyalı vantilatör modelleri, stoklarla sınırlıdır.',
-            'remote_heading' => 'Kumandalı Duvar Tipi Vantilatör',
-            'remote_text' => 'Yeni ürünümüz, duvar tipi kumandalı fanlarımız, evlerde, ofislerde ve diğer kapalı alanlarda kullanılan havalandırma sistemlerinin öncüsüdür.',
-            'remote_category' => 'duvar-tipi-kumandali-vantilator',
-            'picked_legacy_ids' => [2507, 2552, 2558, 2809],
-            'spots' => [
-                [
-                    'slug' => 'duvar-tipi-kumandali-vantilator',
-                    'title' => 'Kumandalı Duvar Tipi Vantilatör',
-                    'text' => 'Yeni ürünümüz, duvar tipi kumandalı fanlarımız, evlerde, ofislerde ve diğer kapalı alanlarda kullanılan havalandırma sistemlerinin öncüsüdür.',
-                    'image' => '/wp-content/uploads/2026/05/kosar-ksv-dk750-sanayi-tipi-vantilator.webp',
-                ],
-                [
-                    'slug' => 'ayakli-vantilator',
-                    'title' => 'Ayaklı Vantilatör',
-                    'text' => 'Firmamız, havalandırma ihtiyaçlarınızı karşılamak için ürettiğimiz ayak tipi model fanlar ile işletmenizin konforunu artırıyoruz.',
-                    'image' => '/wp-content/uploads/2026/05/kosar-ksv-750-sanayi-tipi-vantilator.webp',
-                ],
-                [
-                    'slug' => 'duvar-tipi-vantilator',
-                    'title' => 'Duvar Tipi Vantilatör',
-                    'text' => 'Duvar tipi fanlarımız, evlerde, ofislerde ve diğer kapalı alanlarda kullanılan havalandırma sistemlerinin öncüsüdür.',
-                    'image' => '/wp-content/uploads/2026/05/kosar-ksv-d750-sanayi-tipi-vantilator.webp',
-                ],
-            ],
-            'testimonials_heading' => 'Müşterilerimiz Ne Diyor?',
-            'testimonials_intro' => 'KOŞAR sanayi tipi vantilatörleriyle üretim alanlarını daha serin, güvenli ve verimli hale getiren işletmelerin deneyimlerinden bazıları.',
-            'testimonials' => [
-                [
-                    'quote' => 'Atölyemizde yaz aylarında çalışmak neredeyse imkânsızdı. KOŞAR sanayi tipi vantilatörleri kurulduktan sonra hem ortam ısısı düştü hem de çalışanların konforu gözle görülür şekilde arttı. Gürültü seviyesi beklediğimizden çok daha düşük.',
-                    'author' => 'Ahmet Yılmaz – İşletme Müdürü',
-                ],
-            ],
-            'stats' => [
-                [
-                    'value' => '1.5k',
-                    'label' => 'Mutlu İş Ortağı',
-                    'text' => 'Türkiye genelinde fabrika, atölye, depo ve mağaza gibi farklı sektörlerde KOŞAR sanayi tipi vantilatör çözümlerini tercih eden 1.500’den fazla iş ortağı.',
-                ],
-                [
-                    'value' => '300k',
-                    'label' => 'İyileştirilen Çalışma Alanı',
-                    'text' => 'Endüstriyel vantilatör projelerimizle hava sirkülasyonunu iyileştirdiğimiz toplam kapalı alan büyüklüğü. Çalışan konforu ve verimlilik için doğru hava akışı sağlıyoruz.',
-                ],
+                'image' => '/images/home/banner-hero.jpg',
             ],
         ],
         'announcement' => env('KOSAR_ANNOUNCEMENT', 'Türkiye geneli ücretsiz kargo'),
         'announcement_url' => '/',
         'announcements' => [
             [
-                'text' => 'Vantilatör projeleriniz için ücretsiz danışmanlık alın.',
-                'button' => 'Uzmanla Görüşün',
-                'url' => '/iletisim/',
+                'text' => 'Bayi hesabınızla 7/24 sipariş verebilirsiniz.',
+                'button' => 'Bayi Girişi',
+                'url' => '/hesabim/giris/',
             ],
             [
                 'text' => '13:00’e kadar verilen stoktaki siparişler aynı gün kargoda.',
                 'button' => null,
                 'url' => null,
-            ],
-            [
-                'text' => 'Fabrikanız için doğru vantilatör seçimini birlikte yapalım.',
-                'button' => 'Teklif Alın',
-                'url' => '/teklif/',
             ],
         ],
         'logo_text' => env('KOSAR_LOGO_TEXT', 'Koşar Grup'),
@@ -572,7 +474,7 @@ return [
         'logo_width' => (int) env('KOSAR_LOGO_WIDTH', 2271),
         'logo_height' => (int) env('KOSAR_LOGO_HEIGHT', 528),
         'favicon_url' => env('KOSAR_FAVICON_URL', '/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg'),
-        'shop_url' => '/urun-kategori/vantilator/',
+        'shop_url' => '/toptan/',
         'legal_pages' => [
             'mesafeli-satis-sozlesmesi' => 'Mesafeli Satış Sözleşmesi',
             'kvkk-aydinlatma-metni' => 'KVKK Aydınlatma Metni',
@@ -598,7 +500,7 @@ return [
         'trust' => [
             [
                 'title' => 'Müşteri ve Teknik Destek',
-                'text' => 'Sanayi tipi vantilatör seçimi, projelendirme ve arıza tespiti için uzman ekibimizle yanınızdayız.',
+                'text' => 'Sipariş, ürün ve hesap sorularınız için ekibimizle yanınızdayız.',
                 'icon' => '/wp-content/uploads/2025/11/chat.webp',
                 'icon_fallback' => '/wp-content/uploads/2025/11/chat.png',
             ],
@@ -609,19 +511,19 @@ return [
                 'icon_fallback' => '/wp-content/uploads/2025/11/fast-delivery.png',
             ],
             [
-                'title' => 'Yetkili Servis & Yedek Parça',
-                'text' => 'KOŞAR vantilatörler için garanti içi ve dışı servis, orijinal yedek parça desteği.',
+                'title' => 'Bayiye Özel Fiyat',
+                'text' => 'Onaylı bayi hesabınıza tanımlı iskonto ve özel fiyatlar otomatik uygulanır.',
                 'icon' => '/wp-content/uploads/2025/11/tools-box.webp',
                 'icon_fallback' => '/wp-content/uploads/2025/11/tools-box.png',
             ],
             [
-                'title' => 'Endüstriyel Proje Danışmanlığı',
-                'text' => 'Fabrika, atölye ve depolarınız için hava sirkülasyonu hesabı.',
+                'title' => 'Cari Hesapla Sipariş',
+                'text' => 'Tanımlı cari limitiniz dahilinde açık hesapla sipariş verebilirsiniz.',
                 'icon' => '/wp-content/uploads/2025/11/guarantee.webp',
                 'icon_fallback' => '/wp-content/uploads/2025/11/guarantee.png',
             ],
         ],
-        'footer_about' => 'Sanayi tipi vantilatör, aspiratör ve havalandırma çözümleri.',
+        'footer_about' => 'Kedi ve köpek ürünlerinde bayilere özel toptan satış platformu.',
         'copyright' => 'Koşar Grup. Tüm hakları saklıdır.',
     ],
 
@@ -654,13 +556,13 @@ return [
         'offer_price_valid_days' => (int) env('KOSAR_OFFER_PRICE_VALID_DAYS', 365),
 
         'home' => [
-            'title' => 'Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma',
-            'description' => 'Koşar Grup resmi web sitesi. Sanayi tipi, ev tipi, ayaklı ve duvar tipi vantilatör modelleri, güncel fiyatlar ve 2 yıl garanti ile Türkiye geneline hızlı teslimat.',
+            'title' => 'BF Pet | Bayi Sipariş Platformu',
+            'description' => 'Kedi ve köpek ürünlerinde bayilere özel toptan sipariş platformu. Onaylı bayi hesabınızla 7/24 sipariş verin.',
         ],
 
         'blog' => [
-            'title' => 'Vantilatör Rehberleri ve Havalandırma Bilgileri | Koşar Grup',
-            'description' => 'Vantilatör seçimi, kullanım, bakım ve endüstriyel havalandırma hakkında uzman rehberleri.',
+            'title' => 'Rehberler | BF Pet',
+            'description' => 'Kedi ve köpek ürünleri seçimi ve kullanımı hakkında rehberler.',
         ],
 
         'merchant_return' => [
@@ -709,72 +611,16 @@ return [
             '/*preview=true',
         ],
 
-        'pillar' => [
-            'vantilator_category' => '/urun-kategori/vantilator/',
-            'sanayi_category' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-            'page_slugs' => [
-                'vantilator' => '/urun-kategori/vantilator/',
-            ],
-            'post_slugs' => [
-                'vantilator-nedir-cesitleri-secim-rehberi' => '/urun-kategori/vantilator/',
-                'vantilator-cesitleri-karsilastirma-rehberi-2026' => '/urun-kategori/vantilator/',
-                'vantilator-modelleri-nasil-secilir-rehberi-2026' => '/urun-kategori/vantilator/',
-                'kosar-vantilator-modelleri-rehberi-2026' => '/urun-kategori/vantilator/',
-                'en-iyi-sanayi-tipi-vantilator' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'sanayi-tipi-vantilator-secim-rehberi' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'sanayi-tipi-vantilator-fiyatlari-modelleri' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'sanayi-tipi-vantilator-modelleri-rehberi-2026' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'endustriyel-vantilator-rehberi-2026' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'sanayi-fan-rehberi' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-            ],
-        ],
-
-        'yazin_evergreen' => [
-            'yazin-duvar-tipi-vantilator-modelleri-rehberi-2026' => 'duvar-tipi-vantilator-modelleri-rehberi-2026',
-            'yazin-sanayi-tipi-vantilator-modelleri-rehberi-2026' => 'term:sanayi-tipi-vantilator',
-            'yazin-ayakli-vantilator-modelleri-rehberi-2026' => 'term:sanayi-tipi-vantilator',
-            'yazin-sessiz-vantilator-modelleri-rehberi-2026' => 'sessiz-vantilator-rehberi-2026',
-            'yazin-hangi-vantilator-alinir-rehberi-2026' => 'term:vantilator',
-            'yazin-uzaktan-kumandali-vantilator-rehberi-2026' => 'ksv-d-dk-serisi-farklari-rehberi-2026',
-            'yazin-fabrika-depo-serinletme-vantilator-rehberi-2026' => 'term:sanayi-tipi-vantilator',
-            'yazin-apartman-site-vantilator-rehberi-2026' => 'apartman-site-ortak-alan-vantilator-rehberi-2026',
-            'yazin-avm-magaza-vantilator-rehberi-2026' => 'magaza-showroom-vantilator-rehberi-2026',
-            'yazin-hastane-klinik-vantilator-rehberi-2026' => 'hastane-bekleme-poliklinik-vantilator-rehberi-2026',
-            'yazin-kuafor-berber-vantilator-rehberi-2026' => 'kuafor-berber-salonu-vantilator-rehberi-2026',
-            'yazin-kafe-restoran-vantilator-rehberi-2026' => 'kafe-restoran-duvar-tipi-vantilator-rehberi-2026',
-            'yazin-pastane-firin-vantilator-rehberi-2026' => 'pastane-firin-arka-alan-vantilator-rehberi-2026',
-            'yazin-salon-ev-tipi-vantilator-rehberi-2026' => 'page:ev-tipi-vantilator',
-            'yazin-toptan-vantilator-siparis-rehberi-2026' => 'toptan-vantilator-alim-rehberi-2026',
-        ],
-
         'legacy_redirects' => [
             [
                 'source' => '/magaza/',
-                'target' => '/urun-kategori/vantilator/',
-                'notes' => 'WooCommerce magaza → vantilatör kategorisi',
-            ],
-            [
-                'source' => '/urun/kosar-ksv-d500-sanayi-tipi-vantilator-20-inc-duvar-tipi/',
-                'target' => '/urun/kosar-ksv-dk500-uzaktan-kumandali-sanayi-tipi-vantilator/',
-                'notes' => 'Kırık D500 → DK500',
-            ],
-            [
-                'source' => '/urun/kosar-ksv-d750-sanayi-tipi-vantilator-30-inc-duvar-tipi/',
-                'target' => '/urun/kosar-ksv-d750-sanayi-tipi-vantilator-30-duvar-tipi/',
-                'notes' => 'Yanlış D750 slug',
-            ],
-            [
-                'source' => '/sanayi-tipi-vantilator/',
-                'target' => '/urun-kategori/vantilator/sanayi-tipi-vantilator/',
-                'notes' => 'Sanayi hub → kategori pillar',
+                'target' => '/toptan/',
+                'notes' => 'Eski mağaza adresi → Toptan Alım',
             ],
         ],
 
-        'content_rewrites' => [
-            'kosar-ksv-d500-sanayi-tipi-vantilator-20-inc-duvar-tipi' => 'kosar-ksv-dk500-uzaktan-kumandali-sanayi-tipi-vantilator',
-            'kosar-ksv-d750-sanayi-tipi-vantilator-30-inc-duvar-tipi' => 'kosar-ksv-d750-sanayi-tipi-vantilator-30-duvar-tipi',
-            'KSV-D500' => 'KSV-DK500',
-        ],
+        // Icerik HTML'inde birebir metin degisimi (eski => yeni). Bos: degisim yok.
+        'content_rewrites' => [],
     ],
 
     /*
@@ -796,21 +642,17 @@ return [
         'skip_page_targets' => [
             'anasayfa' => '/',
             'blog' => '/blog/',
-            'magaza' => '/urun-kategori/vantilator/',
+            'magaza' => '/toptan/',
             'sepet' => '/sepet/',
             'odeme' => '/odeme/',
             'hesabim' => '/hesabim/',
             'favorilerim' => '/hesabim/',
-            'karsilastirma' => '/urun-kategori/vantilator/',
+            'karsilastirma' => '/toptan/',
         ],
         'menu_locations' => [
             'header' => ['main-menu', 'menu-1'],
             'footer' => ['site-haritasi'],
             'footer_legal' => ['kurumsal'],
-        ],
-        'category_headings' => [
-            'vantilator' => 'Vantilatör Fiyatları ve Modelleri',
-            'sanayi-tipi-vantilator' => 'Sanayi Tipi Vantilatör',
         ],
         'customer_roles' => ['customer'],
         'rewrite_hosts' => [

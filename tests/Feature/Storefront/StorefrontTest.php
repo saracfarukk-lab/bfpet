@@ -31,7 +31,7 @@ class StorefrontTest extends TestCase
         $html = $this->get('/')
             ->assertOk()
             // Ortak düzen: başlık, alt bilgi, çerez, WhatsApp.
-            ->assertSee('Koşar Grup | Sanayi ve Ev Tipi Vantilatör Üretici Firma', false)
+            ->assertSee('BF Pet | Bayi Sipariş Platformu', false)
             ->assertSee('/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg', false)
             ->assertSee('visa.svg', false)
             ->assertSee('data-panel-open="search"', false)
@@ -152,7 +152,7 @@ class StorefrontTest extends TestCase
             ->assertSee('Sanayi tipi', false)
             ->assertSee('sonucun tümü gösteriliyor', false)
             ->assertSee('Varsayılan sıralama', false)
-            ->assertSee('Vantilatör Modeli', false)
+            ->assertSee('>Model<', false)
             ->assertSee('Ürünleri filtrele', false);
     }
 

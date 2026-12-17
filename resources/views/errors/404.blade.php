@@ -3,7 +3,7 @@
 @php
     $documentTitle = 'Sayfa bulunamadı';
     $robots = 'noindex, follow';
-    $shopUrl = config('kosar.storefront.shop_url', '/urun-kategori/vantilator/');
+    $shopUrl = config('kosar.storefront.shop_url', '/toptan/');
 @endphp
 
 @section('content')

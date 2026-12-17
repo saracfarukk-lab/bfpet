@@ -18,15 +18,6 @@ final class ContentRewriter
 
         if ($map !== []) {
             $rewritten = str_replace(array_keys($map), array_values($map), $html);
-
-            $sanayi = '/urun-kategori/vantilator/sanayi-tipi-vantilator/';
-            $token = "\0KOSAR_SANAYI_CAT\0";
-
-            $rewritten = str_ireplace($sanayi, $token, $rewritten);
-            $rewritten = str_ireplace('/sanayi-tipi-vantilator/', $sanayi, $rewritten);
-            $rewritten = str_ireplace('/sanayi-tipi-vantilator"', $sanayi.'"', $rewritten);
-            $rewritten = str_ireplace("/sanayi-tipi-vantilator'", $sanayi."'", $rewritten);
-            $rewritten = str_replace($token, $sanayi, $rewritten);
         }
 
         return self::demoteBodyHeadings($rewritten);

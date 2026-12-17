@@ -9,7 +9,7 @@
 
     @if ($children->isNotEmpty())
         <fieldset>
-            <legend class="text-sm font-medium text-gray-950">Vantilatör Modeli</legend>
+            <legend class="text-sm font-medium text-gray-950">Model</legend>
             <ul class="mt-3 space-y-2">
                 @foreach ($children as $child)
                     <li>

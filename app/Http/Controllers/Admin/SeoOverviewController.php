@@ -24,7 +24,7 @@ class SeoOverviewController extends Controller
             'redirectCount' => Redirect::query()->count(),
             'activeRedirectCount' => Redirect::query()->active()->count(),
             'legacyCount' => Redirect::query()->where('source', 'mu-plugin')->count(),
-            'pillar' => config('kosar.seo.pillar'),
+            'shopUrl' => (string) config('kosar.storefront.shop_url', '/toptan/'),
             'sitemapUrl' => CanonicalUrl::absolute('/sitemap.xml'),
             'robotsUrl' => CanonicalUrl::absolute('/robots.txt'),
             'productCount' => Product::query()->where('status', ProductStatus::Published)->count(),
