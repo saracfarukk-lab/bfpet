@@ -101,7 +101,7 @@ final class DhlCarrierProvider implements CarrierProvider
     {
         $tracking = 'DHL'.strtoupper(Str::random(10));
         $path = 'shipping-labels/'.$order->number.'-'.$shipment->id.'-'.$tracking.'.txt';
-        $body = "Koşar Grup DHL ".($livePlaceholder ? 'LIVE-PLACEHOLDER' : 'DRY-RUN')." LABEL\n"
+        $body = config('kosar.site.organization_name')." DHL ".($livePlaceholder ? 'LIVE-PLACEHOLDER' : 'DRY-RUN')." LABEL\n"
             ."Order: {$order->number}\n"
             ."Tracking: {$tracking}\n"
             .'Customer: '.$order->customerName()."\n"

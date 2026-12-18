@@ -72,7 +72,7 @@ class TelegramIntegrationController extends Controller
             function () use ($token, $chatId, &$ok): bool {
                 $response = Http::timeout(15)->post('https://api.telegram.org/bot'.$token.'/sendMessage', [
                     'chat_id' => $chatId,
-                    'text' => 'Koşar Grup panel test bildirimi · '.now()->format('d.m.Y H:i'),
+                    'text' => config('kosar.site.organization_name').' panel test bildirimi · '.now()->format('d.m.Y H:i'),
                 ]);
                 $ok = $response->successful();
 

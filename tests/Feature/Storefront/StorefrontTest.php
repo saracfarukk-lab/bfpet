@@ -32,7 +32,7 @@ class StorefrontTest extends TestCase
             ->assertOk()
             // Ortak düzen: başlık, alt bilgi, çerez, WhatsApp.
             ->assertSee('BF Pet | Bayi Sipariş Platformu', false)
-            ->assertSee('/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg', false)
+            ->assertSee('/images/brand/bfpet-logo.svg', false)
             ->assertSee('visa.svg', false)
             ->assertSee('data-panel-open="search"', false)
             ->assertSee('Mağaza', false)
@@ -177,7 +177,7 @@ class StorefrontTest extends TestCase
             ->assertSee('Ayaklı model', false)
             ->assertDontSee('Duvar model', false)
             ->assertSee('noindex, follow', false)
-            ->assertSee('https://kosargrup.com/urun-kategori/vantilator/', false);
+            ->assertSee('https://bfpet.test/urun-kategori/vantilator/', false);
 
         $this->get('/urun-kategori/vantilator/?min_price=5000')
             ->assertOk()

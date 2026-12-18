@@ -22,6 +22,8 @@ class SeoRendererTest extends TestCase
 
     public function test_home_uses_live_title_and_a_single_h1(): void
     {
+        config(['kosar.site.organization_address' => 'Örnek Mahallesi 1/A Bağcılar/İstanbul']);
+
         $html = $this->get('/')
             ->assertOk()
             ->assertSee('<title>BF Pet | Bayi Sipariş Platformu</title>', false)
@@ -29,8 +31,8 @@ class SeoRendererTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
-        $this->assertStringContainsString('https://kosargrup.com/', $html);
-        $this->assertStringContainsString('kosargrup-logo', $html);
+        $this->assertStringContainsString('https://bfpet.test/', $html);
+        $this->assertStringContainsString('bfpet-logo', $html);
         $this->assertStringContainsString('"@type":"PostalAddress"', $html);
         $this->assertStringContainsString('max-image-preview:large', $html);
         $this->assertStringContainsString('twitter:image', $html);
@@ -67,7 +69,7 @@ class SeoRendererTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Sanayi tipi vantilatör fiyatları</title>', false)
             ->assertDontSee('Sanayi tipi vantilatör fiyatları | Koşar Grup', false)
-            ->assertSee('https://kosargrup.com/urun/kosar-ksv-500/', false);
+            ->assertSee('https://bfpet.test/urun/kosar-ksv-500/', false);
     }
 
     public function test_product_pages_emit_canonical_og_and_a_single_schema_graph(): void
@@ -84,7 +86,7 @@ class SeoRendererTest extends TestCase
         $html = $this->get('/urun/'.$product->slug.'/')
             ->assertOk()
             ->assertSee('rel="canonical"', false)
-            ->assertSee('https://kosargrup.com/urun/'.$product->slug.'/', false)
+            ->assertSee('https://bfpet.test/urun/'.$product->slug.'/', false)
             ->assertSee('og:title', false)
             ->assertSee('application/ld+json', false)
             ->assertSee('"@type":"Product"', false)
@@ -111,7 +113,7 @@ class SeoRendererTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
-        $this->assertStringContainsString('https://kosargrup.com/urun-kategori/vantilator/', $html);
+        $this->assertStringContainsString('https://bfpet.test/urun-kategori/vantilator/', $html);
     }
 
     public function test_category_schema_includes_item_list_for_visible_products(): void
@@ -132,7 +134,7 @@ class SeoRendererTest extends TestCase
         $this->assertStringContainsString('"@type":"ItemList"', $html);
         $this->assertStringContainsString('"@type":"CollectionPage"', $html);
         $this->assertStringContainsString('"name":"Liste Ürünü"', $html);
-        $this->assertStringContainsString('https://kosargrup.com/urun/liste-urunu/', $html);
+        $this->assertStringContainsString('https://bfpet.test/urun/liste-urunu/', $html);
     }
 
     public function test_schema_additional_and_twitter_card_from_seo_meta(): void
@@ -179,8 +181,8 @@ class SeoRendererTest extends TestCase
             ->assertSee('noindex, follow', false)
             ->assertDontSee('name="robots" content="index, follow', false)
             ->assertSee('Sayfa 2', false)
-            ->assertSee('<link rel="canonical" href="https://kosargrup.com/urun-kategori/sayfali/page/2/">', false)
-            ->assertSee('<link rel="prev" href="https://kosargrup.com/urun-kategori/sayfali/">', false);
+            ->assertSee('<link rel="canonical" href="https://bfpet.test/urun-kategori/sayfali/page/2/">', false)
+            ->assertSee('<link rel="prev" href="https://bfpet.test/urun-kategori/sayfali/">', false);
 
         // Page 1 stays indexable.
         $this->get('/urun-kategori/sayfali/')
@@ -203,11 +205,11 @@ class SeoRendererTest extends TestCase
         $this->get('/category/rehber/')
             ->assertOk()
             ->assertSee('<h1 class="text-3xl font-medium text-gray-950">Rehber</h1>', false)
-            ->assertSee('https://kosargrup.com/category/rehber/', false);
+            ->assertSee('https://bfpet.test/category/rehber/', false);
 
         $this->get('/sitemap-post-categories.xml')
             ->assertOk()
-            ->assertSee('https://kosargrup.com/category/rehber/', false);
+            ->assertSee('https://bfpet.test/category/rehber/', false);
 
         $this->get('/category-sitemap.xml')
             ->assertRedirect('/sitemap-post-categories.xml');
@@ -220,17 +222,17 @@ class SeoRendererTest extends TestCase
         $this->get('/urun-kategori/vantilator/?sort=price-asc')
             ->assertOk()
             ->assertSee('noindex, follow', false)
-            ->assertSee('https://kosargrup.com'.$category->url(), false);
+            ->assertSee('https://bfpet.test'.$category->url(), false);
 
         $this->get('/urun-kategori/vantilator/?per_page=8')
             ->assertOk()
             ->assertSee('noindex, follow', false)
-            ->assertSee('https://kosargrup.com'.$category->url(), false);
+            ->assertSee('https://bfpet.test'.$category->url(), false);
 
         $this->get('/urun-kategori/vantilator/?filter[brand]=x')
             ->assertOk()
             ->assertSee('noindex, follow', false)
-            ->assertSee('<link rel="canonical" href="https://kosargrup.com'.$category->url().'">', false);
+            ->assertSee('<link rel="canonical" href="https://bfpet.test'.$category->url().'">', false);
     }
 
     public function test_absolute_seo_meta_canonical_is_rewritten_to_canonical_host(): void
@@ -246,7 +248,7 @@ class SeoRendererTest extends TestCase
         $html = $this->get($product->url())->assertOk()->getContent();
 
         $this->assertStringContainsString(
-            '<link rel="canonical" href="https://kosargrup.com/urun/canonical-host-lock/">',
+            '<link rel="canonical" href="https://bfpet.test/urun/canonical-host-lock/">',
             $html,
         );
         $this->assertStringNotContainsString(
@@ -287,11 +289,11 @@ class SeoRendererTest extends TestCase
 
         $this->get('/kurumsal-bilgi/')
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="https://kosargrup.com/kurumsal-bilgi/">', false);
+            ->assertSee('<link rel="canonical" href="https://bfpet.test/kurumsal-bilgi/">', false);
 
         $this->get('/yazin-kedi-oyuncagi-rehberi/')
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="https://kosargrup.com/yazin-kedi-oyuncagi-rehberi/">', false);
+            ->assertSee('<link rel="canonical" href="https://bfpet.test/yazin-kedi-oyuncagi-rehberi/">', false);
     }
 
     public function test_article_schema_includes_publisher_and_modified_date(): void
@@ -306,7 +308,7 @@ class SeoRendererTest extends TestCase
             ->assertSee('"@type":"Article"', false)
             ->assertSee('"mainEntityOfPage":{"@type":"WebPage"', false)
             ->assertSee('"dateModified":"'.$post->updated_at->toAtomString().'"', false)
-            ->assertSee('"publisher":{"@id":"https://kosargrup.com/#organization"}', false);
+            ->assertSee('"publisher":{"@id":"https://bfpet.test/#organization"}', false);
     }
 
     public function test_legacy_shop_url_redirects_to_wholesale(): void
@@ -360,8 +362,8 @@ class SeoRendererTest extends TestCase
             ->assertSee('Disallow: /?s=', false)
             ->assertSee('Disallow: /*?add-to-cart=', false)
             ->assertSee('Disallow: /*?orderby=', false)
-            ->assertSee('Sitemap: https://kosargrup.com/sitemap_index.xml', false)
-            ->assertSee('Sitemap: https://kosargrup.com/sitemap.xml', false)
+            ->assertSee('Sitemap: https://bfpet.test/sitemap_index.xml', false)
+            ->assertSee('Sitemap: https://bfpet.test/sitemap.xml', false)
             ->assertDontSee('sitemap_index.xml/', false);
 
         $this->get('/sitemap.xml')
@@ -380,7 +382,7 @@ class SeoRendererTest extends TestCase
 
         $this->get('/sitemap-products.xml')
             ->assertOk()
-            ->assertSee('https://kosargrup.com/urun/ksv-500/', false)
+            ->assertSee('https://bfpet.test/urun/ksv-500/', false)
             ->assertDontSee($product->name, false);
     }
 
@@ -681,7 +683,7 @@ class SeoRendererTest extends TestCase
 
         $this->get('/sitemap-tags.xml')
             ->assertOk()
-            ->assertSee('https://kosargrup.com/urun-etiket/dolu-etiket/', false)
+            ->assertSee('https://bfpet.test/urun-etiket/dolu-etiket/', false)
             ->assertDontSee('bos-sitemap', false)
             ->assertDontSee('noindex-etiket', false);
 

@@ -80,6 +80,24 @@ giriş sayfasına yönlendirir.
 - **Cari hesap**: müşteri sayfasında cari limit tanımlanır; bayi ödemede "Cari hesaba yaz" seçebilir, limit aşılamaz.
 - Bayi modunu kapatmak (herkese fiyat göstermek) için `.env` içinde `B2B_DEALER_MODE=false`.
 
+## Marka bilgileri (BF Pet)
+
+Firma adı, logo, iletişim ve sosyal medya bilgileri tek yerde toplanır: `.env` içindeki
+`BFPET_*` satırları (varsayılanlar `config/kosar.php` en üstündeki `$marka` dizisinde).
+Boş bırakılan telefon, e-posta, adres, WhatsApp ve sosyal medya alanları sitede hiç gösterilmez.
+
+| Satır | Ne işe yarar |
+|---|---|
+| `BFPET_FIRMA_ADI` | Logo yazısı, sayfa başlıkları, e-postalar, panel başlığı |
+| `BFPET_TELEFON`, `BFPET_MOBIL`, `BFPET_EPOSTA`, `BFPET_ADRES` | Alt bilgi ve İletişim sayfası |
+| `BFPET_WHATSAPP` | WhatsApp butonu (ülke kodlu, sadece rakam: 905xxxxxxxxx) |
+| `BFPET_LOGO_URL`, `BFPET_FAVICON_URL` | Logo ve sekme simgesi (şu an yer tutucu: `public\images\brand\`) |
+| `BFPET_INSTAGRAM_URL` vb. | İletişim sayfasındaki sosyal medya ikonları |
+
+Telefon, e-posta, adres ve WhatsApp panelde **Ayarlar** ekranından da değiştirilebilir.
+Gerçek logoyu `public\images\brand\bfpet-logo.svg` (ve favicon için `bfpet-favicon.svg`)
+dosyasının yerine koymanız yeterli. `.env` değiştirdikten sonra `php artisan config:clear` çalıştırın.
+
 ## Sıfırdan başlamak
 
 ```powershell

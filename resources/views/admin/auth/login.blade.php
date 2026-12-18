@@ -7,7 +7,7 @@
         <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-lg font-semibold text-white">
             KG
         </div>
-        <h1 class="text-xl font-semibold text-white">{{ config('app.name') }} Yönetim Paneli</h1>
+        <h1 class="text-xl font-semibold text-white">{{ config('kosar.site.organization_name') }} Yönetim Paneli</h1>
         <p class="mt-1 text-sm text-ink-400">Devam etmek için giriş yapın.</p>
     </div>
 

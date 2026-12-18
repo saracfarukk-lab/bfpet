@@ -4,13 +4,51 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| Koşar Grup proje yapilandirmasi
+| BF Pet proje yapilandirmasi
 |--------------------------------------------------------------------------
 |
-| kosargrup.com gecisine ozgu tum sabitler burada toplanir. Is kurallari
-| kod icine gomulmez; servisler bu dosyayi okur.
+| Projeye ozgu tum sabitler burada toplanir. Is kurallari kod icine
+| gomulmez; servisler bu dosyayi okur.
 |
 */
+
+/*
+|--------------------------------------------------------------------------
+| MARKA BILGILERI (tek yer)
+|--------------------------------------------------------------------------
+|
+| Firma adi, logo, iletisim ve sosyal medya bilgileri yalnizca burada
+| tanimlanir. Degerler .env icindeki BFPET_* satirlariyla, telefon / e-posta /
+| adres / WhatsApp ise ayrica panelde "Ayarlar > Site kimligi" ekranindan
+| degistirilebilir. Bos birakilan alan sitede hic gosterilmez.
+|
+| YER TUTUCU: Gercek BF Pet logosu, telefonu, e-postasi ve adresi henuz
+| girilmedi. Asagidaki bos degerleri doldurun.
+|
+*/
+$marka = [
+    'firma_adi' => env('BFPET_FIRMA_ADI', 'BF Pet'),
+    'site_adresi' => env('BFPET_SITE_ADRESI', env('APP_URL', 'http://127.0.0.1:8000')),
+    'telefon' => env('BFPET_TELEFON', ''),
+    'mobil' => env('BFPET_MOBIL', ''),
+    'eposta' => env('BFPET_EPOSTA', ''),
+    'adres' => env('BFPET_ADRES', ''),
+    // Ulke kodlu, yalnizca rakam (ornek: 905xxxxxxxxx). Bossa WhatsApp butonu gizlenir.
+    'whatsapp' => env('BFPET_WHATSAPP', ''),
+    // Logo dosyasi (public/ altinda yol veya tam URL). Su an yer tutucu SVG; gercek logo gelince dosyayi degistirin.
+    'logo_url' => env('BFPET_LOGO_URL', '/images/brand/bfpet-logo.svg'),
+    'logo_genislik' => (int) env('BFPET_LOGO_GENISLIK', 240),
+    'logo_yukseklik' => (int) env('BFPET_LOGO_YUKSEKLIK', 60),
+    'favicon_url' => env('BFPET_FAVICON_URL', '/images/brand/bfpet-favicon.svg'),
+    'sosyal' => [
+        'facebook' => env('BFPET_FACEBOOK_URL', ''),
+        'x' => env('BFPET_X_URL', ''),
+        'instagram' => env('BFPET_INSTAGRAM_URL', ''),
+        'linkedin' => env('BFPET_LINKEDIN_URL', ''),
+    ],
+    // Siparis bildirimlerinin gidecegi adres (bossa MAIL_FROM_ADDRESS).
+    'siparis_eposta' => env('BFPET_SIPARIS_EPOSTA', env('MAIL_FROM_ADDRESS', '')),
+];
 
 return [
 
@@ -67,14 +105,15 @@ return [
     */
 
     'site' => [
-        'canonical_host' => rtrim((string) env('KOSAR_CANONICAL_HOST', 'https://kosargrup.com'), '/'),
-        'organization_name' => env('KOSAR_ORGANIZATION_NAME', 'Koşar Grup'),
-        'organization_phone' => env('KOSAR_ORGANIZATION_PHONE', '0212 634 86 47'),
-        'organization_mobile' => env('KOSAR_ORGANIZATION_MOBILE') ?: '0534 345 10 73',
-        'organization_email' => env('KOSAR_ORGANIZATION_EMAIL', 'info@kosargrup.com'),
-        'organization_address' => env('KOSAR_ORGANIZATION_ADDRESS', 'İnönü Mahallesi Hoca Ahmet Yesevi Caddesi 31/A Bağcılar/İstanbul'),
-        'same_as' => array_values(array_filter(array_map('trim', explode(',', (string) env('KOSAR_SAME_AS', ''))))),
-        'whatsapp_number' => env('KOSAR_WHATSAPP_NUMBER') ?: '905343451073',
+        'canonical_host' => rtrim((string) $marka['site_adresi'], '/'),
+        'organization_name' => $marka['firma_adi'],
+        'organization_phone' => $marka['telefon'],
+        'organization_mobile' => $marka['mobil'],
+        'organization_email' => $marka['eposta'],
+        'organization_address' => $marka['adres'],
+        'same_as' => array_values(array_filter($marka['sosyal'])),
+        'social' => $marka['sosyal'],
+        'whatsapp_number' => $marka['whatsapp'],
         'currency' => 'TRY',
         'currency_symbol' => '₺',
     ],
@@ -160,7 +199,7 @@ return [
             'client_secret' => env('DHL_CLIENT_SECRET', ''),
             'customer_number' => env('DHL_CUSTOMER_NUMBER', ''),
             'account_number' => env('DHL_ACCOUNT_NUMBER', ''),
-            'sender_name' => env('DHL_SENDER_NAME', env('APP_NAME', 'Koşar Grup')),
+            'sender_name' => env('DHL_SENDER_NAME', $marka['firma_adi']),
             'sender_phone' => env('DHL_SENDER_PHONE', ''),
             'sender_email' => env('DHL_SENDER_EMAIL', ''),
             'sender_address' => env('DHL_SENDER_ADDRESS', ''),
@@ -287,8 +326,9 @@ return [
 
     'analytics' => [
         'enabled' => env('KOSAR_ANALYTICS_ENABLED', true),
-        'gtag_id' => env('KOSAR_GTAG_ID', 'GT-NMDN6V9S'),
-        'ads_id' => env('KOSAR_ADS_ID', 'AW-18107511707'),
+        // Eski Koşar Grup kimlikleri kaldirildi; BF Pet Google kimlikleri girilene kadar olcum yapilmaz.
+        'gtag_id' => env('BFPET_GTAG_ID', ''),
+        'ads_id' => env('BFPET_ADS_ID', ''),
     ],
 
     /*
@@ -392,7 +432,7 @@ return [
 
     'notifications' => [
         'mail' => [
-            'admin' => env('KOSAR_ORDER_NOTIFY_EMAIL', env('MAIL_FROM_ADDRESS', 'siparis@kosargrup.com')),
+            'admin' => $marka['siparis_eposta'],
         ],
         'telegram' => [
             'enabled' => env('KOSAR_TELEGRAM_ENABLED', false),
@@ -409,7 +449,7 @@ return [
 
     'pagespeed' => [
         'api_key' => env('PAGESPEED_API_KEY', ''),
-        'audit_base_url' => env('PAGESPEED_AUDIT_BASE_URL', env('APP_URL', 'https://kosargrup.com')),
+        'audit_base_url' => env('PAGESPEED_AUDIT_BASE_URL') ?: $marka['site_adresi'],
     ],
 
     /*
@@ -469,11 +509,11 @@ return [
                 'url' => null,
             ],
         ],
-        'logo_text' => env('KOSAR_LOGO_TEXT', 'Koşar Grup'),
-        'logo_url' => env('KOSAR_LOGO_URL', '/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg'),
-        'logo_width' => (int) env('KOSAR_LOGO_WIDTH', 2271),
-        'logo_height' => (int) env('KOSAR_LOGO_HEIGHT', 528),
-        'favicon_url' => env('KOSAR_FAVICON_URL', '/wp-content/uploads/2025/11/kosargrup-logo-1728543793-1.svg'),
+        'logo_text' => $marka['firma_adi'],
+        'logo_url' => $marka['logo_url'],
+        'logo_width' => $marka['logo_genislik'],
+        'logo_height' => $marka['logo_yukseklik'],
+        'favicon_url' => $marka['favicon_url'],
         'shop_url' => '/toptan/',
         'legal_pages' => [
             'mesafeli-satis-sozlesmesi' => 'Mesafeli Satış Sözleşmesi',
@@ -481,12 +521,12 @@ return [
             'iptal-ve-iade' => 'İptal ve İade',
             'gizlilik-politikasi' => 'Gizlilik Politikası',
         ],
-        'whatsapp_greeting' => 'Merhaba, Koşar Grup ürünleri hakkında bilgi almak istiyorum.',
+        'whatsapp_greeting' => 'Merhaba, '.$marka['firma_adi'].' ürünleri hakkında bilgi almak istiyorum.',
         'joinchat' => [
             'button_delay' => 3,
             'message_views' => 2,
-            'bubble' => "Merhaba 👋\n\nKoşar Grup'a hoş geldiniz.\nÜrünlerimiz ve hizmetlerimiz hakkında bilgi almak için bize WhatsApp üzerinden ulaşabilirsiniz.",
-            'message_send' => 'Koşar Grup web sitesi üzerinden bilgi almak istiyorum.',
+            'bubble' => "Merhaba 👋\n\n".$marka['firma_adi']." bayi platformuna hoş geldiniz.\nÜrünlerimiz ve bayilik hakkında bilgi almak için bize WhatsApp üzerinden ulaşabilirsiniz.",
+            'message_send' => $marka['firma_adi'].' bayi platformu üzerinden bilgi almak istiyorum.',
             'cta' => 'Sohbete Başla',
         ],
         'payment_icons' => [
@@ -524,7 +564,7 @@ return [
             ],
         ],
         'footer_about' => 'Kedi ve köpek ürünlerinde bayilere özel toptan satış platformu.',
-        'copyright' => 'Koşar Grup. Tüm hakları saklıdır.',
+        'copyright' => $marka['firma_adi'].'. Tüm hakları saklıdır.',
     ],
 
     /*
@@ -634,7 +674,7 @@ return [
 
     'import' => [
         'connection' => 'legacy_grup',
-        'default_brand' => 'Koşar',
+        'default_brand' => $marka['firma_adi'],
         'skip_page_slugs' => [
             'anasayfa', 'blog', 'sepet', 'odeme', 'hesabim', 'magaza',
             'favorilerim', 'karsilastirma',

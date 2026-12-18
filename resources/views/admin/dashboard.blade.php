@@ -6,7 +6,7 @@
     <section class="admin-dash-hero">
         <div class="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div class="min-w-0">
-                <p class="admin-dash-hero__kicker">Koşar Grup · Yönetim</p>
+                <p class="admin-dash-hero__kicker">{{ config('kosar.site.organization_name') }} · Yönetim</p>
                 <h2 class="admin-dash-hero__title">
                     {{ auth()->user()?->name }}
                 </h2>
