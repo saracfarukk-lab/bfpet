@@ -9,7 +9,7 @@
     </x-admin.page-intro>
     @unless ($canReachFromGoogle)
         <p class="mb-5 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            Google localhost’a erişemez. <code class="text-xs">PAGESPEED_AUDIT_BASE_URL=https://kosargrup.com</code> kullanın.
+            Google localhost’a erişemez. <code class="text-xs">PAGESPEED_AUDIT_BASE_URL=https://site-adresiniz.com</code> kullanın.
         </p>
     @endunless
 
@@ -40,7 +40,7 @@
         </div>
         <div>
             <label class="kg-label" for="url">Özel URL (opsiyonel)</label>
-            <input id="url" type="url" name="url" value="{{ old('url') }}" class="kg-field" placeholder="https://kosargrup.com/urun/...">
+            <input id="url" type="url" name="url" value="{{ old('url') }}" class="kg-field" placeholder="https://site-adresiniz.com/urun/...">
         </div>
         <button class="kg-btn-primary" @disabled(! $configured)>Ölç</button>
     </form>

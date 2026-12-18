@@ -20,7 +20,7 @@ class StorefrontAuditTest extends TestCase
 
         $this->get($product->url())
             ->assertOk()
-            ->assertSee('https://kosargrup.com/urun/kosar-ksv-500/', false);
+            ->assertSee('https://bfpet.test/urun/kosar-ksv-500/', false);
 
         $this->artisan('kosar:audit-storefront')->assertSuccessful();
     }

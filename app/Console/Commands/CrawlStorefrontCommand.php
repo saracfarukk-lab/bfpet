@@ -11,7 +11,7 @@ class CrawlStorefrontCommand extends Command
 {
     protected $signature = 'kosar:crawl-storefront';
 
-    protected $description = 'Yayinli URL\'lerde 200, tek H1 ve kosargrup.com canonical denetler';
+    protected $description = 'Yayinli URL\'lerde 200, tek H1 ve canonical adres denetler';
 
     public function handle(StorefrontCrawler $crawler): int
     {

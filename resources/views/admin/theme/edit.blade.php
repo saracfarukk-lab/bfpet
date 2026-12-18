@@ -125,7 +125,7 @@
 
             <div class="kg-card space-y-3 p-6">
                 <h2 class="text-sm font-semibold text-ink-900">Sıfırla</h2>
-                <p class="text-xs text-ink-500">Koşar Grup varsayılan renk / köşe / font değerlerine döner.</p>
+                <p class="text-xs text-ink-500">Varsayılan renk / köşe / font değerlerine döner.</p>
                 <form method="POST" action="{{ route('admin.theme.reset') }}"
                       onsubmit="return confirm('Tema varsayılana dönsün mü? Mevcut ayarlar yedeklenecek.')">
                     @csrf

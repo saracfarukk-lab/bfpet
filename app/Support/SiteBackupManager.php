@@ -15,7 +15,7 @@ use ZipArchive;
 
 /**
  * Site yedegi: MySQL dump + storage/app/public (+ opsiyonel media).
- * Marka/metin: Koşar Grup — ticaret isimleri yok.
+ * Marka/metin: BF Pet.
  */
 final class SiteBackupManager
 {
@@ -393,7 +393,7 @@ final class SiteBackupManager
 
         $decoded = is_string($manifestRaw) ? json_decode($manifestRaw, true) : null;
         if (! $hasManifest || ! $hasDatabase || ! is_array($decoded) || ($decoded['type'] ?? null) !== self::TYPE) {
-            throw new RuntimeException('Bu dosya geçerli bir Koşar Grup site yedeği değil.');
+            throw new RuntimeException('Bu dosya geçerli bir site yedeği değil.');
         }
     }
 

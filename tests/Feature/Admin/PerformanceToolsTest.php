@@ -57,7 +57,7 @@ class PerformanceToolsTest extends TestCase
     {
         config([
             'kosar.pagespeed.api_key' => 'test-key',
-            'kosar.pagespeed.audit_base_url' => 'https://kosargrup.com',
+            'kosar.pagespeed.audit_base_url' => 'https://bfpet.test',
         ]);
 
         Http::fake([

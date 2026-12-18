@@ -37,7 +37,7 @@
               class="kg-card space-y-4 p-6">
             @csrf
             <h2 class="text-sm font-semibold text-ink-900">Yedek yükle</h2>
-            <p class="text-xs text-ink-500">Geçerli Koşar Grup site yedeği (.zip). Yükleme geri yükleme değildir.</p>
+            <p class="text-xs text-ink-500">Geçerli {{ config('kosar.site.organization_name') }} site yedeği (.zip). Yükleme geri yükleme değildir.</p>
             <input type="file" name="backup_file" accept=".zip,application/zip" required class="kg-field">
             <button class="kg-btn-secondary">Zip yükle</button>
         </form>

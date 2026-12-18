@@ -31,7 +31,7 @@ class EmailTemplate extends Model
             'order_confirmation' => [
                 'name' => 'Sipariş alındı',
                 'subject' => 'Siparişiniz alındı — {{order_number}}',
-                'preheader' => 'Siparişiniz Koşar Grup tarafından kaydedildi.',
+                'preheader' => 'Siparişiniz '.config('kosar.site.organization_name').' tarafından kaydedildi.',
                 'title' => 'Siparişiniz alındı',
                 'body' => "Merhaba {{customer_name}},\n\n{{order_number}} numaralı siparişiniz başarıyla kaydedildi. Toplam tutar: {{total}}.\n\nDurum: {{status}}",
                 'button_label' => null,
@@ -64,12 +64,12 @@ class EmailTemplate extends Model
             'campaign_default' => [
                 'name' => 'Kampanya duyurusu',
                 'subject' => '{{campaign_title}}',
-                'preheader' => 'Koşar Grup kampanya ve duyuruları.',
+                'preheader' => config('kosar.site.organization_name').' kampanya ve duyuruları.',
                 'title' => '{{campaign_title}}',
-                'body' => "Merhaba,\n\nKoşar Grup kampanya ve duyurularını sizinle paylaşmaktan mutluluk duyarız.",
+                'body' => "Merhaba,\n\n".config('kosar.site.organization_name')." kampanya ve duyurularını sizinle paylaşmaktan mutluluk duyarız.",
                 'button_label' => 'Detayları incele',
                 'button_url' => config('app.url'),
-                'footer_note' => 'Bu e-postayı Koşar Grup bültenine abone olduğunuz için aldınız.',
+                'footer_note' => 'Bu e-postayı '.config('kosar.site.organization_name').' bültenine abone olduğunuz için aldınız.',
                 'settings' => [],
             ],
         ];

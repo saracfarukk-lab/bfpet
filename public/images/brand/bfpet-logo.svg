@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60" role="img" aria-label="BF Pet">
+  <!-- YER TUTUCU LOGO: gerçek BF Pet logosu gelince bu dosyayı aynı adla değiştirin. -->
+  <g fill="#101044">
+    <circle cx="30" cy="34" r="11"/>
+    <circle cx="14" cy="22" r="5.5"/>
+    <circle cx="24" cy="12" r="5.5"/>
+    <circle cx="37" cy="12" r="5.5"/>
+    <circle cx="47" cy="22" r="5.5"/>
+    <text x="64" y="42" font-family="Inter, Arial, Helvetica, sans-serif" font-size="32" font-weight="700" letter-spacing="-0.5">BF Pet</text>
+  </g>
+</svg>

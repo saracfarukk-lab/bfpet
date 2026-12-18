@@ -14,7 +14,7 @@
 <body>
     <button onclick="window.print()">Yazdır</button>
     <div class="box">
-        <h1>Koşar Grup · Kargo</h1>
+        <h1>{{ config('kosar.site.organization_name') }} · Kargo</h1>
         <p><strong>Sipariş:</strong> {{ $order->number }}</p>
         <p><strong>Alıcı:</strong> {{ $order->customerName() }}</p>
         @php $a = $order->shipping_address ?? $order->billing_address ?? []; @endphp
