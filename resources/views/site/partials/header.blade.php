@@ -14,10 +14,10 @@
                 <img
                     src="{{ $logoUrl }}"
                     alt="{{ $logoText }}"
-                    width="160"
-                    height="37"
+                    width="{{ config('kosar.storefront.logo_width') }}"
+                    height="{{ config('kosar.storefront.logo_height') }}"
                     decoding="async"
-                    class="h-8 w-auto max-h-10 lg:h-[34px]"
+                    class="h-10 w-auto lg:h-14"
                 >
             @else
                 <span class="text-lg font-semibold tracking-tight text-[#101044] lg:text-2xl">{{ $logoText }}</span>

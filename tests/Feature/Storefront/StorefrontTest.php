@@ -32,7 +32,7 @@ class StorefrontTest extends TestCase
             ->assertOk()
             // Ortak düzen: başlık, alt bilgi, çerez, WhatsApp.
             ->assertSee('BF Pet | Bayi Sipariş Platformu', false)
-            ->assertSee('/images/brand/bfpet-logo.svg', false)
+            ->assertSee('/images/brand/bfpet-logo.png', false)
             ->assertSee('visa.svg', false)
             ->assertSee('data-panel-open="search"', false)
             ->assertSee('Mağaza', false)

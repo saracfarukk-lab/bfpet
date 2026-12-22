@@ -91,12 +91,13 @@ Boş bırakılan telefon, e-posta, adres, WhatsApp ve sosyal medya alanları sit
 | `BFPET_FIRMA_ADI` | Logo yazısı, sayfa başlıkları, e-postalar, panel başlığı |
 | `BFPET_TELEFON`, `BFPET_MOBIL`, `BFPET_EPOSTA`, `BFPET_ADRES` | Alt bilgi ve İletişim sayfası |
 | `BFPET_WHATSAPP` | WhatsApp butonu (ülke kodlu, sadece rakam: 905xxxxxxxxx) |
-| `BFPET_LOGO_URL`, `BFPET_FAVICON_URL` | Logo ve sekme simgesi (şu an yer tutucu: `public\images\brand\`) |
+| `BFPET_LOGO_URL`, `BFPET_FAVICON_URL` | Logo ve sekme simgesi (`public\images\brand\`) |
 | `BFPET_INSTAGRAM_URL` vb. | İletişim sayfasındaki sosyal medya ikonları |
 
 Telefon, e-posta, adres ve WhatsApp panelde **Ayarlar** ekranından da değiştirilebilir.
-Gerçek logoyu `public\images\brand\bfpet-logo.svg` (ve favicon için `bfpet-favicon.svg`)
-dosyasının yerine koymanız yeterli. `.env` değiştirdikten sonra `php artisan config:clear` çalıştırın.
+Varsayılan değerler bfpet.com.tr'deki bilgilerdir; logo ve favicon da oradan alındı
+(`public\images\brand\bfpet-logo.png`, `bfpet-favicon.png`). `.env` değiştirdikten sonra
+`php artisan config:clear` çalıştırın.
 
 ## Sıfırdan başlamak
 

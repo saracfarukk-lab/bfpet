@@ -22,29 +22,31 @@ declare(strict_types=1);
 | adres / WhatsApp ise ayrica panelde "Ayarlar > Site kimligi" ekranindan
 | degistirilebilir. Bos birakilan alan sitede hic gosterilmez.
 |
-| YER TUTUCU: Gercek BF Pet logosu, telefonu, e-postasi ve adresi henuz
-| girilmedi. Asagidaki bos degerleri doldurun.
+| Kaynak: bfpet.com.tr (Aralik 2026). Unvan: BF Ith. Ihr. ve Tic. Ltd. Sti.
 |
 */
 $marka = [
     'firma_adi' => env('BFPET_FIRMA_ADI', 'BF Pet'),
     'site_adresi' => env('BFPET_SITE_ADRESI', env('APP_URL', 'http://127.0.0.1:8000')),
-    'telefon' => env('BFPET_TELEFON', ''),
-    'mobil' => env('BFPET_MOBIL', ''),
-    'eposta' => env('BFPET_EPOSTA', ''),
-    'adres' => env('BFPET_ADRES', ''),
+    'telefon' => env('BFPET_TELEFON', '0212 871 69 52'),
+    'mobil' => env('BFPET_MOBIL', '0530 974 69 52'),
+    'eposta' => env('BFPET_EPOSTA', 'info@bfpet.com.tr'),
+    'adres' => env('BFPET_ADRES', 'Atatürk Mah. Anafartalar Cad. No:29/B Büyükçekmece / İstanbul 34500'),
     // Ulke kodlu, yalnizca rakam (ornek: 905xxxxxxxxx). Bossa WhatsApp butonu gizlenir.
-    'whatsapp' => env('BFPET_WHATSAPP', ''),
-    // Logo dosyasi (public/ altinda yol veya tam URL). Su an yer tutucu SVG; gercek logo gelince dosyayi degistirin.
-    'logo_url' => env('BFPET_LOGO_URL', '/images/brand/bfpet-logo.svg'),
-    'logo_genislik' => (int) env('BFPET_LOGO_GENISLIK', 240),
-    'logo_yukseklik' => (int) env('BFPET_LOGO_YUKSEKLIK', 60),
-    'favicon_url' => env('BFPET_FAVICON_URL', '/images/brand/bfpet-favicon.svg'),
+    'whatsapp' => env('BFPET_WHATSAPP', '905309746952'),
+    // Logo dosyasi (public/ altinda yol veya tam URL).
+    'logo_url' => env('BFPET_LOGO_URL', '/images/brand/bfpet-logo.png'),
+    'logo_genislik' => (int) env('BFPET_LOGO_GENISLIK', 600),
+    'logo_yukseklik' => (int) env('BFPET_LOGO_YUKSEKLIK', 228),
+    'favicon_url' => env('BFPET_FAVICON_URL', '/images/brand/bfpet-favicon.png'),
     'sosyal' => [
-        'facebook' => env('BFPET_FACEBOOK_URL', ''),
+        'facebook' => env('BFPET_FACEBOOK_URL', 'https://www.facebook.com/profile.php?id=61590348047612'),
         'x' => env('BFPET_X_URL', ''),
-        'instagram' => env('BFPET_INSTAGRAM_URL', ''),
-        'linkedin' => env('BFPET_LINKEDIN_URL', ''),
+        'instagram' => env('BFPET_INSTAGRAM_URL', 'https://www.instagram.com/bfpet.com.tr/'),
+        'linkedin' => env('BFPET_LINKEDIN_URL', 'https://www.linkedin.com/company/bfpet-grup'),
+        // Iletisim sayfasinda ikonu yok; yalnizca SEO (Organization sameAs) icin.
+        'youtube' => env('BFPET_YOUTUBE_URL', 'https://www.youtube.com/@bfpet-y7b'),
+        'tiktok' => env('BFPET_TIKTOK_URL', 'https://www.tiktok.com/@bfpet5'),
     ],
     // Siparis bildirimlerinin gidecegi adres (bossa MAIL_FROM_ADDRESS).
     'siparis_eposta' => env('BFPET_SIPARIS_EPOSTA', env('MAIL_FROM_ADDRESS', '')),
