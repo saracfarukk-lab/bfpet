@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\ContentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Enums\StockStatus;
 use App\Models\Brand;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Role;
@@ -151,5 +153,18 @@ class LocalDemoSeeder extends Seeder
                 $product->categories()->syncWithoutDetaching([$category->id]);
             }
         }
+
+        // İletişim sayfası (iletişim bilgileri config/kosar.php $marka dizisinden gelir).
+        Page::query()->firstOrCreate(
+            ['slug' => (string) config('kosar.contact.page_slug', 'iletisim')],
+            [
+                'title' => 'İletişim',
+                'content' => '',
+                'template' => 'default',
+                'status' => ContentStatus::Published,
+                'position' => 0,
+                'published_at' => now(),
+            ],
+        );
     }
 }

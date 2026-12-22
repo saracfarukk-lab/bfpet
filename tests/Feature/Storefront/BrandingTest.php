@@ -6,6 +6,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\EmailTemplate;
 use App\Models\Page;
+use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -87,5 +88,15 @@ class BrandingTest extends TestCase
         $this->assertSame('Merhaba, BF Pet ekibi.', $template->body);
         $this->assertSame('BF Pet bülteni', $template->footer_note);
         $this->assertSame('BF Pet', DB::table('settings')->where('key', 'logo_text')->value('value'));
+    }
+
+    public function test_local_demo_seeder_creates_the_contact_page(): void
+    {
+        $this->seed(LocalDemoSeeder::class);
+
+        $this->get('/iletisim/')
+            ->assertOk()
+            ->assertSee('İletişim Bilgileri')
+            ->assertSee('BF Pet');
     }
 }
