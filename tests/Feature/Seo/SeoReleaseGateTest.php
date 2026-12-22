@@ -189,7 +189,7 @@ class SeoReleaseGateTest extends TestCase
             'meta_description' => 'Description',
             'h1' => 'Heading',
             'h1_count' => 1,
-            'canonical' => 'https://kosargrup.com'.$path,
+            'canonical' => 'https://bfpet.test'.$path,
             'robots' => 'index, follow',
             'captured_at' => now(),
         ], $overrides));

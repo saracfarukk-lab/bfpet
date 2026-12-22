@@ -92,7 +92,7 @@ class ContentModelTest extends TestCase
     {
         $this->assertSame('/urun/vantilator/', UrlMap::normalize('urun/vantilator'));
         $this->assertSame('/urun/vantilator/', UrlMap::normalize('/urun/vantilator/'));
-        $this->assertSame('/urun/vantilator/', UrlMap::normalize('https://kosargrup.com/urun/vantilator/?utm=x'));
+        $this->assertSame('/urun/vantilator/', UrlMap::normalize('https://bfpet.test/urun/vantilator/?utm=x'));
         $this->assertSame('/', UrlMap::normalize('/'));
     }
 

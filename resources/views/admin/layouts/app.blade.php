@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Yönetim') · {{ config('app.name') }}</title>
+    <title>@yield('title', 'Yönetim') · {{ config('kosar.site.organization_name') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@
         <div class="admin-sidebar__brand">
             <span class="admin-sidebar__mark" aria-hidden="true">KG</span>
             <div class="min-w-0">
-                <p class="admin-sidebar__title truncate">{{ config('app.name') }}</p>
+                <p class="admin-sidebar__title truncate">{{ config('kosar.site.organization_name') }}</p>
                 <p class="admin-sidebar__subtitle">Yönetim</p>
             </div>
         </div>
@@ -147,7 +147,7 @@
             </button>
 
             <div class="min-w-0">
-                <p class="admin-topbar-eyebrow">Koşar Grup</p>
+                <p class="admin-topbar-eyebrow">{{ config('kosar.site.organization_name') }}</p>
                 <h1 class="admin-topbar__title truncate">@yield('heading', View::yieldContent('title', 'Yönetim'))</h1>
             </div>
 

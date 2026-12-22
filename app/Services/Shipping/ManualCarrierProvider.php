@@ -38,7 +38,7 @@ final class ManualCarrierProvider implements CarrierProvider
         $path = 'shipping-labels/'.$order->number.'-'.$shipment->id.'-manual.txt';
         Storage::disk('local')->put(
             $path,
-            "Koşar Grup Manuel Kargo Etiketi\nOrder: {$order->number}\nTracking: {$tracking}\n"
+            config('kosar.site.organization_name')." Manuel Kargo Etiketi\nOrder: {$order->number}\nTracking: {$tracking}\n"
         );
 
         return [

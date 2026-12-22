@@ -58,8 +58,8 @@ class AuditStorefrontCommand extends Command
     {
         $host = CanonicalUrl::host();
 
-        if ($host !== 'https://kosargrup.com') {
-            $this->failures[] = "Canonical host canlı site değil: {$host}";
+        if (! str_starts_with($host, 'https://')) {
+            $this->failures[] = "Canonical host https ile başlamıyor: {$host}";
         }
 
         if (str_contains($host, 'localhost') || str_contains($host, ':8000')) {

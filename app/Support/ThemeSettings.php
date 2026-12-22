@@ -57,7 +57,7 @@ final class ThemeSettings
 
     public const PRESETS = [
         'kosar_navy' => [
-            'name' => 'Koşar Lacivert',
+            'name' => 'Lacivert',
             'description' => 'Varsayılan marka lacivertı ve dengeli köşeler.',
             'values' => [
                 'brand' => '#101044',

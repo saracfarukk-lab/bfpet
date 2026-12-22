@@ -16,7 +16,7 @@
 </head>
 <body>
     <p class="no-print"><button type="button" onclick="window.print()">Yazdır</button></p>
-    <h1>Koşar Grup — Sipariş {{ $order->number }}</h1>
+    <h1>{{ config('kosar.site.organization_name') }} — Sipariş {{ $order->number }}</h1>
     <p class="muted">{{ $order->placed_at?->format('d.m.Y H:i') }} · {{ $order->status->label() }}</p>
 
     <p>

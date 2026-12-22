@@ -120,7 +120,7 @@ class ProductCsvImporter
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, self::HEADERS);
         fputcsv($out, [
-            '', 'ORN-SKU-01', 'Örnek Ürün', 'ornek-urun', 'draft', 'Koşar', 'Kategori A|Kategori B',
+            '', 'ORN-SKU-01', 'Örnek Ürün', 'ornek-urun', 'draft', 'Örnek Marka', 'Kategori A|Kategori B',
             '1999.90', '', '10', 'instock', '', '20', '1', '5.5',
             'Kısa açıklama', 'Uzun açıklama',
         ]);

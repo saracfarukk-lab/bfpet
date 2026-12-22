@@ -1,4 +1,4 @@
-<section class="home-trust" aria-label="Neden Koşar">
+<section class="home-trust" aria-label="Neden {{ config('kosar.site.organization_name') }}">
     <div class="home-trust-track" data-trust-track>
         @foreach (config('kosar.storefront.trust') as $block)
             <article class="home-trust-card">

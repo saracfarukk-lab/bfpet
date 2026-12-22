@@ -6,12 +6,13 @@
         $mobile = (string) config('kosar.site.organization_mobile');
         $email = (string) config('kosar.site.organization_email');
         $address = (string) config('kosar.site.organization_address');
-        $socials = [
-            ['label' => 'Facebook', 'url' => 'https://www.facebook.com/share/1G9QHVW2oz/?mibextid=wwXIfr', 'icon' => 'facebook'],
-            ['label' => 'X', 'url' => 'https://x.com/', 'icon' => 'x'],
-            ['label' => 'Instagram', 'url' => 'https://www.instagram.com/kosar.grup/', 'icon' => 'instagram'],
-            ['label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/kosar-grup', 'icon' => 'linkedin'],
-        ];
+        $socialLinks = (array) config('kosar.site.social', []);
+        $socials = array_values(array_filter([
+            ['label' => 'Facebook', 'url' => (string) ($socialLinks['facebook'] ?? ''), 'icon' => 'facebook'],
+            ['label' => 'X', 'url' => (string) ($socialLinks['x'] ?? ''), 'icon' => 'x'],
+            ['label' => 'Instagram', 'url' => (string) ($socialLinks['instagram'] ?? ''), 'icon' => 'instagram'],
+            ['label' => 'LinkedIn', 'url' => (string) ($socialLinks['linkedin'] ?? ''), 'icon' => 'linkedin'],
+        ], fn (array $social): bool => $social['url'] !== ''));
     @endphp
 
     <div class="sf-wrap contact-page py-8 lg:py-12">
@@ -49,16 +50,18 @@
                     @endif
                 </div>
 
-                <p class="contact-page__follow">Bizi takip edin.</p>
-                <ul class="contact-page__socials" aria-label="Sosyal medya">
-                    @foreach ($socials as $social)
-                        <li>
-                            <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" class="contact-page__social" aria-label="{{ $social['label'] }}">
-                                @include('site.partials.social-icon', ['name' => $social['icon']])
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+                @if ($socials !== [])
+                    <p class="contact-page__follow">Bizi takip edin.</p>
+                    <ul class="contact-page__socials" aria-label="Sosyal medya">
+                        @foreach ($socials as $social)
+                            <li>
+                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" class="contact-page__social" aria-label="{{ $social['label'] }}">
+                                    @include('site.partials.social-icon', ['name' => $social['icon']])
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </aside>
 
             <div class="contact-page__form-wrap">

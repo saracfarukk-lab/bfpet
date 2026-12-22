@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Panel') | {{ config('app.name') }} Panel</title>
+    <title>@yield('title', 'Panel') | {{ config('kosar.site.organization_name') }} Panel</title>
     @if (! empty(config('kosar.storefront.favicon_url')))
         <link rel="icon" href="{{ config('kosar.storefront.favicon_url') }}">
     @endif
@@ -66,7 +66,7 @@
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                     </button>
                     <div class="min-w-0">
-                        <p class="admin-topbar-eyebrow">Koşar Grup Panel</p>
+                        <p class="admin-topbar-eyebrow">{{ config('kosar.site.organization_name') }} Panel</p>
                         <h1 class="admin-page-title truncate text-lg lg:text-xl">@yield('heading', View::yieldContent('title', 'Panel'))</h1>
                     </div>
                 </div>

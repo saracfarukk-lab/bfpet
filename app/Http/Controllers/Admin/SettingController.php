@@ -127,9 +127,9 @@ class SettingController extends Controller
                 'mail.smtp_test',
                 function () use ($data): bool {
                     Mail::raw(
-                        'Koşar Grup panel SMTP test mesajı — '.now()->toDateTimeString(),
+                        config('kosar.site.organization_name').' panel SMTP test mesajı — '.now()->toDateTimeString(),
                         function ($message) use ($data): void {
-                            $message->to($data['test_email'])->subject('SMTP test · Koşar Grup');
+                            $message->to($data['test_email'])->subject('SMTP test · '.config('kosar.site.organization_name'));
                         },
                     );
 

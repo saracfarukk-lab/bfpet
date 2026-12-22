@@ -11,8 +11,8 @@
     <div class="sf-wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
             @if ($logoUrl)
-                <a href="/" class="inline-block">
-                    <img src="{{ $logoUrl }}" alt="{{ $logoText }}" width="{{ config('kosar.storefront.logo_width') }}" height="{{ config('kosar.storefront.logo_height') }}" loading="lazy" decoding="async" class="h-9 w-auto brightness-0 invert">
+                <a href="/" class="inline-block rounded-theme-sm bg-white px-3 py-2">
+                    <img src="{{ $logoUrl }}" alt="{{ $logoText }}" width="{{ config('kosar.storefront.logo_width') }}" height="{{ config('kosar.storefront.logo_height') }}" loading="lazy" decoding="async" class="h-12 w-auto">
                 </a>
             @else
                 <p class="text-lg font-semibold text-white">{{ $logoText }}</p>

@@ -102,7 +102,7 @@ class PerformanceController extends Controller
         if (! PageSpeedInsightsService::canReachFromGoogle()) {
             return back()->with(
                 'error',
-                'Google localhost adresine erişemez. .env içinde PAGESPEED_AUDIT_BASE_URL olarak canlı site adresini girin (ör. https://kosargrup.com).'
+                'Google localhost adresine erişemez. .env içinde PAGESPEED_AUDIT_BASE_URL olarak canlı site adresini girin (ör. https://site-adresiniz.com).'
             );
         }
 
