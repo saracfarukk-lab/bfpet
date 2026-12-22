@@ -12,6 +12,7 @@ enum PaymentMethod: string
     case PaytrEft = 'paytr_eft';
     case Nkolay = 'nkolay';
     case OnAccount = 'on_account';
+    case FieldCollection = 'field_collection';
 
     public function title(): string
     {
@@ -32,6 +33,14 @@ enum PaymentMethod: string
     public function isOnAccount(): bool
     {
         return $this === self::OnAccount;
+    }
+
+    /**
+     * Online ödeme alınmayan yöntemler: tahsilatı ofis elle işaretler.
+     */
+    public function isOffline(): bool
+    {
+        return in_array($this, [self::OnAccount, self::FieldCollection], true);
     }
 
     public function isEft(): bool
@@ -56,7 +65,7 @@ enum PaymentMethod: string
     {
         return array_values(array_filter(
             self::cases(),
-            fn (self $method): bool => $method->isEnabled() && ! $method->isOnAccount(),
+            fn (self $method): bool => $method->isEnabled() && ! $method->isOffline(),
         ));
     }
 

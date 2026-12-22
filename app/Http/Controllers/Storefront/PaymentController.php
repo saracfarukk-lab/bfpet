@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Services\Payments\NkolayClient;
 use App\Services\Payments\PaymentCallbackProcessor;
 use App\Services\Payments\PaymentCredentials;
@@ -38,7 +39,7 @@ class PaymentController extends Controller
     {
         $this->authorizeCheckoutOrder($request, $order);
 
-        if ($order->isPaid() || $order->payment_method === PaymentMethod::OnAccount->value) {
+        if ($order->isPaid() || PaymentMethod::tryFrom((string) $order->payment_method)?->isOffline()) {
             $request->session()->put('checkout.order_id', $order->id);
 
             return redirect()->route('checkout.thanks');
@@ -199,7 +200,7 @@ class PaymentController extends Controller
         $order = $orderId !== null ? Order::query()->find($orderId) : null;
 
         if ($order === null && $reference !== '') {
-            $payment = \App\Models\Payment::query()
+            $payment = Payment::query()
                 ->with('order')
                 ->where('gateway', 'nkolay')
                 ->where('provider_reference', $reference)

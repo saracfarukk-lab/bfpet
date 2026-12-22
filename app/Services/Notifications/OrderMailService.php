@@ -104,6 +104,6 @@ class OrderMailService
 
     private function customerEmail(Order $order): string
     {
-        return (string) ($order->billing_address['email'] ?? $order->customer?->email ?? '');
+        return (string) ($order->billing_address['email'] ?? $order->customer?->contactEmail() ?? '');
     }
 }

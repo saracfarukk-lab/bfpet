@@ -41,6 +41,7 @@ class Navigation
                 new NavigationItem('Stok ve fiyat', 'admin.inventory.index', Permissions::INVENTORY_MANAGE, 'layers'),
             ],
             'Satış' => [
+                new NavigationItem('Saha siparişi', 'field.index', Permissions::FIELD_ORDERS, 'cart', 'field.'),
                 new NavigationItem('Siparişler', 'admin.orders.index', Permissions::ORDERS_VIEW, 'cart', 'admin.orders.'),
                 new NavigationItem(
                     'İadeler',

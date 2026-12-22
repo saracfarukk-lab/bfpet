@@ -57,7 +57,7 @@ class EnsureTrailingSlash
 
     private function shouldSkip(string $path): bool
     {
-        $skip = ['yonetim', 'up', 'storage', 'livewire', 'build', 'vendor'];
+        $skip = ['yonetim', 'saha', 'up', 'storage', 'livewire', 'build', 'vendor'];
 
         foreach ($skip as $prefix) {
             if ($path === '/'.$prefix || str_starts_with($path, '/'.$prefix.'/')) {

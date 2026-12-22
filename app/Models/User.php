@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Auth\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -61,6 +62,17 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(Role::SUPER_ADMIN);
+    }
+
+    /**
+     * Girişten sonra açılacak ekran: panel özeti yetkisi olmayan saha
+     * personeli doğrudan saha sipariş ekranına gider.
+     */
+    public function homeUrl(): string
+    {
+        return ! $this->hasPermission(Permissions::DASHBOARD_VIEW) && $this->hasPermission(Permissions::FIELD_ORDERS)
+            ? route('field.index')
+            : route('admin.dashboard');
     }
 
     public function hasPermission(string $permission): bool

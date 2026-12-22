@@ -23,8 +23,10 @@ class LoginController extends Controller
 
     public function show(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+        $user = Auth::user();
+
+        if ($user instanceof User) {
+            return redirect($user->homeUrl());
         }
 
         return view('admin.auth.login');
@@ -79,7 +81,7 @@ class LoginController extends Controller
 
         $logger->log('auth.login', "Panele giriş yapıldı: {$user->email}", $user);
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->intended($user->homeUrl());
     }
 
     public function destroy(Request $request, ActivityLogger $logger): RedirectResponse

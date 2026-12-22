@@ -38,7 +38,7 @@ class OrderNotifier
             return;
         }
 
-        $customerEmail = (string) ($order->billing_address['email'] ?? $order->customer?->email ?? '');
+        $customerEmail = (string) ($order->billing_address['email'] ?? $order->customer?->contactEmail() ?? '');
         $adminEmail = (string) config('kosar.notifications.mail.admin');
 
         $this->guard->run(

@@ -145,6 +145,31 @@ class DealerPricing
     }
 
     /**
+     * Çok ürünlü listelerde ürün başına sorgu atmamak için müşterinin grup
+     * fiyatlarını tek sorguda önbelleğe alır.
+     *
+     * @param  list<int>  $productIds
+     */
+    public function warm(?Customer $customer, array $productIds): void
+    {
+        $groups = $this->groupsFor($customer);
+
+        if ($groups->isEmpty() || $productIds === []) {
+            return;
+        }
+
+        $ids = $groups->pluck('id')->sort()->values()->all();
+        $rows = CustomerGroupPrice::query()
+            ->whereIn('customer_group_id', $ids)
+            ->get()
+            ->groupBy('product_id');
+
+        foreach ($productIds as $productId) {
+            $this->priceCache[implode(',', $ids).'|'.$productId] = $rows->get($productId, collect());
+        }
+    }
+
+    /**
      * @return Collection<int, CustomerGroup>
      */
     public function groupsFor(?Customer $customer): Collection

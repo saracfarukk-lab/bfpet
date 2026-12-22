@@ -136,7 +136,7 @@
                                 </td>
                                 <td>
                                     <div>{{ $order->customerName() }}</div>
-                                    @if ($order->customer?->email)
+                                    @if ($order->customer?->contactEmail())
                                         <div class="text-xs text-ink-500">{{ $order->customer->email }}</div>
                                     @endif
                                 </td>

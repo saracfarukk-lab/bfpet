@@ -6,7 +6,7 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
             <h2 class="text-lg font-semibold">Sipariş {{ $order->number }}</h2>
-            <p class="text-sm text-ink-500">{{ $order->placed_at?->format('d.m.Y H:i') }} · {{ $order->created_via }}</p>
+            <p class="text-sm text-ink-500">{{ $order->placed_at?->format('d.m.Y H:i') }} · {{ $order->channelLabel() }}@if ($order->createdBy) · {{ $order->createdBy->name }}@endif</p>
         </div>
         <span class="kg-badge {{ $order->status->badgeClasses() }}">{{ $order->status->label() }}</span>
         <div class="flex flex-wrap gap-2">
@@ -16,10 +16,10 @@
                     <a href="{{ route('admin.returns.create', ['order_id' => $order->id]) }}" class="kg-btn-secondary">İade aç</a>
                 @endif
                 <a href="{{ route('admin.orders.shipping-label', $order) }}" class="kg-btn-secondary" target="_blank">Kargo etiketi</a>
-                @if ($order->payment_method === \App\Enums\PaymentMethod::OnAccount->value && ! $order->isPaid())
-                    <form method="POST" action="{{ route('admin.orders.on-account-paid', $order) }}" data-confirm="Cari tahsilat alındı olarak işaretlensin mi?">
+                @if (\App\Enums\PaymentMethod::tryFrom((string) $order->payment_method)?->isOffline() && ! $order->isPaid())
+                    <form method="POST" action="{{ route('admin.orders.on-account-paid', $order) }}" data-confirm="Tahsilat alındı olarak işaretlensin mi?">
                         @csrf
-                        <button class="kg-btn-primary">Cari tahsilat alındı</button>
+                        <button class="kg-btn-primary">{{ $order->payment_method === \App\Enums\PaymentMethod::OnAccount->value ? 'Cari tahsilat alındı' : 'Tahsilat alındı' }}</button>
                     </form>
                 @endif
                 @if ($order->status === \App\Enums\OrderStatus::Pending)
