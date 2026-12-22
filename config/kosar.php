@@ -281,6 +281,18 @@ return [
     ],
 
     /*
+    | Saha sipariş ekranı (/saha). Sahada açılan cari, auto_approve açıkken
+    | onaylı bayi olarak açılır; kapalıyken yönetici onayı bekler ve onaya
+    | kadar sipariş alınamaz.
+    */
+    'field' => [
+        'auto_approve' => (bool) env('SAHA_CARI_OTOMATIK_ONAY', true),
+        'max_line_quantity' => 9999,
+        // Kayıtlar UTC tutulur; saha ekranındaki saat ve "bugün" buna göre hesaplanır.
+        'timezone' => 'Europe/Istanbul',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Toplu alim teklifi
     |--------------------------------------------------------------------------
@@ -393,6 +405,11 @@ return [
             'on_account' => [
                 'enabled' => env('KOSAR_ON_ACCOUNT_ENABLED', true),
                 'title' => 'Cari hesaba yaz',
+            ],
+            // Yalnızca saha sipariş ekranında sunulur; vitrinde seçilemez.
+            'field_collection' => [
+                'enabled' => true,
+                'title' => 'Teslimatta / elden tahsilat',
             ],
         ],
 

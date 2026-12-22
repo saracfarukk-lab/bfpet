@@ -20,6 +20,10 @@ class DealerApprovalNotifier
 
     public function approved(Customer $customer): void
     {
+        if ($customer->contactEmail() === null) {
+            return;
+        }
+
         $mail = new DealerApprovedMail(
             customerName: $customer->fullName(),
             companyName: $customer->company_name,

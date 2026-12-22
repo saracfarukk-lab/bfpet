@@ -46,6 +46,8 @@ Write-Host '4/6 Veritabani ve ornek veriler...' -ForegroundColor Cyan
 php artisan migrate --force
 php artisan db:seed --force
 php artisan db:seed --class=LocalDemoSeeder --force
+Write-Host '    bfpet.com.tr katalogu ve resimleri (ilk kurulumda birkac dakika surer)...' -ForegroundColor Cyan
+php artisan bfpet:katalog-aktar --demo-gizle
 php artisan storage:link 2>$null
 
 Write-Host '5/6 Arayuz dosyalari (npm)...' -ForegroundColor Cyan
@@ -56,5 +58,6 @@ Write-Host '6/6 Tamam.' -ForegroundColor Green
 Write-Host ''
 Write-Host 'Baslatmak icin: baslat.bat  (veya: php artisan serve)' -ForegroundColor Green
 Write-Host 'Site:          http://127.0.0.1:8000/toptan/'
+Write-Host 'Saha siparis:  saha-baslat.bat -> http://127.0.0.1:8001/saha'
 Write-Host 'Yonetim paneli: http://127.0.0.1:8000/yonetim/giris'
 Write-Host 'Demo hesaplar ve parola: LOKAL-KURULUM.md'

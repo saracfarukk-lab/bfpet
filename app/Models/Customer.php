@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 /**
  * Magaza musterisi. Panel kullanicilari ayri tabloda (users) tutulur.
@@ -23,11 +24,14 @@ use Illuminate\Notifications\Notifiable;
     'email', 'password', 'first_name', 'last_name', 'phone',
     'company_name', 'tax_office', 'tax_number',
     'is_active', 'accepts_marketing', 'admin_note', 'credit_limit', 'legacy_wp_id',
+    'created_by_user_id',
 ])]
 #[Hidden(['password', 'legacy_password_hash', 'remember_token'])]
 class Customer extends Authenticatable implements CanResetPasswordContract
 {
     use CanResetPassword, HasFactory, Notifiable, SoftDeletes;
+
+    public const PLACEHOLDER_EMAIL_SUFFIX = '@cari.invalid';
 
     public const APPROVAL_PENDING = 'pending';
 
@@ -119,6 +123,26 @@ class Customer extends Authenticatable implements CanResetPasswordContract
     public function approvalLabel(): string
     {
         return self::APPROVAL_LABELS[$this->approval_status ?? self::APPROVAL_APPROVED] ?? (string) $this->approval_status;
+    }
+
+    /**
+     * Sahada e-postası alınmadan açılan carinin yer tutucu adresi. ".invalid"
+     * hiçbir zaman gerçek bir alan adı olamaz; bu adrese e-posta gönderilmez.
+     */
+    public static function placeholderEmail(): string
+    {
+        return 'cari-'.Str::lower((string) Str::ulid()).self::PLACEHOLDER_EMAIL_SUFFIX;
+    }
+
+    /** Müşterinin gerçek e-postası; yer tutucu ise null. */
+    public function contactEmail(): ?string
+    {
+        return str_ends_with((string) $this->email, self::PLACEHOLDER_EMAIL_SUFFIX) ? null : $this->email;
+    }
+
+    public function displayName(): string
+    {
+        return filled($this->company_name) ? (string) $this->company_name : $this->fullName();
     }
 
     public function fullName(): string

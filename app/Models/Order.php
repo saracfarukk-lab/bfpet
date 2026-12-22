@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'shipping_method_title', 'is_free_shipping', 'billing_address', 'shipping_address',
     'is_corporate', 'company_title', 'tax_office', 'tax_number', 'invoice_address',
     'customer_note', 'created_via', 'ip_address', 'user_agent', 'legacy_wp_id', 'placed_at',
+    'created_by_user_id', 'client_token',
 ])]
 class Order extends Model
 {
@@ -63,6 +64,16 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Siparişi müşteri adına giren personel (saha siparişi).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
     /**
@@ -130,6 +141,7 @@ class Order extends Model
     {
         return match ((string) $this->created_via) {
             'admin' => 'Panel',
+            'field' => 'Saha',
             'marketplace' => 'Pazaryeri',
             'import' => 'Import',
             'checkout' => 'Mağaza',

@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Yalnızca lokal kurulum için örnek veri: yönetici, onaylı bayi, onay bekleyen
+ * Yalnızca lokal kurulum için örnek veri: yönetici, saha personeli, onaylı bayi, onay bekleyen
  * bayi ve birkaç pet ürünü. Canlı ortamda çalışmaz.
  *
  *   php artisan db:seed --class=LocalDemoSeeder
@@ -38,7 +38,7 @@ class LocalDemoSeeder extends Seeder
             throw new RuntimeException('LocalDemoSeeder canlı ortamda çalıştırılamaz.');
         }
 
-        if (Role::query()->doesntExist()) {
+        if (Role::query()->where('name', 'saha')->doesntExist()) {
             Artisan::call('kosar:sync-permissions');
         }
 
@@ -50,6 +50,12 @@ class LocalDemoSeeder extends Seeder
         if ($superAdmin !== null) {
             $admin->roles()->syncWithoutDetaching([$superAdmin->id]);
         }
+
+        $field = User::query()->updateOrCreate(
+            ['email' => 'saha@bfpet.test'],
+            ['name' => 'Saha Satış', 'password' => Hash::make(self::PASSWORD), 'is_active' => true],
+        );
+        $field->roles()->syncWithoutDetaching([Role::query()->where('name', 'saha')->firstOrFail()->id]);
 
         $group = CustomerGroup::query()->updateOrCreate(
             ['slug' => 'bayi'],

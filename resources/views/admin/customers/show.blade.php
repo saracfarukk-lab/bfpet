@@ -14,7 +14,7 @@
         <div>
             <p class="admin-page-intro mb-1">Müşteri 360</p>
             <h2 class="text-lg font-semibold">{{ $customer->fullName() }}</h2>
-            <p class="text-sm text-ink-500">{{ $customer->email }} · {{ $customer->phone ?: 'telefon yok' }}</p>
+            <p class="text-sm text-ink-500">{{ $customer->contactEmail() ?? 'E-posta yok' }} · {{ $customer->phone ?: 'telefon yok' }}</p>
             @if ($customer->company_name || $customer->tax_number)
                 <p class="text-sm text-ink-700" data-dealer-company>
                     {{ $customer->company_name ?: 'Firma yok' }}

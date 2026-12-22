@@ -86,6 +86,7 @@ final class SalesReportBuilder
         return [
             'checkout' => 'Mağaza',
             'admin' => 'Panel',
+            'field' => 'Saha',
             'marketplace' => 'Pazaryeri',
             'import' => 'Import',
         ];

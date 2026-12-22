@@ -36,6 +36,8 @@ final class Permissions
 
     public const ORDERS_MANAGE = 'orders.manage';
 
+    public const FIELD_ORDERS = 'field.orders';
+
     public const PAYMENTS_MANAGE = 'payments.manage';
 
     public const SHIPMENTS_MANAGE = 'shipments.manage';
@@ -101,6 +103,7 @@ final class Permissions
                 self::CUSTOMERS_MANAGE => 'Müşteri ve adres yönetimi',
                 self::ORDERS_VIEW => 'Siparişleri görüntüleme',
                 self::ORDERS_MANAGE => 'Sipariş yönetimi',
+                self::FIELD_ORDERS => 'Saha siparişi alma (cari açma ve resimli sipariş ekranı)',
                 self::PAYMENTS_MANAGE => 'Ödeme yönetimi',
                 self::SHIPMENTS_MANAGE => 'Kargo yönetimi',
                 self::INVOICES_MANAGE => 'Kurumsal fatura yönetimi',
@@ -173,11 +176,19 @@ final class Permissions
                     self::CUSTOMERS_MANAGE,
                     self::ORDERS_VIEW,
                     self::ORDERS_MANAGE,
+                    self::FIELD_ORDERS,
                     self::PAYMENTS_MANAGE,
                     self::SHIPMENTS_MANAGE,
                     self::INVOICES_MANAGE,
                     self::QUOTES_MANAGE,
                     self::REVIEWS_MANAGE,
+                ],
+            ],
+            'saha' => [
+                'label' => 'Saha Satış',
+                'description' => 'Yalnızca saha sipariş ekranı: cari açar ve müşteri adına sipariş girer.',
+                'permissions' => [
+                    self::FIELD_ORDERS,
                 ],
             ],
             'icerik' => [

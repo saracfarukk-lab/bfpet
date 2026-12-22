@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/js/admin.js',
                 'resources/css/site.css',
                 'resources/js/site.js',
+                'resources/css/field.css',
+                'resources/js/field.js',
             ],
             refresh: true,
             // Fynode teması Inter kullanıyor; görsel eşitlik için aynı aile.

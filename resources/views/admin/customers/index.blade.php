@@ -70,7 +70,7 @@
                                 <span class="block text-xs text-ink-400">{{ $customer->tax_office }} · {{ $customer->tax_number }}</span>
                             @endif
                         </td>
-                        <td class="text-ink-600">{{ $customer->email }}</td>
+                        <td class="text-ink-600">{{ $customer->contactEmail() ?? 'E-posta yok' }}</td>
                         <td>
                             <div class="flex flex-wrap gap-1">
                                 @forelse ($customer->groups as $group)

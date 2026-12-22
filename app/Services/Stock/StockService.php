@@ -195,7 +195,9 @@ class StockService
             if ($variationId !== null) {
                 $variation = ProductVariation::query()->lockForUpdate()->find($variationId);
 
-                if ($variation === null) {
+                // Stok takibi kapalı varyasyonda miktar tutulmaz; düşüm yapılırsa
+                // ilk siparişte yanlışlıkla "stokta yok" olur.
+                if ($variation === null || ! $variation->manage_stock) {
                     return;
                 }
 

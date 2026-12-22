@@ -28,6 +28,7 @@ extension=fileinfo
 extension=openssl
 extension=curl
 extension=zip
+extension=gd
 ```
 
 ## 2. Projeyi indirme
@@ -56,6 +57,7 @@ demo hesapları ekler, arayüz dosyalarını derler.
 | Bayi girişi | http://127.0.0.1:8000/hesabim/giris/ |
 | Bayi başvurusu | http://127.0.0.1:8000/hesabim/kayit/ |
 | Yönetim paneli | http://127.0.0.1:8000/yonetim/giris |
+| Saha siparişi (`saha-baslat.bat`) | http://127.0.0.1:8001/saha |
 
 ## Demo hesaplar (yalnızca lokal)
 
@@ -64,11 +66,29 @@ Parola hepsinde: `BfPet-Lokal-2026`
 | Hesap | E-posta | Ne görür |
 |---|---|---|
 | Yönetici | yonetici@bfpet.test | Panel; bayi onayı, fiyat, cari limit |
+| Saha personeli | saha@bfpet.test | Yalnızca saha sipariş ekranı |
 | Onaylı bayi | bayi@bfpet.test | Bayi fiyatları (%15 iskonto), 50.000 ₺ cari limit, toplu sipariş |
 | Onay bekleyen bayi | bekleyen@bfpet.test | Fiyat görmez, sipariş veremez |
 
 Giriş yapmamış ziyaretçi ürünleri görür ama hiçbir yerde fiyat görmez; sepet ve ödeme sayfaları
 giriş sayfasına yönlendirir.
+
+## Saha sipariş ekranı
+
+1. `saha-baslat.bat` dosyasına çift tıklayın. Pencerede bilgisayarın IP adresi görünür.
+2. Aynı Wi-Fi ağındaki telefonda `http://BILGISAYAR-IP:8001/saha` adresini açıp saha hesabıyla girin.
+3. **Yeni cari kaydet** ile firma, yetkili, vergi ve adres bilgilerini girin. Kaydedince o müşteriye özel
+   resimli sipariş listesi açılır (kayıtlı müşteri için listeden seçin).
+4. Ürünleri resimden seçip adet girin, **Siparişi gözden geçir** ile ödeme şeklini seçip kaydedin.
+
+- Ofis siparişi Yönetim > Siparişler ekranında "Saha" kanalıyla görür. Tahsilatlı sipariş "Beklemede",
+  cari hesaba yazılan sipariş "Hazırlanıyor" açılır. Cari limit aşılamaz.
+- Sahada açılan cari onaylı bayi olur ve bayi fiyatını görür. Yönetici onayı istenirse `.env` içine
+  `SAHA_CARI_OTOMATIK_ONAY=false` yazın.
+- Yeni personel: Yönetim > Kullanıcılar > yeni kullanıcı, rol **Saha Satış**.
+- Girilen adetler telefonda saklanır; kaydetmek için telefonun bu bilgisayara ulaşabilmesi gerekir.
+- Ürünler, fiyatlar ve resimler `php artisan bfpet:katalog-aktar` ile gelir (22.12.2026 tarihli
+  bfpet.com.tr kataloğu). Sitede stok adedi yayınlanmadığı için yalnızca var/yok bilgisi tutulur.
 
 ## Nasıl çalışır
 

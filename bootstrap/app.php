@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RedirectLegacySearch;
 use App\Http\Middleware\ResolveRedirects;
 use App\Http\Middleware\TrackVisitorSession;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             Route::middleware('web')
                 ->group(__DIR__.'/../routes/admin.php');
+
+            Route::middleware('web')
+                ->group(__DIR__.'/../routes/field.php');
 
             Route::middleware('web')
                 ->group(__DIR__.'/../routes/storefront.php');
@@ -48,7 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {
-            if ($request->is('yonetim') || $request->is('yonetim/*')) {
+            if ($request->is('yonetim', 'yonetim/*', 'saha', 'saha/*')) {
                 return route('admin.login');
             }
 
@@ -57,7 +61,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->redirectUsersTo(function (Request $request): string {
             if ($request->is('yonetim') || $request->is('yonetim/*')) {
-                return route('admin.dashboard');
+                $user = $request->user();
+
+                return $user instanceof User ? $user->homeUrl() : route('admin.dashboard');
             }
 
             return route('account.show');
